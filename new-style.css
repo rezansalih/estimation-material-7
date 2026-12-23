@@ -388,10 +388,12 @@ html[dir="rtl"] #theme-toggle:checked + .theme-track::after { transform: transla
 .app-tile > * { position: relative; z-index: 1; }
 
 .app-tile-icon {
-  width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px;
-  color: #fff; background: var(--tile-accent, var(--accent));
+  width: 46px; height: 46px; display: block; border-radius: 14px;
+  background: var(--tile-accent, var(--accent));
   box-shadow: 0 6px 14px rgba(11, 32, 35, .18);
+  overflow: hidden;
 }
+.app-tile-icon img { width: 100%; height: 100%; display: block; }
 .app-tile-icon svg { width: 23px; height: 23px; }
 .app-tile strong { font-size: 1rem; font-weight: 800; }
 .app-tile .tile-desc { font-size: .77rem; color: var(--muted); line-height: 1.4; }
@@ -702,6 +704,18 @@ table tbody tr:hover { background: var(--accent-soft); }
   border-radius: var(--r-pill); transition: background-color .2s ease;
 }
 .bn-item svg { width: 21px; height: 21px; }
+.bn-item .bn-glyph {
+  display: block; width: 21px; height: 21px; background: currentColor;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-size: contain; mask-size: contain;
+}
+.bn-glyph-home      { -webkit-mask-image: url('./icons/nav-home.png');      mask-image: url('./icons/nav-home.png'); }
+.bn-glyph-concrete  { -webkit-mask-image: url('./icons/nav-concrete.png');  mask-image: url('./icons/nav-concrete.png'); }
+.bn-glyph-blocks    { -webkit-mask-image: url('./icons/nav-blocks.png');    mask-image: url('./icons/nav-blocks.png'); }
+.bn-glyph-bricks    { -webkit-mask-image: url('./icons/nav-bricks.png');    mask-image: url('./icons/nav-bricks.png'); }
+.bn-glyph-steel     { -webkit-mask-image: url('./icons/nav-steel.png');     mask-image: url('./icons/nav-steel.png'); }
+.bn-glyph-earthwork { -webkit-mask-image: url('./icons/nav-earthwork.png'); mask-image: url('./icons/nav-earthwork.png'); }
 .bn-item.is-active { color: var(--accent-ink); }
 .bn-item.is-active .bn-icon { background: var(--accent-soft); }
 .bn-item span {
@@ -753,9 +767,8 @@ html[dir="rtl"] input[inputmode="numeric"] {
 .session-row-delete { width: 28px; height: 28px; display: inline-grid; place-items: center; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface-2); color: var(--muted); cursor: pointer; padding: 0; }
 .session-row-delete:hover { color: #c0392b; border-color: #c0392b; }
 
-/* Project Total badge on the bottom-nav button */
-.bn-item { position: relative; }
-.bn-badge { position: absolute; top: 4px; inset-inline-end: 10px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .62rem; line-height: 16px; text-align: center; }
+/* v114: the Project Total bottom-nav button + its count badge were removed
+   by user request — Project Grand Total lives in the app menu + metric card. */
 /* SESSION ITEMS metric opens the Project Total */
 .metric-card-action { font: inherit; color: inherit; text-align: start; width: 100%; cursor: pointer; }
 .metric-card-action:hover { border-color: var(--accent); }
@@ -843,7 +856,7 @@ svg.lucide-default { width: 1.15rem; height: 1.15rem; }
 }
 @media (max-width: 380px) {
   .bn-item { font-size: .68rem; }
-  .bn-item svg { width: 19px; height: 19px; }
+  .bn-item svg, .bn-item .bn-glyph { width: 19px; height: 19px; }
   .bn-item .bn-icon { width: 40px; }
   .app-tile { min-height: 124px; padding: 14px 12px; }
   .result-hero .rh-value { font-size: 1.85rem; }
@@ -1053,6 +1066,19 @@ body.keyboard-open .mobile-actions { display: none !important; }
 /* ===== Client quote sheet (printable A4) ===== */
 #quote-overlay, #grandtotal-overlay { position: fixed; inset: 0; z-index: 80; background: rgba(10, 20, 22, 0.55); overflow: auto; padding: 12px; }
 .quote-sheet { max-width: 820px; margin: 0 auto; background: #fff; color: #16323a; border-radius: 12px; padding: 18px; }
+/* v114: the quote + unified-purchase-order sheets are PAPER documents — dark
+   ink on white in EVERY theme. In dark mode the global theme rules (table td
+   color: var(--text), .header-title, muted hints, zebra rows) painted
+   near-white text on the white sheet, so the whole order was nearly invisible
+   (the user's dark-mode screenshot). Lock every text surface to fixed ink. */
+.quote-sheet .header-title { color: #16323a; }
+.quote-sheet table th, .quote-sheet table td { color: #16323a; border-color: #c9d7dc; }
+.quote-sheet table thead { background: #eef6f6; }
+.quote-sheet table tbody tr:nth-child(even) { background: #f2f7f9; }
+.quote-sheet table tbody tr:hover { background: #eef6f6; }
+.quote-sheet .quote-hint, .quote-sheet .quote-date-line, .quote-sheet .quote-fields label,
+.quote-sheet .quote-notes label, .quote-sheet .order-note, .quote-sheet p,
+.quote-sheet h1, .quote-sheet h2, .quote-sheet h3 { color: inherit; }
 .quote-toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; align-items: center; margin-bottom: 10px; }
 .quote-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 2px solid #0d9488; padding-bottom: 8px; margin-bottom: 12px; }
 .quote-title { font-size: 22px; font-weight: 800; margin: 0; }

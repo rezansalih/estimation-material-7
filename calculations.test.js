@@ -241,8 +241,30 @@ assert.match(html, /t\.addEventListener\('click'/);
 for (const asset of [
   'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
   'icon-maskable-192.png', 'icon-maskable-512.png', 'apple-touch-icon.png',
-  'favicon.ico', 'app.js', 'sw.js'
+  'favicon.ico', 'app.js', 'sw.js',
+  'icons/mat-concrete.png', 'icons/mat-blocks.png', 'icons/mat-bricks.png',
+  'icons/mat-steel.png', 'icons/mat-earthwork.png',
+  'icons/nav-concrete.png', 'icons/nav-blocks.png', 'icons/nav-bricks.png',
+  'icons/nav-steel.png', 'icons/nav-earthwork.png', 'icons/nav-home.png'
 ]) assert.ok(fs.existsSync(path.join(__dirname, '..', asset)), `deployment asset missing: ${asset}`);
+// v116: the user chose new material icons after show-first proposals (AI-generated
+// tile art per material, picked one by one). Home tiles embed the PNGs directly
+// and the bottom bar tints white glyph masks via CSS (url lives in new-style.css).
+for (const mat of ['concrete', 'blocks', 'bricks', 'steel', 'earthwork']) {
+  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').includes(`src="./icons/mat-${mat}.png"`),
+    `v116: home tile must use the new ${mat} icon`);
+  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'new-style.css'), 'utf8').includes(`url('./icons/nav-${mat}.png')`),
+    `v116: bottom bar must mask-tint the new ${mat} glyph`);
+}
+assert.ok(fs.readFileSync(path.join(__dirname, '..', 'src', 'app-ui.src.js'), 'utf8').includes('bn-glyph-'),
+  'v116: nav buttons must render material glyph masks');
+const swV116 = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
+assert.ok(/material-estimator-v116/.test(swV116), 'v116: service worker cache must be bumped to v116');
+assert.ok(swV116.includes('./icons/nav-home.png'), 'v116: sw.js must precache the home nav glyph');
+for (const mat of ['concrete', 'blocks', 'bricks', 'steel', 'earthwork']) {
+  assert.ok(swV116.includes(`./icons/mat-${mat}.png`) && swV116.includes(`./icons/nav-${mat}.png`),
+    `v116: sw.js must precache the ${mat} icon pair`);
+}
 // ...and nothing in the shipped page may point at the old vendor runtimes.
 for (const dead of ['vendor/tailwindcss.js', 'vendor/lucide.js', 'printing-quote', 'mobile-sticky-footer', 'global-settings-placeholder', 'concrete-approved-recipe', 'mixModeApproved']) {
   assert.equal(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').includes(dead), false,
@@ -257,7 +279,9 @@ for (const m of indexHtml.matchAll(/<select[^>]*(?:diameter|dia)[^>]*>[\s\S]*?<\
   assert.deepEqual(opts, DIA, `diameter select must use the unified list: ${m[0].slice(0, 60)}`);
 }
 const appSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'app.src.js'), 'utf8');
-assert.ok(["[8,'0.395']", "[10,'0.617']", "[12,'0.889']", "[25,'3.858']", "[32,'6.321']"].every(x => appSrc.includes(x)), 'custom bar rows must use the unified diameter list with kg/m');
+// v114: the JS-built custom-bar rows were deleted with the custom element —
+// the unified diameter list now lives only in the static selects above.
+assert.ok(!/custom-diameter/.test(appSrc), 'v114: custom bar rows deleted with the custom element');
 // Total-volume mode asks for volume only — no wall leaves / thickness inputs.
 for (const [wrapId, leavesId, widthId] of [['block-volume-input', 'block-leaves', 'block-wall-width-input'], ['brick-volume-input', 'brick-leaves', 'brick-wall-width-input']]) {
   const wrap = indexHtml.match(new RegExp(`<div id="${wrapId}"[\\s\\S]*?<div id="[^"]*-result|<div id="${wrapId}"[\\s\\S]*?<\\/section`));
@@ -268,7 +292,11 @@ for (const [wrapId, leavesId, widthId] of [['block-volume-input', 'block-leaves'
 
 // Orphan hidden translation spans removed; option/fallback labels honest.
 assert.equal(/<span data-lang="(stepOf|nextStep|reviewStep|homeBack)" style="display:none"/.test(indexHtml), false, 'orphan hidden spans must be gone');
-assert.ok(/value="one_way" data-lang="oneWay">One-way slab \/ strip</.test(indexHtml), 'one-way option must read One-way slab / strip');
+// v114: one-way/stair/BRC/custom elements deleted from "Choose element"
+// by user request — only footing, slab, beam, column remain.
+const steelSelBlock = indexHtml.match(/<select id="steel-element-selector"[\s\S]*?<\/select>/)[0];
+assert.ok(!/value="one_way"|value="stair"|value="brc"|value="custom"/.test(steelSelBlock), 'v114: deleted steel element options must stay gone');
+assert.ok(/value="footing" data-lang="footing"/.test(steelSelBlock) && /value="slab" data-lang="slab"/.test(steelSelBlock) && /value="beam" data-lang="beam"/.test(steelSelBlock) && /value="column" data-lang="column"/.test(steelSelBlock), 'v114: footing/slab/beam/column options remain');
 assert.equal(/One-Way Reinforcement/.test(indexHtml), false, 'One-Way Reinforcement wording must be gone');
 assert.equal(/Select Structural Element/.test(indexHtml), false, 'stale Structural Element label must be gone');
 assert.equal(/Structural Steel Calculator/.test(indexHtml), false, 'stale Structural Steel title must be gone');
@@ -368,7 +396,7 @@ assert.ok(/id="grandtotal-overlay" class="hidden modal-overlay" role="dialog" ar
 assert.ok(/id="grandtotal-whatsapp-btn"/.test(indexHtml), 'grand total needs the WhatsApp button');
 assert.ok(/buildGrandTotalWhatsAppText/.test(appSrc) && /api\.whatsapp\.com\/send\?text=/.test(appSrc), 'whatsapp order text builder must exist');
 assert.ok(/id="new-project-btn"/.test(indexHtml), 'new-project button must exist');
-assert.ok(/id="session-items-metric-card"/.test(indexHtml) && /nav-total-count/.test(indexHtml + fs.readFileSync(path.join(__dirname, '..', 'src', 'app-ui.src.js'), 'utf8')), 'grand total needs metric + nav access points (v71: not in the drawer)');
+assert.ok(/id="session-items-metric-card"/.test(indexHtml) && !/nav-total-count|data-goto="grandtotal"/.test(indexHtml + fs.readFileSync(path.join(__dirname, '..', 'src', 'app-ui.src.js'), 'utf8')), 'v114: Project Total nav button deleted by user request — metric card + menu remain (v71: not in the drawer)');
 assert.ok(/id="update-toast"/.test(indexHtml) && /updatefound/.test(indexHtml) && /controllerchange/.test(indexHtml), 'update toast + SW listeners must exist');
 assert.ok(/name="earthwork-mode"/.test(indexHtml) && /backfillMode/.test(appSrc), 'earthwork backfill mode must exist');
 assert.ok(/volume \/ \(1 - factorUsed \/ 100\)/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-earthwork.src.js'), 'utf8')), 'backfill must use bank / (1 - compaction)');
@@ -508,7 +536,7 @@ assert.ok(/id="quote-share-btn"/.test(indexHtml) && /id="grandtotal-share-btn"/.
   assert.ok(/id="steel-cost-card" class="card p-3 rounded-lg hidden/.test(indexHtml), 'steel cost card must stay hidden');
   assert.ok(/id="concrete-formwork-row" hidden/.test(indexHtml), 'formwork price row must be hidden plumbing');
   assert.ok(/<div hidden><label[^>]*data-lang="glueCost"/.test(indexHtml), 'glue price field must be hidden plumbing');
-  assert.ok(/<div hidden><input[^>]*id="brc-cost"/.test(indexHtml), 'BRC price field must be hidden plumbing');
+  assert.ok(!/id="brc-cost"/.test(indexHtml) && !/id="steel-brc-inputs"/.test(indexHtml), 'v114: BRC element + its cost field deleted by user request');
   // wizard must skip hidden cards (so the cost step vanishes from the flow)
   const appUiSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'app-ui.src.js'), 'utf8');
   assert.ok(appUiSrc.includes("card.hasAttribute('data-wizard-skip')"), 'wizard must skip data-wizard-skip cards');
@@ -547,7 +575,7 @@ assert.ok(/id="export-overlay"/.test(indexHtml) && /class="export-doc"/.test(ind
 
 assert.ok(/navigator\.share/.test(appSrc) && /shareTextOrCopy/.test(appSrc), 'share must use navigator.share with clipboard fallback');
 assert.ok(/shareBtn: "Share \/ Copy"/.test(appSrc), 'shareBtn key must exist in every language block');
-assert.ok(/w\.value = '2\.4'; l\.value = '4\.8'/.test(appSrc) && /w\.value = '2\.0'; l\.value = '20\.0'/.test(appSrc), 'BRC roll/sheet must fill commercial dimensions');
+assert.ok(!/brc-mode/.test(appSrc) && !/brc-size-presets/.test(indexHtml), 'v114: BRC roll/sheet logic deleted with the BRC element');
 assert.ok(/sand ~10, subbase ~15, soil ~20/.test(appSrc), 'backfill placeholder must show compaction guides');
 // v76: decimal-comma guard — comma-decimal keyboards must not lose values
 // (type=number silently rejects ',', so '2,5' could become '' or '25').
@@ -614,7 +642,7 @@ assert.ok(new Set(v100heads).size === v100heads.length, 'README version headings
 // scopes (static + generated), and a translated name for the intro dialog.
 assert.ok(/--card: var\(--surface\);/.test(v100css) && /--border: var\(--line\);/.test(v100css), 'card/border alias tokens defined');
 assert.ok((v100css.match(/--card: var\(--surface\);/g) || []).length === 2 && (v100css.match(/--border: var\(--line\);/g) || []).length === 2, 'aliases mapped in :root and body.theme-dark');
-['quote-project', 'quote-client', 'quote-contractor', 'quote-contact', 'brc-area-len', 'brc-area-wid', 'brc-width', 'brc-length', 'steel-standard-bar-length', 'steel-lap-splice-factor'].forEach((id) => {
+['quote-project', 'quote-client', 'quote-contractor', 'quote-contact', 'steel-standard-bar-length', 'steel-lap-splice-factor'].forEach((id) => {
   assert.ok(v100html.includes(`for="${id}"`), `label for=${id} present`);
 });
 assert.ok((v100html.match(/<th scope="col" data-lang="quote/g) || []).length === 4, 'quote table headers carry scope=col');
@@ -656,7 +684,8 @@ assert.ok(/function getFormInputValues\(root\)/.test(appSrc) && /saveToHistory\(
   assert.equal(T105.ks.errorTitle, 'هەڵە:', 'Sorani error title');
   assert.equal(T105.ku.errorTitle, 'خەلەتی:', 'Bahdini error title');
   assert.equal(T105.ks.sand, 'خۆڵ', 'Sorani sand');
-  assert.equal(T105.ku.sand, 'قوم', 'Bahdini sand');
+  // v114: the user directed the Badini word for sand قوم -> خیز everywhere.
+  assert.equal(T105.ku.sand, 'خیز', 'Bahdini sand (v114 user word)');
   const banned = /ئەژمار|هەژمار|بەفیڕۆچوون|باوەڕییە/;
   const residue = Object.keys(T105.ks).filter(k => banned.test(String(T105.ks[k])));
   assert.deepEqual(residue, [], 'Sorani free of Bahdini/broken words');
@@ -748,21 +777,22 @@ const idxSrc = htmlSrc;
 assert.ok(/id="footing-cover" class="pro-input w-full" value="50"/.test(idxSrc) && /id="slab-cover" class="pro-input w-full" value="20"/.test(idxSrc), 'footing/slab covers default to practice values');
 assert.ok(/id="beam-cover" class="pro-input w-full" value="25"/.test(idxSrc) && /id="column-cover" class="pro-input w-full" value="25"/.test(idxSrc), 'beam/column covers default to 25');
 assert.ok(idxSrc.includes('12 (0.889 kg/m)'), 'diameter menus show kg/m');
-assert.ok(idxSrc.includes('brc-size-presets') && appSrc.includes('brc-preset'), 'BRC piece-size presets wired');
+assert.ok(!idxSrc.includes('brc-size-presets') && !appSrc.includes('brc-preset'), 'v114: BRC presets deleted with the BRC element');
 assert.ok(/-diameter-len-alt/.test(appSrc) && /sync\(primary, mirror\)/.test(appSrc), 'entry-mode diameter selects mirror each other');
-// v87: staircase element + bent-up (cranked) bars for one-way strips.
+// v87 added the staircase element + bent-up (cranked) one-way bars; v114
+// the user deleted those elements — the pins now assert they are gone.
 const steelV87 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-steel.src.js'), 'utf8');
-assert.ok(/stair-going/.test(steelV87) && /selectedElement === 'stair'/.test(steelV87), 'staircase element wired');
-assert.ok(/0\.42/.test(steelV87) && /one-way-crank/.test(appSrc), 'bent-up crank allowance wired');
-assert.ok(htmlSrc.includes('id="stair-main-spacing"') && htmlSrc.includes('id="one-way-crank-depth"'), 'stair + crank fields present');
+assert.ok(!/stair-going/.test(steelV87) && !/selectedElement === 'stair'/.test(steelV87), 'v114: staircase element deleted by user request');
+assert.ok(!/one-way-crank/.test(appSrc) && !/one-way-dist-length/.test(htmlSrc), 'v114: one-way + crank deleted by user request');
+assert.ok(!htmlSrc.includes('id="stair-main-spacing"') && !htmlSrc.includes('id="one-way-crank-depth"'), 'v114: stair + crank fields deleted');
 // v88: stair name maps to its translated label; session rows re-localize it;
 // the section diagram reads each element's own fields; dead keys removed.
-assert.ok(/stair: 'stairFlight'/.test(steelV87), 'stair element name maps to its label');
+assert.ok(!/stair: 'stairFlight'/.test(steelV87) && !/brc: 'brcMesh'/.test(steelV87), 'v114: deleted element name maps removed');
 // v106 supersedes the pinned key list: localizeCell now maps EVERY dictionary
 // wording (all keys, all languages) back to the live language at render time.
-assert.ok(/const localizeCell = window\.__localizeCell/.test(appSrc) && /Object\.keys\(L\)\.forEach/.test(appSrc), 'session table re-localizes stair rows (all-words localizer)');
+assert.ok(/const localizeCell = window\.__localizeCell/.test(appSrc) && /Object\.keys\(L\)\.forEach/.test(appSrc), 'session table re-localizes rows (all-words localizer)');
 assert.ok(/beamSectionSVG\(pre\)/.test(appUiSrc) || /pre \+ '-/.test(appUiSrc), 'section diagram is per-element');
-assert.ok(/stair-main-spacing/.test(appUiSrc), 'stair diagram reads stair fields');
+assert.ok(!/stair-main-spacing/.test(appUiSrc) && !/one-way-bar-length/.test(appUiSrc), 'v114: stair + one-way diagrams deleted with their elements');
 assert.ok(!/\bquantities:/.test(appSrc) && !/\blengthPerBar:/.test(appSrc) && !/\bunitWeight:/.test(appSrc), 'dead dict keys removed');
 // v89: earthwork — translated shrink label, split GT sections, soil balance,
 // typed-swell restore, dead shape select removed, truck presets.

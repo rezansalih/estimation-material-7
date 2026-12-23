@@ -11,12 +11,14 @@
   var body = doc.body;
 
   var WIZARDS = [];
+  // Material ids double as icon asset names: ./icons/mat-<id>.png (home tiles)
+  // and ./icons/nav-<id>.png (white glyph mask tinted with currentColor).
   var TOOLS = [
-    { id: 'concrete',  icon: 'box',                   key: 'tabConcrete'  },
-    { id: 'blocks',    icon: 'layout-grid',            key: 'tabBlocks'    },
-    { id: 'bricks',    icon: 'brick-wall',             key: 'tabBricks'    },
-    { id: 'steel',     icon: 'git-commit-horizontal',  key: 'tabSteel'     },
-    { id: 'earthwork', icon: 'mountain-snow',          key: 'tabEarthwork' }
+    { id: 'concrete',  icon: 'concrete',  key: 'tabConcrete'  },
+    { id: 'blocks',    icon: 'blocks',    key: 'tabBlocks'    },
+    { id: 'bricks',    icon: 'bricks',    key: 'tabBricks'    },
+    { id: 'steel',     icon: 'steel',     key: 'tabSteel'     },
+    { id: 'earthwork', icon: 'earthwork', key: 'tabEarthwork' }
   ];
 
   // The translation table lives inside the app script's scope, so read strings
@@ -46,19 +48,16 @@
     nav.setAttribute('data-lang-aria', 'calculatorsNav');
     nav.setAttribute('aria-label', t('calculatorsNav', 'Calculators'));
 
-    nav.appendChild(navButton({ id: 'home', key: 'homeBack', icon: 'layers', label: function () { return t('homeBack', 'All tools'); } }));
+    nav.appendChild(navButton({ id: 'home', key: 'homeBack', icon: 'home', label: function () { return t('homeBack', 'All tools'); } }));
     TOOLS.forEach(function (tool) {
       nav.appendChild(navButton({
         id: tool.id, icon: tool.icon, key: tool.key,
         label: function () { return t(tool.key, tool.id); }
       }));
     });
-    nav.appendChild(navButton({
-      id: 'grandtotal', icon: 'file-text', key: 'projectTotalNav',
-      label: function () { return t('projectTotalNav', 'Project Total'); },
-      action: function () { if (window.openGrandTotal) window.openGrandTotal(); },
-      badgeId: 'nav-total-count'
-    }));
+    // v114: the "Project Total" nav button was removed by user request — the
+    // Project Grand Total already lives in the app menu (first item) and on
+    // the home "Session items" metric card.
     body.appendChild(nav);
 
     function navButton(cfg) {
@@ -68,7 +67,7 @@
       b.setAttribute('data-goto', cfg.id);
       b.setAttribute('data-lang-key', cfg.key);
       b.innerHTML =
-        '<span class="bn-icon"><svg class="lucide" aria-hidden="true"><use href="#i-' + cfg.icon + '"></use></svg></span>' +
+        '<span class="bn-icon"><span class="bn-glyph bn-glyph-' + cfg.icon + '" aria-hidden="true"></span></span>' +
         '<span class="bn-label"></span>';
       b.querySelector('.bn-label').textContent = cfg.label();
       if (cfg.badgeId) {
@@ -160,7 +159,7 @@
 
   /* --------------------------------------- 2c. Enter key calculates --- */
   (function installEnterToCalculate(doc) {
-    var SECTIONS = ['concrete', 'blocks', 'bricks', 'steel', 'earthwork', 'brc'];
+    var SECTIONS = ['concrete', 'blocks', 'bricks', 'steel', 'earthwork'];
     doc.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' || e.isComposing || e.defaultPrevented) return;
       var t = e.target;
@@ -909,14 +908,8 @@
     function gridPlanSVG() {
       var kind = (doc.getElementById('steel-element-selector') || {}).value || 'footing';
       var L, W, spL, spW, dL, dW;
-      if (kind === 'stair') {
-        L = (specNum('stair-going') || 3) * 1000; W = (specNum('stair-width') || 1.2) * 1000;
-        spL = specNum('stair-main-spacing') || 150; spW = specNum('stair-dist-spacing') || 250;
-        dL = specNum('stair-main-diameter') || 12; dW = specNum('stair-dist-diameter') || 10;
-      } else if (kind === 'one_way') {
-        L = specNum('one-way-bar-length') || 6000; W = specNum('one-way-dist-length') || 5000;
-        spL = specNum('one-way-spacing') || 200; spW = spL; dL = specNum('one-way-diameter') || 12; dW = dL;
-      } else {
+      {
+        // v114: stair + one-way previews were deleted with their elements.
         var pre = kind === 'slab' ? 'slab' : 'footing';
         L = specNum(pre + '-length') || 3000; W = specNum(pre + '-width') || 2000;
         spL = specNum(pre + '-spacing-len') || 200; spW = specNum(pre + '-spacing-wid') || 200;
@@ -952,8 +945,8 @@
       var steelBox = doc.getElementById('steel-spec-preview');
       if (steelBox) {
         var kind = (doc.getElementById('steel-element-selector') || {}).value || 'beam';
-        if (kind === 'custom' || kind === 'brc') steelBox.innerHTML = '';
-        else if (kind === 'beam' || kind === 'column') steelBox.innerHTML = beamSectionSVG(kind);
+        // v114: custom/BRC previews were deleted with their elements.
+        if (kind === 'beam' || kind === 'column') steelBox.innerHTML = beamSectionSVG(kind);
         else steelBox.innerHTML = gridPlanSVG();
       }
     }

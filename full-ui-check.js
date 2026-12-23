@@ -120,13 +120,24 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('card headings carry no wizard numbers', ![...d.querySelectorAll('[data-lang^="step"]')].some(el => /^\s*\d+\./.test(el.textContent)), '');
     ok('icon sprite inline', d.querySelectorAll('symbol[id^="i-"]').length >= 42);
     ok('bottom nav built', !!d.getElementById('bottom-nav'));
-    ok('bottom nav has 7 items (home + 5 tools + Project Total)', d.querySelectorAll('.bn-item').length === 7, `(${d.querySelectorAll('.bn-item').length})`);
-    ok('nav carries the Project Total with a count badge', !!d.querySelector('.bn-item[data-goto="grandtotal"]') && !!d.getElementById('nav-total-count'));
+    ok('bottom nav has 6 items (home + 5 tools — v114: Project Total nav button deleted by user request)', d.querySelectorAll('.bn-item').length === 6, `(${d.querySelectorAll('.bn-item').length})`);
+    ok('v114: no Project Total nav button or count badge (it lives in the menu)', !d.querySelector('.bn-item[data-goto="grandtotal"]') && !d.getElementById('nav-total-count'));
     ok('action bar built', !!d.getElementById('mobile-actions'));
     ok('calculate moved into action bar', !!d.querySelector('#mobile-actions #mobile-calculate'));
     ok('opens on home screen', d.body.classList.contains('view-home'));
     ok('steppers added', d.querySelectorAll('.num-field').length > 10, `(${d.querySelectorAll('.num-field').length})`);
     ok('all icons painted', d.querySelectorAll('i[data-lucide]').length === 0);
+    // v116: user-chosen material icons (show-first proposals, picked per material).
+    const tileImgs = [...d.querySelectorAll('.app-tile-icon img')];
+    ok('v116: home tiles show the 5 new material icons', tileImgs.length === 5 &&
+       tileImgs.every(im => /^\.\/icons\/mat-(concrete|blocks|bricks|steel|earthwork)\.png$/.test(im.getAttribute('src') || '')),
+       `(${tileImgs.length})`);
+    const navGlyphs = [...d.querySelectorAll('.bn-item .bn-glyph')];
+    ok('v116: bottom bar uses the new glyph masks (5 materials + home)', navGlyphs.length === 6 &&
+       navGlyphs.every(g => /bn-glyph-(home|concrete|blocks|bricks|steel|earthwork)/.test(g.className || '')),
+       `(${navGlyphs.length})`);
+    ok('v116: home nav item has its grid glyph mask', !!d.querySelector('.bn-item[data-goto="home"] .bn-glyph-home'));
+    ok('v116: no lucide placeholder left inside the material tiles', !d.querySelector('.app-tile-icon i[data-lucide]'));
   }
 
   console.log('\n=== B. Bottom nav navigation ===');
@@ -251,24 +262,21 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('lap splices hidden in closed details', !!d.getElementById('steel-lap-details') && !d.getElementById('steel-lap-details').open);
     ok('no old lap checkbox', !d.getElementById('steel-include-lap-splice'));
 
-    // --- custom bars element ---
+    // --- v114: custom bars / one-way / stair / BRC elements deleted ---
     const sel = d.getElementById('steel-element-selector');
-    sel.value = 'custom';
+    const optVals = [...sel.options].map(o => o.value);
+    ok('v114: steel elements = footing/slab/beam/column only', JSON.stringify(optVals) === JSON.stringify(['', 'footing', 'slab', 'beam', 'column']), optVals.join(','));
+    ok('v114: no custom/one-way/stair/brc inputs in the DOM', !d.getElementById('steel-custom-inputs') && !d.getElementById('steel-one-way-inputs') && !d.getElementById('steel-stair-inputs') && !d.getElementById('steel-brc-inputs'));
+    sel.value = 'footing';
     sel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
     await tick(50);
-    ok('custom inputs shown', !d.getElementById('steel-custom-inputs').classList.contains('hidden'));
-    ok('member qty hidden for custom', d.getElementById('steel-member-qty-row').classList.contains('hidden'));
-    ok('one custom row to start', d.querySelectorAll('#steel-custom-rows .custom-bar-row').length === 1,
-       `(${d.querySelectorAll('#steel-custom-rows .custom-bar-row').length})`);
-    d.getElementById('steel-custom-add-row').click();
-    ok('add row works', d.querySelectorAll('#steel-custom-rows .custom-bar-row').length === 2);
-    const rows = d.querySelectorAll('#steel-custom-rows .custom-bar-row');
-    rows[0].querySelector('.custom-diameter').value = '12';
-    rows[0].querySelector('.custom-count').value = '10';
-    rows[0].querySelector('.custom-length').value = '3';
-    rows[1].querySelector('.custom-diameter').value = '8';
-    rows[1].querySelector('.custom-count').value = '20';
-    rows[1].querySelector('.custom-length').value = '1.5';
+    ok('footing inputs shown on selection', !d.getElementById('steel-footing-inputs').classList.contains('hidden'));
+    ok('member qty row always available now', !d.getElementById('steel-member-qty-row').classList.contains('hidden'));
+    // v114: footing calc covers the hero/order/details structure checks
+    set('footing-length', 3); set('footing-width', 2); set('footing-cover', '40');
+    set('footing-spacing-len', 150); set('footing-diameter-len', 12);
+    set('footing-spacing-wid', 150); set('footing-diameter-wid', 10);
+    set('wastage', 5);
     set('steel-cost', 1500);
     d.getElementById('mobile-calculate').click();
     await tick(300);
@@ -278,20 +286,18 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('hero built', !!hero);
     ok('hero headline is Total Weight', /Total Weight/.test(hero?.querySelector('.rh-label')?.textContent || ''),
        (hero?.querySelector('.rh-label')?.textContent || '').trim());
-    // Ø12: 30 m x 0.8889 kg/m x 1.05 = 28.00 kg ; Ø8: 30 m x 0.3951 x 1.05 = 12.44 kg ; total 40.44
-    ok('total weight = 40.44 kg', /40\.44/.test(hero?.querySelector('.rh-value')?.textContent || ''),
+    ok('total weight = 67.01 kg (hand math)', /67\.01/.test(hero?.querySelector('.rh-value')?.textContent || ''),
        (hero?.querySelector('.rh-value')?.textContent || '').trim());
     ok('hero shows cost', !!hero?.querySelector('.rh-cost'));
     ok('flat rows: no stray group headings', res.querySelectorAll('.result-content > div > p').length === 0);
     const orderRows = [...res.querySelectorAll('.order-list .result-item')];
     ok('what-to-order lists each diameter with shop bars',
-       orderRows.some(r => /Ø12 mm/.test(r.textContent) && /≈ 3 .*\(12 m\)/.test(r.textContent)) &&
-       orderRows.some(r => /Ø8 mm/.test(r.textContent)),
+       orderRows.some(r => /Ø12 mm/.test(r.textContent)) &&
+       orderRows.some(r => /Ø10 mm/.test(r.textContent)),
        orderRows.map(r => r.textContent.replace(/\s+/g, ' ').trim()).join(' | '));
     ok('one closed "See details" section', res.querySelectorAll('details.result-more').length === 1 &&
        !res.querySelector('details.result-more').open);
-    ok('breakdown rows live in details', /Custom bars/.test(res.querySelector('details.result-more')?.textContent || '') ||
-       /20 .*\u00d7 1\.5 m/.test(res.querySelector('details.result-more')?.textContent || ''));
+    ok('breakdown rows live in details', /Bars along the length/.test(res.querySelector('details.result-more')?.textContent || ''));
     ok('calculation note merged into details', !!res.querySelector('details.result-more .trail-subhead') &&
        (res.querySelector('details.result-more .trail-body')?.textContent || '').length > 40);
 
@@ -319,7 +325,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('per-member note in details', /per member/.test(d.getElementById('steel-result').textContent));
     ok('session row dimensions are language-neutral', /3 \u00d7 2 m/.test(d.querySelector('#steel-table-body')?.textContent || ''),
        (d.querySelector('#steel-table-body')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80));
-    // slab & one-way: member quantity must multiply too (every steel mode)
+    // slab: member quantity must multiply too (every remaining steel mode)
     sel.value = 'slab';
     sel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
     await tick(50);
@@ -331,19 +337,10 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     await tick(300);
     const slabHero = parseFloat((d.querySelector('#steel-result .result-hero .rh-value')?.textContent || '').match(/\d+(?:\.\d+)?/)?.[0]);
     ok('slab member qty 2 doubles weight', Math.abs(slabHero - 2 * 67.01) < 0.05, String(slabHero));
-    sel.value = 'one_way';
-    sel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
-    await tick(50);
-    set('one-way-dist-length', 5); set('one-way-bar-length', 6);
-    set('one-way-spacing', 150); set('one-way-diameter', 12);
-    set('steel-member-quantity', 3);
-    d.getElementById('mobile-calculate').click();
-    await tick(300);
-    const owHero = parseFloat((d.querySelector('#steel-result .result-hero .rh-value')?.textContent || '').replace(/,/g, '').match(/\d+(?:\.\d+)?/)?.[0] || 'NaN');
-    // 35 bars × 6 m × 0.8889 kg/m × 1.05 = 196.00 kg per member → ×3 = 588.00
-    ok('one-way member qty 3 triples weight', Math.abs(owHero - 3 * 196.0) < 0.2, String(owHero));
-    const diaOpts = [...d.getElementById('one-way-diameter').options].map(o => o.value);
+    // v114: one-way element deleted by user request — diameter list still unified
+    const diaOpts = [...d.getElementById('footing-diameter-len').options].map(o => o.value);
     ok('diameter list includes 8–32 mm', ['8', '14', '25', '28', '32'].every(v => diaOpts.includes(v)), diaOpts.join(','));
+    ok('v114: one-way element gone', !d.querySelector('#steel-element-selector option[value="one_way"]') && !d.getElementById('one-way-dist-length'));
     ok('no errors', errs.length === 0, errs.join(' | '));
   }
 
@@ -354,13 +351,16 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     d.querySelector('.bn-item[data-goto="steel"]').click();
     await tick(150);
     const sel = d.getElementById('steel-element-selector');
-    sel.value = 'custom';
+    sel.value = 'footing';
     sel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
     await tick(50);
-    const r0 = d.querySelector('#steel-custom-rows .custom-bar-row');
-    r0.querySelector('.custom-diameter').value = '12';
-    r0.querySelector('.custom-count').value = '10';
-    r0.querySelector('.custom-length').value = '3';
+    d.getElementById('footing-length').value = '3';
+    d.getElementById('footing-width').value = '2';
+    d.getElementById('footing-cover').value = '40';
+    d.getElementById('footing-spacing-len').value = '150';
+    d.getElementById('footing-diameter-len').value = '12';
+    d.getElementById('footing-spacing-wid').value = '150';
+    d.getElementById('footing-diameter-wid').value = '10';
     d.getElementById('steel-cost').value = '1500';
     d.getElementById('steel-lap-details').open = true;
     d.getElementById('mobile-calculate').click();
@@ -375,8 +375,8 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('cost cleared', d.getElementById('steel-cost').value === '');
     ok('bar length back to 12', d.getElementById('steel-standard-bar-length').value === '12');
     ok('lap details closed again', !d.getElementById('steel-lap-details').open);
-    ok('custom rows reset to one empty row', d.querySelectorAll('#steel-custom-rows .custom-bar-row').length === 1 &&
-       !(d.querySelector('#steel-custom-rows .custom-count')?.value));
+    ok('v114: deleted-element inputs stay gone after reset', !d.getElementById('steel-custom-inputs') && !d.getElementById('steel-stair-inputs'));
+    ok('footing fields back to defaults after reset', d.getElementById('footing-length').value === d.getElementById('footing-length').defaultValue);
     ok('session rows cleared', d.querySelectorAll('#steel-table-body tr').length === 0 ||
        d.getElementById('steel-table-section').classList.contains('hidden'));
     ok('no errors on steel reset', errs.length === 0, errs.join(' | '));
@@ -598,25 +598,15 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('schedule lists 2 bar rows', !!sch && sch.querySelectorAll('tbody tr').length === 2, String(sch ? sch.querySelectorAll('tbody tr').length : -1));
   }
   {
-    // One-way strip: 6 m run @200, 5 m bars Ø10 -> 100.46 kg
+    // v114: one-way strip element deleted by user request
     const { dom, errs } = await boot();
     const d = dom.window.document;
     d.querySelector('.bn-item[data-goto="steel"]').click();
     await tick(150);
     const elSel = d.getElementById('steel-element-selector');
-    elSel.value = 'one_way';
-    elSel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
-    await tick(50);
-    d.getElementById('one-way-dist-length').value = '6';
-    d.getElementById('one-way-bar-length').value = '5';
-    d.getElementById('one-way-spacing').value = '200';
-    d.getElementById('one-way-diameter').value = '10';
-    d.getElementById('mobile-calculate').click();
-    await tick(300);
-    const t = d.getElementById('steel-result').textContent;
-    ok('one-way: 6m @200, 5m bars Ø10 -> 100.46 kg', /100\.46 kg/.test(t), t.replace(/\s+/g, ' ').slice(0, 110));
-    ok('one-way: 31 bars', /31/.test(t));
-    ok('one-way: element name is not undefined', !/undefined/.test(d.getElementById('steel-result').textContent));
+    ok('v114: one-way option deleted by user request', !elSel.querySelector('option[value="one_way"]'));
+    ok('v114: one-way inputs deleted', !d.getElementById('steel-one-way-inputs') && !d.getElementById('one-way-dist-length'));
+    ok('v114: no errors', errs.length === 0, errs.join(' | '));
   }
   {
     // Footing number-of-bars mode must equal spacing mode: 15x3m Ø12 + 21x2m Ø10 -> 69.22 kg
@@ -759,36 +749,29 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('no errors in grade presets', errs.length === 0, errs.join(' | '));
   }
   {
+    // v114: BRC element deleted by user request — "Cost not entered" still holds for footing
     const { dom, errs } = await boot();
     const d = dom.window.document;
     d.querySelector('.bn-item[data-goto="steel"]').click();
     await tick(150);
     const elSel = d.getElementById('steel-element-selector');
-    elSel.value = 'brc';
+    ok('v114: BRC option deleted by user request', !elSel.querySelector('option[value="brc"]'));
+    ok('v114: BRC inputs deleted', !d.getElementById('steel-brc-inputs') && !d.getElementById('brc-mode'));
+    elSel.value = 'footing';
     elSel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
     await tick(80);
-    ok('brc inputs shown', !d.getElementById('steel-brc-inputs').classList.contains('hidden'));
-    ok('brc hides the per-kg cost card', d.getElementById('steel-cost-card').classList.contains('hidden'));
-    ok('brc keeps member quantity row', !d.getElementById('steel-member-qty-row').classList.contains('hidden'));
-    d.getElementById('brc-area-len').value = '20';
-    d.getElementById('brc-area-wid').value = '10';
+    d.getElementById('footing-length').value = '3';
+    d.getElementById('footing-width').value = '2';
+    d.getElementById('footing-cover').value = '40';
+    d.getElementById('footing-spacing-len').value = '150';
+    d.getElementById('footing-diameter-len').value = '12';
+    d.getElementById('footing-spacing-wid').value = '150';
+    d.getElementById('footing-diameter-wid').value = '10';
     d.getElementById('mobile-calculate').click();
     await tick(300);
     const t = d.getElementById('steel-result').textContent;
-    ok('brc: 200 m² +10% over 40 m² rolls -> 6 rolls', /6 Rolls/.test(t) && /200\.0 m²/.test(t), t.replace(/\s+/g, ' ').slice(0, 120));
-    const brcHero = d.querySelector('#steel-result .result-hero');
-    ok('brc hero is Mesh to order', !!brcHero && /Mesh to order/.test(brcHero.querySelector('.rh-label')?.textContent || ''));
-    ok('brc: no cost entered says so', /Cost not entered/.test(t));
-    const mode = d.getElementById('brc-mode');
-    mode.value = 'sheet';
-    mode.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
-    await tick(50);
-    ok('sheet mode fills 2.4 x 4.8 m commercial panels', d.getElementById('brc-width').value === '2.4' && d.getElementById('brc-length').value === '4.8');
-    d.getElementById('mobile-calculate').click();
-    await tick(300);
-    ok('brc sheets: 220/11.52 -> 20 sheets', /20 Sheets/.test(d.getElementById('steel-result').textContent),
-       d.getElementById('steel-result').textContent.replace(/\s+/g, ' ').slice(0, 120));
-    ok('no errors in brc', errs.length === 0, errs.join(' | '));
+    ok('footing: no cost entered says so', /Cost not entered/.test(t), t.replace(/\s+/g, ' ').slice(0, 120));
+    ok('no errors in footing', errs.length === 0, errs.join(' | '));
   }
   {
     const { dom, errs } = await boot();
@@ -913,22 +896,24 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     d.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await tick(80);
     ok('Escape closes the summary modal (registered dialog)', d.getElementById('quote-overlay').classList.contains('hidden'));
-    // custom bars note reaches the breakdown
+    // v114: custom bars element deleted by user request — footing still renders
     d.querySelector('.bn-item[data-goto="steel"]').click();
     await tick(150);
     const sel = d.getElementById('steel-element-selector');
-    sel.value = 'custom';
+    ok('v114: custom element deleted', !sel.querySelector('option[value="custom"]') && !d.getElementById('steel-custom-inputs'));
+    sel.value = 'footing';
     sel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
     await tick(120);
-    const crow = d.querySelector('#steel-custom-rows .custom-bar-row');
-    ok('custom row has a note field', !!crow.querySelector('.custom-note'));
-    crow.querySelector('.custom-diameter').value = '12';
-    crow.querySelector('.custom-count').value = '10';
-    crow.querySelector('.custom-length').value = '6';
-    crow.querySelector('.custom-note').value = 'column starter dowels';
+    d.getElementById('footing-length').value = '3';
+    d.getElementById('footing-width').value = '2';
+    d.getElementById('footing-cover').value = '40';
+    d.getElementById('footing-spacing-len').value = '150';
+    d.getElementById('footing-diameter-len').value = '12';
+    d.getElementById('footing-spacing-wid').value = '150';
+    d.getElementById('footing-diameter-wid').value = '10';
     d.getElementById('mobile-calculate').click();
     await tick(300);
-    ok('custom note appears in the result breakdown', /column starter dowels/.test(d.getElementById('steel-result').textContent));
+    ok('v114: footing result breakdown renders', /Bars along the length/.test(d.getElementById('steel-result').textContent));
     ok('no errors in D12', errs.length === 0, errs.join(' | '));
   }
 
@@ -1060,17 +1045,14 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('whatsapp order lists steel by diameter with bars', /Ø12 mm: \d+\.\d+ kg ≈ \d+ Bars/.test(waText), waText.replace(/\n/g, ' | ').slice(0, 300));
     d.getElementById('grandtotal-close-btn').click();
     await tick(40);
-    // access points: header button + metric card + nav badge
-    d.querySelector('.bn-item[data-goto="grandtotal"]').click();
-    await tick(60);
-    ok('header Project Total button opens the order', !d.getElementById('grandtotal-overlay').classList.contains('hidden'));
-    d.getElementById('grandtotal-close-btn').click();
-    await tick(40);
+    // v114: Project Total nav button deleted by user request — the menu
+    // entry and the SESSION ITEMS metric card are the access points now.
+    ok('v114: no Project Total nav button', !d.querySelector('.bn-item[data-goto="grandtotal"]'));
     d.getElementById('session-items-metric-card').click();
     await tick(60);
     ok('SESSION ITEMS metric opens the order', !d.getElementById('grandtotal-overlay').classList.contains('hidden'));
     ok('order dialog carries dialog semantics', d.getElementById('grandtotal-overlay').getAttribute('role') === 'dialog' && d.getElementById('grandtotal-overlay').getAttribute('aria-modal') === 'true' && d.getElementById('grandtotal-title') !== null);
-    ok('nav shows the session count badge', /\d/.test(d.getElementById('nav-total-count')?.textContent || ''), d.getElementById('nav-total-count')?.textContent);
+    ok('v114: nav session-count badge gone with the button', !d.getElementById('nav-total-count'));
     d.getElementById('grandtotal-close-btn').click();
     await tick(40);
     // earthwork backfill math: 5*4*0.2 = 4 m3 compacted, shrink 15% -> 4.71 m3 loose, 3 m3 trucks -> 2
@@ -1114,7 +1096,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
         return !!use && !!d.querySelector('symbol' + (use.getAttribute('href') || ''));
     };
     ok('new-project icon resolves in the sprite', iconOk('#new-project-btn'), 'new-project');
-    ok('nav Project Total icon resolves in the sprite', iconOk('.bn-item[data-goto="grandtotal"]'), 'nav');
+    ok('v114: deleted Project Total nav button has no sprite ref', !d.querySelector('.bn-item[data-goto="grandtotal"]'));
     ok('whatsapp icon resolves in the sprite', iconOk('#grandtotal-whatsapp-btn'), 'whatsapp');
     // explicit Reset still works without any draft machinery
     d.querySelector('.bn-item[data-goto="concrete"]').click();
@@ -1145,7 +1127,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('no errors in D15', errs.length === 0, errs.join(' | '));
   }
 
-  console.log('\n=== D16: row delete, dinar formatting, share, brc dims ===');
+  console.log('\n=== D16: row delete, dinar formatting, share, v114 deletions ===');
   {
     const { dom, errs } = await boot(390, 844, 'en');
     const d = dom.window.document;
@@ -1167,7 +1149,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     await tick(120);
     const rows2 = d.querySelectorAll('#bricks-table-body tr');
     ok('row delete removes only that item', rows2.length === 1 && /2\.00 m³/.test(rows2[0].textContent), rows2[0] ? rows2[0].textContent.replace(/\s+/g, ' ').slice(0, 60) : 'gone');
-    ok('badge count follows the row delete', (d.getElementById('nav-total-count')?.textContent || '').trim() === '1', d.getElementById('nav-total-count')?.textContent);
+    ok('v114: no nav badge after row delete (button deleted)', !d.getElementById('nav-total-count'));
     // session totals (concrete cumulative footer) recalc on row delete
     d.querySelector('.bn-item[data-goto="concrete"]').click();
     await tick(150);
@@ -1226,19 +1208,10 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('grand total Share uses navigator.share', !!sharePayload && /Combined purchase order/.test(sharePayload.text), sharePayload ? sharePayload.text.replace(/\n/g, ' | ').slice(0, 80) : 'none');
     d.getElementById('grandtotal-close-btn').click();
     await tick(40);
-    // BRC commercial dimensions follow roll/sheet
+    // v114: BRC element deleted by user request — no roll/sheet controls remain
     d.querySelector('.bn-item[data-goto="steel"]').click();
     await tick(150);
-    const sel = d.getElementById('steel-element-selector');
-    sel.value = 'brc'; sel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
-    await tick(120);
-    const bm = d.getElementById('brc-mode');
-    bm.value = 'sheet'; bm.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
-    await tick(40);
-    ok('sheet mode fills 2.4 x 4.8 m panels', d.getElementById('brc-width').value === '2.4' && d.getElementById('brc-length').value === '4.8', `${d.getElementById('brc-width').value}x${d.getElementById('brc-length').value}`);
-    bm.value = 'roll'; bm.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
-    await tick(40);
-    ok('roll mode fills 2.0 x 20.0 m rolls', d.getElementById('brc-width').value === '2.0' && d.getElementById('brc-length').value === '20.0', `${d.getElementById('brc-width').value}x${d.getElementById('brc-length').value}`);
+    ok('v114: BRC roll/sheet controls deleted', !d.getElementById('brc-mode') && !d.getElementById('brc-width') && !d.getElementById('brc-size-presets'));
     // earthwork factor placeholder follows the mode
     d.querySelector('.bn-item[data-goto="earthwork"]').click();
     await tick(150);
@@ -1419,6 +1392,48 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('no errors', errs.length === 0, errs.join(' | '));
   }
 
+  console.log('\n=== F2. v114: dark-mode purchase-order sheet + Badini sand word ===');
+  {
+    // v114: in dark mode the unified purchase order was white text on a white
+    // sheet (the user's screenshot) — paper sheets must be dark ink in both themes.
+    const { dom, errs } = await boot(390, 844, 'en', false, win => {
+      win.localStorage.setItem('language', 'ar');
+    });
+    const d = dom.window.document;
+    d.body.classList.add('theme-dark');
+    d.querySelector('.tab-btn[data-tab="bricks"]').click();
+    await tick(150);
+    const set = (id, v) => { const e = d.getElementById(id); if (e) e.value = String(v); };
+    set('brick-wall-length', 6); set('brick-wall-height', 3); set('brick-wall-width-input', 0.115);
+    d.getElementById('calculate-bricks').click();
+    await tick(300);
+    dom.window.openGrandTotal();
+    await tick(200);
+    const sheet = d.getElementById('grandtotal-sheet');
+    const h2 = d.getElementById('grandtotal-title');
+    ok('v114: purchase-order sheet stays white in dark mode', dom.window.getComputedStyle(sheet).backgroundColor === 'rgb(255, 255, 255)', dom.window.getComputedStyle(sheet).backgroundColor);
+    ok('v114: order title is dark ink in dark mode', dom.window.getComputedStyle(h2).color === 'rgb(22, 50, 58)', dom.window.getComputedStyle(h2).color);
+    const td = d.querySelector('#grandtotal-content td');
+    ok('v114: order cell text is dark ink in dark mode', !!td && dom.window.getComputedStyle(td).color === 'rgb(22, 50, 58)', td ? dom.window.getComputedStyle(td).color : 'no td');
+    const evenRow = d.querySelector('#grandtotal-content tbody tr:nth-child(even)');
+    ok('v114: order zebra row is light on the paper sheet', !!evenRow && dom.window.getComputedStyle(evenRow).backgroundColor === 'rgb(242, 247, 249)', evenRow ? dom.window.getComputedStyle(evenRow).backgroundColor : 'no even row');
+    ok('v114: no errors in dark-mode sheet', errs.length === 0, errs.join(' | '));
+  }
+  {
+    // v114: the user directed the Badini word for sand قوم -> خیز app-wide.
+    const { dom, errs } = await boot(390, 844, 'ku');
+    const d = dom.window.document;
+    const dict = dom.window.__translations || {};
+    ok('v114: ku sand word is خیز', dict.ku && dict.ku.sand === 'خیز', dict.ku && dict.ku.sand);
+    ok('v114: ku sandCost is بهایێ خیزێ', dict.ku && dict.ku.sandCost === 'بهایێ خیزێ', dict.ku && dict.ku.sandCost);
+    ok('v114: ku priceSand label is خیز (بۆ هەر م³)', dict.ku && dict.ku.priceSand === 'خیز (بۆ هەر م³)', dict.ku && dict.ku.priceSand);
+    ok('v114: no قوم anywhere in the Badini dictionary', dict.ku && !JSON.stringify(dict.ku).includes('قوم'));
+    ok('v114: Sorani and Arabic sand words untouched', dict.ks && dict.ks.sand === 'خۆڵ' && dict.ar && dict.ar.sand === 'الرمل');
+    const sandLabel = [...d.querySelectorAll('[data-lang="priceSand"]')].map(e => e.textContent.trim());
+    ok('v114: settings price field shows خیز in Badini', sandLabel.length > 0 && sandLabel.every(t => t.includes('خیز')), sandLabel.join('|').slice(0, 80));
+    ok('v114: no errors in Badini word check', errs.length === 0, errs.join(' | '));
+  }
+
   console.log('\n=== G. Phone widths (320 / 360 / 390 / 430 / 768) ===');
   for (const w of [320, 360, 390, 430, 768]) {
     const { dom, errs } = await boot(w, 800);
@@ -1562,31 +1577,32 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('no errors in D18 stirrups', errs.length === 0, errs.join(' | '));
   }
   {
-    // Quote/WhatsApp drop zero-quantity lines
+    // Quote/WhatsApp drop zero-quantity lines (v114: custom bars element is
+    // gone, so inject a zero-qty line into the live steel quote data instead)
     const { dom, errs } = await boot();
     const d = dom.window.document;
     d.querySelector('.bn-item[data-goto="steel"]').click();
     await tick(150);
     const elSel = d.getElementById('steel-element-selector');
-    elSel.value = 'custom';
+    elSel.value = 'footing';
     elSel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
     await tick(50);
-    d.getElementById('steel-custom-add-row').click();
-    const rows = d.querySelectorAll('#steel-custom-rows .custom-bar-row');
-    rows[0].querySelector('.custom-diameter').value = '12';
-    rows[0].querySelector('.custom-count').value = '0';
-    rows[0].querySelector('.custom-length').value = '6';
-    rows[1].querySelector('.custom-diameter').value = '12';
-    rows[1].querySelector('.custom-count').value = '4';
-    rows[1].querySelector('.custom-length').value = '6';
+    d.getElementById('footing-length').value = '3';
+    d.getElementById('footing-width').value = '2';
+    d.getElementById('footing-cover').value = '40';
+    d.getElementById('footing-spacing-len').value = '150';
+    d.getElementById('footing-diameter-len').value = '12';
+    d.getElementById('footing-spacing-wid').value = '150';
+    d.getElementById('footing-diameter-wid').value = '10';
     d.getElementById('mobile-calculate').click();
     await tick(300);
+    dom.window.lastCalcData.steel.quoteLines.push({ key: 'zero-test', item: 'Zero line test', qty: '0.00 kg', unitPrice: 1 });
     d.querySelector('#steel-result .quote-btn').click();
     await tick(150);
     const ov = d.getElementById('quote-overlay');
-    ok('quote overlay opens for custom steel', !ov.classList.contains('hidden'));
+    ok('quote overlay opens for steel', !ov.classList.contains('hidden'));
     const qrows = [...ov.querySelectorAll('#quote-items tr')].map(tr => tr.textContent);
-    ok('zero-quantity line dropped from quote', !qrows.some(r => /0\.00 kg/.test(r) || /\b0\b.*bars/i.test(r)), qrows.join(' | ').slice(0, 140));
+    ok('zero-quantity line dropped from quote', !qrows.some(r => /Zero line test/.test(r)), qrows.join(' | ').slice(0, 140));
     ok('non-zero line kept', qrows.length >= 1, String(qrows.length));
     ok('no errors in D18 quote filter', errs.length === 0, errs.join(' | '));
   }

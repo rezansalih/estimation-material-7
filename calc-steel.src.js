@@ -38,9 +38,10 @@ window.__calcHandlers.steel = function (ctx) {
     showError(T.errSelectElement);
     return;
   }
-  const isCustom = selectedElement === 'custom';
-  const memberQuantity = isCustom ? 1 : Number(document.getElementById('steel-member-quantity')?.value || 1);
-  if (!isCustom && (!Number.isInteger(memberQuantity) || memberQuantity < 1)) { showError(T.errRequiredFields); return; }
+  // v114: one-way slab, staircase, BRC mesh and custom bars were deleted from
+  // "Choose element" by user request — only footing/beam/column/slab remain.
+  const memberQuantity = Number(document.getElementById('steel-member-quantity')?.value || 1);
+  if (!Number.isInteger(memberQuantity) || memberQuantity < 1) { showError(T.errRequiredFields); return; }
   if (costPerKg !== null && (!Number.isFinite(costPerKg) || costPerKg < 0)) { showError(T.errRequiredFields); return; }
 
   // Lap splices are enabled by opening the collapsed "Lap splices" details.
@@ -61,10 +62,8 @@ window.__calcHandlers.steel = function (ctx) {
   let inputsValid = false;
   let description = '';
   let breakdownRows = [];          // { label, value } — details
-  let brcOrder = null;             // BRC mesh order line { label, value, pieceText }
   const scheduleRows = [];         // bar-bending schedule: { dia, shape, count, cut, total }
   const byDiameter = {};           // dia -> total cut length (m), all members, incl. laps
-  const customRowsData = [];       // per custom-row data (dia, count, note) for quote lines
   const addDiameter = (dia, lenMeters) => {
     const d = Number(dia);
     if (!byDiameter[d]) byDiameter[d] = 0;
@@ -77,39 +76,7 @@ window.__calcHandlers.steel = function (ctx) {
     return true;
   };
 
-  const isBrc = selectedElement === 'brc';
-  if (isBrc) {
-    const brcMode = document.getElementById('brc-mode').value;
-    const areaLen = parseFloat(document.getElementById('brc-area-len').value);
-    const areaWid = parseFloat(document.getElementById('brc-area-wid').value);
-    const pieceW = parseFloat(document.getElementById('brc-width').value);
-    const pieceL = parseFloat(document.getElementById('brc-length').value);
-    const overlapPct = parseFloat(document.getElementById('brc-overlap').value);
-    const brcCostRaw = document.getElementById('brc-cost').value.trim();
-    const piecePrice = brcCostRaw === '' ? null : Number(brcCostRaw);
-    if (![areaLen, areaWid, pieceW, pieceL, overlapPct].every(Number.isFinite) ||
-        areaLen <= 0 || areaWid <= 0 || pieceW <= 0 || pieceL <= 0 || overlapPct < 0 ||
-        (piecePrice !== null && (!Number.isFinite(piecePrice) || piecePrice < 0))) {
-      showError(T.errRequiredFields); return;
-    }
-    const totalArea = areaLen * areaWid * memberQuantity;
-    const pieceArea = pieceW * pieceL;
-    const count = Math.ceil((totalArea * (1 + overlapPct / 100)) / pieceArea);
-    const brcUnit = brcMode === 'sheet' ? T.sheetUnitMany : T.brcRolls;
-    const brcUnitOne = brcMode === 'sheet' ? T.sheetUnitOne : T.rollUnitOne;
-    description = `${areaLen} \u00d7 ${areaWid} m`;
-    breakdownRows = [
-      { label: T.brcArea, value: `${totalArea.toFixed(1)} m²` },
-      { label: T.brcSoldAs, value: `${pieceW} \u00d7 ${pieceL} m · ${pieceArea.toFixed(1)} m²` },
-      { label: T.brcOverlap, value: `${overlapPct}%` }
-    ];
-    brcOrder = { label: T.brcTotal, value: `${formatQty(count)} ${unitOf(count, brcUnitOne, brcUnit)}`, pieceText: `${formatQty(count)} × ${pieceArea.toFixed(1)} m²`, price: piecePrice };
-    results.totalWeight = 0;
-    results.totalCost = piecePrice === null ? null : count * piecePrice;
-    inputsValid = true;
-  }
-
-  if (!isBrc && (selectedElement === 'footing' || selectedElement === 'slab')) {
+  if (selectedElement === 'footing' || selectedElement === 'slab') {
     const mode = document.querySelector(`input[name="${selectedElement}-mode"]:checked`).value;
     const length = parseFloat(document.getElementById(`${selectedElement}-length`).value);
     const width = parseFloat(document.getElementById(`${selectedElement}-width`).value);
@@ -168,139 +135,6 @@ window.__calcHandlers.steel = function (ctx) {
     addDiameter(diameterWid, widLapResult.totalLength * memberQuantity);
 
     results.totalWeight = (weightAlongLength + weightAlongWidth) * memberQuantity;
-    results.totalCost = costPerKg === null ? null : results.totalWeight * costPerKg;
-    inputsValid = true;
-  }
-  else if (selectedElement === 'one_way') {
-    const distLength = parseFloat(document.getElementById('one-way-dist-length').value);
-    const barLength = parseFloat(document.getElementById('one-way-bar-length').value);
-    const spacing = parseFloat(document.getElementById('one-way-spacing').value);
-    const diameter = parseFloat(document.getElementById('one-way-diameter').value);
-    const crankOn = !!document.getElementById('one-way-crank')?.checked;
-    const crankDepthMm = crankOn ? parseFloat(document.getElementById('one-way-crank-depth').value) : 0;
-    const crankCountN = crankOn ? Number(document.getElementById('one-way-crank-count').value) : 0;
-
-    description = `${distLength} m`;
-
-    if ([distLength, barLength, spacing, diameter].every(v => !isNaN(v) && v > 0) &&
-        (!crankOn || (Number.isFinite(crankDepthMm) && crankDepthMm > 0 && Number.isFinite(crankCountN) && crankCountN >= 1))) {
-      const numBars = Math.ceil((distLength * 1000) / spacing) + 1;
-      // A 45° crank adds 0.42 × D of extra bar per bend (rise over the
-      // horizontal run it replaces).
-      const crankExtra = crankOn ? crankCountN * 0.42 * (crankDepthMm / 1000) : 0;
-      const cutLength = barLength + crankExtra;
-      const lapResult = calculateLengthWithLap(cutLength, numBars, diameter, includeLap, standardBarLength, lapSpliceFactor);
-      if (!lapGuard(lapResult)) return;
-
-      const weight = lapResult.totalLength * weightPerMeter(diameter) * wastageFactor;
-      breakdownRows.push({
-        label: `${T.oneWay} (<bdi dir="ltr">Ø${diameter}mm</bdi>)`,
-        value: `${formatQty(numBars)} ${unitOf(numBars, T.barUnitOne, T.barsLabel)} · ${formatQty(weight)} kg${wasteNote}${crankOn ? ` · ${T.shapeBentUp} +${crankExtra.toFixed(2)} m` : ''}`
-      });
-      scheduleRows.push({ dia: diameter, shape: crankOn ? T.shapeBentUp : T.shapeStraight, count: numBars, cut: cutLength, total: lapResult.totalLength });
-
-      addDiameter(diameter, lapResult.totalLength * memberQuantity);
-      results.totalWeight = weight * memberQuantity;
-      results.totalCost = costPerKg === null ? null : results.totalWeight * costPerKg;
-      inputsValid = true;
-    }
-  }
-  else if (selectedElement === 'stair') {
-    const going = parseFloat(document.getElementById('stair-going').value);
-    const riserH = parseFloat(document.getElementById('stair-riser-h').value);
-    const risers = Number(document.getElementById('stair-risers').value);
-    const width = parseFloat(document.getElementById('stair-width').value);
-    const coverMmStair = parseFloat(document.getElementById('stair-cover').value);
-    const endExt = parseFloat(document.getElementById('stair-end-ext').value);
-    const landings = Number(document.getElementById('stair-landings').value);
-    const landingDepth = parseFloat(document.getElementById('stair-landing-depth').value);
-    const mainSpacing = parseFloat(document.getElementById('stair-main-spacing').value);
-    const mainDia = parseFloat(document.getElementById('stair-main-diameter').value);
-    const distSpacing = parseFloat(document.getElementById('stair-dist-spacing').value);
-    const distDia = parseFloat(document.getElementById('stair-dist-diameter').value);
-    const coverM = Number.isFinite(coverMmStair) ? coverMmStair / 1000 : 0.02;
-
-    if ([going, riserH, risers, width, mainSpacing, mainDia, distSpacing, distDia].some(v => !Number.isFinite(v) || v <= 0) ||
-        !Number.isInteger(risers) || !Number.isFinite(endExt) || endExt < 0 ||
-        ![0, 1, 2].includes(landings) || (landings > 0 && (!Number.isFinite(landingDepth) || landingDepth <= 2 * coverM))) {
-      showError(T.errNumberInputs);
-      return;
-    }
-
-    const totalRise = risers * riserH;
-    const slopeLen = Math.sqrt(going * going + totalRise * totalRise);
-    const runWid = width - 2 * coverM;
-    const runSlope = slopeLen - 2 * coverM;
-    if (runWid <= 0 || runSlope <= 0) {
-      showError(T.errNumberInputs);
-      return;
-    }
-
-    description = `${going} × ${risers} × ${riserH} m`;
-    const groups = [];
-    // Slope (main) bars run along the flight; distribution bars run across it.
-    const mainCount = Math.ceil((runWid * 1000) / mainSpacing) + 1;
-    groups.push({ dia: mainDia, count: mainCount, cut: runSlope + 2 * endExt,
-                  label: `${T.slopeBars} (<bdi dir="ltr">Ø${mainDia}mm</bdi>)` });
-    const distCount = Math.ceil((runSlope * 1000) / distSpacing) + 1;
-    groups.push({ dia: distDia, count: distCount, cut: runWid,
-                  label: `${T.stairDistBars} (<bdi dir="ltr">Ø${distDia}mm</bdi>)` });
-    // Landing slabs carry the same mesh; their bars span the landing depth.
-    if (landings > 0) {
-      groups.push({ dia: mainDia, count: landings * mainCount, cut: landingDepth - 2 * coverM + 2 * endExt,
-                    label: `${T.stairLandings} — ${T.slopeBars} (<bdi dir="ltr">Ø${mainDia}mm</bdi>)` });
-      groups.push({ dia: distDia, count: landings * (Math.ceil(((landingDepth - 2 * coverM) * 1000) / distSpacing) + 1), cut: runWid,
-                    label: `${T.stairLandings} — ${T.stairDistBars} (<bdi dir="ltr">Ø${distDia}mm</bdi>)` });
-    }
-
-    let stairWeight = 0;
-    for (const g of groups) {
-      const lapResult = calculateLengthWithLap(g.cut, g.count, g.dia, includeLap, standardBarLength, lapSpliceFactor);
-      if (!lapGuard(lapResult)) return;
-      const w = lapResult.totalLength * weightPerMeter(g.dia) * wastageFactor;
-      stairWeight += w;
-      addDiameter(g.dia, lapResult.totalLength * memberQuantity);
-      breakdownRows.push({
-        label: g.label,
-        value: `${formatQty(g.count)} ${unitOf(g.count, T.barUnitOne, T.barsLabel)} · ${formatQty(w)} kg${wasteNote}`
-      });
-      scheduleRows.push({ dia: g.dia, shape: T.shapeStraight, count: g.count, cut: g.cut, total: lapResult.totalLength });
-    }
-    results.totalWeight = stairWeight * memberQuantity;
-    results.totalCost = costPerKg === null ? null : results.totalWeight * costPerKg;
-    inputsValid = true;
-  }
-  else if (isCustom) {
-    const rows = [...document.querySelectorAll('#steel-custom-rows .custom-bar-row')];
-    let anyRow = false;
-    const descPairs = [];
-    rows.forEach((row, idx) => {
-      const diameter = parseFloat(row.querySelector('.custom-diameter')?.value);
-      const count = Number(row.querySelector('.custom-count')?.value);
-      const barLength = parseFloat(row.querySelector('.custom-length')?.value);
-      if (!Number.isFinite(diameter) || diameter <= 0) return;
-      if (!Number.isFinite(count) || count <= 0 || !Number.isInteger(count)) return;
-      if (!Number.isFinite(barLength) || barLength <= 0) return;
-
-      const lapResult = calculateLengthWithLap(barLength, count, diameter, includeLap, standardBarLength, lapSpliceFactor);
-      if (!lapGuard(lapResult)) return;
-
-      const weight = lapResult.totalLength * weightPerMeter(diameter) * wastageFactor;
-      const note = String(row.querySelector('.custom-note')?.value || '').trim();
-      const noteEsc = note.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      breakdownRows.push({
-        label: `<bdi dir="ltr">Ø${diameter}mm</bdi>${note ? ` — ${noteEsc}` : ''}`,
-        value: `${formatQty(count)} ${unitOf(count, T.barUnitOne, T.barsLabel)} × ${barLength} m · ${formatQty(weight)} kg (${T.withWastage})`
-      });
-      scheduleRows.push({ dia: diameter, shape: T.shapeStraight, count: count, cut: barLength, total: lapResult.totalLength });
-      addDiameter(diameter, lapResult.totalLength);
-      results.totalWeight = (results.totalWeight || 0) + weight;
-      descPairs.push(`Ø${diameter}:${formatQty(count)}${note ? ` (${note})` : ''}`);
-      customRowsData.push({ diameter, count, barLength, weight, note: noteEsc, totalLength: lapResult.totalLength });
-      anyRow = true;
-    });
-    if (!anyRow) { showError(T.errCustomRows); return; }
-    description = descPairs.join('; ');
     results.totalCost = costPerKg === null ? null : results.totalWeight * costPerKg;
     inputsValid = true;
   }
@@ -370,47 +204,32 @@ window.__calcHandlers.steel = function (ctx) {
     return;
   }
 
-  const elementKey = { one_way: 'oneWay', brc: 'brcMesh', stair: 'stairFlight' }[selectedElement] || selectedElement;
-  const elementName = isCustom ? T.customBars : (T[elementKey] || selectedElement);
+  const elementName = T[selectedElement] || selectedElement;
   /* purchase-order numbers: per-diameter weights and stock-bar counts */
   const steelNumsByDia = {};
-  if (!isBrc) {
-    if (isCustom) customRowsData.forEach(r => {
-      const e = steelNumsByDia[r.diameter] || (steelNumsByDia[r.diameter] = { weight: 0, bars: 0 });
-      e.weight += r.weight; e.bars += Math.ceil(r.totalLength / standardBarLength);
-    });
-    else Object.keys(byDiameter).forEach(d => {
-      steelNumsByDia[d] = {
-        weight: byDiameter[d] * weightPerMeter(Number(d)) * wastageFactor,
-        bars: Math.ceil(byDiameter[d] / standardBarLength)
-      };
-    });
-  }
+  Object.keys(byDiameter).forEach(d => {
+    steelNumsByDia[d] = {
+      weight: byDiameter[d] * weightPerMeter(Number(d)) * wastageFactor,
+      bars: Math.ceil(byDiameter[d] / standardBarLength)
+    };
+  });
   lastCalcData.steel = {
-    nums: { weightKg: isBrc ? 0 : results.totalWeight, byDiameter: steelNumsByDia },
+    nums: { weightKg: results.totalWeight, byDiameter: steelNumsByDia },
     element: elementName,
     description: description,
-    weight: isBrc ? brcOrder.pieceText : `${formatQty(results.totalWeight)} kg`,
+    weight: `${formatQty(results.totalWeight)} kg`,
     cost: results.totalCost === null ? T.costNotEntered : `${currency}${formatMoney(results.totalCost, currency)}`,
-    quoteLines: isBrc
-      ? [{ key: 'brc', item: `${elementName} · ${brcOrder.value}`, qty: brcOrder.pieceText, unitPrice: brcOrder.price }]
-      : isCustom
-      ? customRowsData.map((r, ri) => ({
-          key: `custom-${ri}`, item: `<bdi dir="ltr">Ø${r.diameter} mm</bdi>${r.note ? ` — ${r.note}` : ''}`,
-          qty: `${formatQty(r.weight)} kg ≈ ${formatQty(Math.ceil(r.totalLength / standardBarLength))} ${unitOf(Math.ceil(r.totalLength / standardBarLength), T.barUnitOne, T.barsLabel)} (${standardBarLength} m)`,
-          unitPrice: costPerKg
-        }))
-      : Object.keys(byDiameter).map(Number).sort((a, b) => b - a).map(d => {
-          const meters = byDiameter[d];
-          const weight = meters * weightPerMeter(d) * wastageFactor;
-          const barsToBuy = Math.ceil(meters / standardBarLength);
-          return {
-            key: `dia-${d}`,
-            item: `Ø${d} mm`,
-            qty: `${formatQty(weight)} kg ≈ ${formatQty(barsToBuy)} ${unitOf(barsToBuy, T.barUnitOne, T.barsLabel)} (${standardBarLength} m)`,
-            unitPrice: costPerKg
-          };
-        })
+    quoteLines: Object.keys(byDiameter).map(Number).sort((a, b) => b - a).map(d => {
+      const meters = byDiameter[d];
+      const weight = meters * weightPerMeter(d) * wastageFactor;
+      const barsToBuy = Math.ceil(meters / standardBarLength);
+      return {
+        key: `dia-${d}`,
+        item: `Ø${d} mm`,
+        qty: `${formatQty(weight)} kg ≈ ${formatQty(barsToBuy)} ${unitOf(barsToBuy, T.barUnitOne, T.barsLabel)} (${standardBarLength} m)`,
+        unitPrice: costPerKg
+      };
+    })
   };
 
   if (!window.__langRecalc) sessionResults.steel.push(lastCalcData.steel);
@@ -437,9 +256,8 @@ window.__calcHandlers.steel = function (ctx) {
     });
   });
 
-  rows.push({ kind: 'order', hero: true, label: isBrc && brcOrder ? brcOrder.label : T.totalWeight,
-              value: isBrc && brcOrder ? brcOrder.value
-                : `${formatQty(results.totalWeight)} kg` });
+  rows.push({ kind: 'order', hero: true, label: T.totalWeight,
+              value: `${formatQty(results.totalWeight)} kg` });
   rows.push({ kind: 'cost', label: T.totalCost, value: results.totalCost === null ? T.costNotEntered : `${currency}${formatMoney(results.totalCost, currency)}` });
 
   let resultsHTML = `

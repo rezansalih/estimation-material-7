@@ -1108,3 +1108,75 @@ the fields, clears the saved log; drawer order Grand-Total-first /
 new-project-last, Summary gone, warning style present). The v95 formula-audit
 C4 pin was updated by user direction: the quote sheet now opens from a result
 card's own Summary button instead of the deleted menu entry.
+
+## v114 (four fixes from three screenshots)
+
+1. "Project Total" was deleted from the bottom navigation bar by user
+   request — the Project Grand Total already lives first in the app menu and
+   on the home "Session items" metric card. The nav is now home + 5 tools
+   (6 items) and its session-count badge went with the button.
+
+2. Dark mode readability of the Unified Purchase Order (and the Material
+   Quote sheet): these are PAPER documents — always dark ink (#16323a) on
+   white. The global dark-theme rules (table td color: var(--text),
+   .header-title, zebra rows, muted hints) had painted near-white text on
+   the white sheet. The sheet's text, cells, zebra rows and hints are now
+   locked to fixed ink in every theme; borders fixed to #c9d7dc.
+
+3. The Badini word for sand قوم was changed to خیز everywhere in the
+   Kurdish Badini strings (16 occurrences: labels, prices, table headers,
+   hints, placeholders). Derived forms follow the app's own Badini
+   precedent: بهایێ خیزێ (like بهایێ شیشێ), خیزا خەلتەی (like بلۆکا),
+   خیزاوی. Sorani (خۆڵ) and Arabic (الرمل) are unchanged.
+
+4. Steel "Choose element" now offers only Footing, Slab, Beam and Column.
+   One-way slab/strip, Staircase (flight), BRC wire mesh and Custom bars
+   were deleted by user request — options, input sections, calculation
+   branches, presets and diagrams. Stirrups (inside beam/column) and lap
+   splices stay. Old history entries with deleted element types still
+   display (dict keys kept).
+
+Tests: 433 UI checks (new v114 pins: nav = 6 items / no Project Total
+button; dark-mode sheet = dark ink on white with light zebra; ku sand =
+خیز with no قوم left; steel options exactly footing/slab/beam/column with
+no leftover inputs; footing still hand-maths 67.01 kg). Pins updated by the
+user's explicit direction (with reasons in the test comments): the v71/v68
+Project-Total nav access pins, the v87 staircase/crank pins, the BRC
+roll/sheet pins, the custom-bars pins, and the v111 ku sand pin (قوم→خیز).
+
+## v115 (new app icon chosen by the user)
+
+The user asked for a better app icon, compared two proposals, and picked
+the calculator + ruler + bricks design (teal rounded square, white glyph —
+"building materials + calculation" in one mark).
+
+Regenerated from the chosen design, same filenames and conventions:
+- icon-192.png / icon-512.png — rounded square, transparent corners (the
+  in-app header brand-mark uses icon-192.png, so the header logo updated too)
+- icon-maskable-192.png / icon-maskable-512.png — full-bleed teal gradient,
+  glyph inside the safe zone (~62%)
+- apple-touch-icon.png — 180x180, now opaque full-bleed (Apple guidance:
+  no transparency)
+- favicon.ico — 16/32/48 from the rounded version
+- icon.svg — wraps the new design as embedded PNG (valid vector link)
+
+No app logic changed. The one-file build inlines the new header logo and
+SVG favicon. Service worker cache bumped to v115.
+
+## v116 — new material icons (2026-12-23)
+
+The five material icons (home tiles + bottom bar) were replaced with new
+AI-generated tile art, chosen by the user after show-first proposals:
+
+- Concrete (teal, cement mixer), Blocks (blue, hollow block), Bricks (orange,
+  brick wall), Steel (slate, rebar mesh), Earth Work (amber, soil pile + shovel)
+- Home tiles embed the rounded-square PNGs from `./icons/mat-<material>.png`
+  (accent colors and tile design unchanged)
+- Bottom bar tints white glyph masks (`./icons/nav-<material>.png`, plus a
+  matching grid glyph `./icons/nav-home.png` for "All tools") via CSS
+  mask-image, so they follow the active/inactive and dark-mode colors
+- The one-file build inlines every icon as a data URI (CSS and img src);
+  verified working from file:// with zero console errors
+- Service worker cache bumped to v116 and precaches all 11 icon files
+
+No calculation logic changed. Pinned by tests (v116 source + DOM checks).

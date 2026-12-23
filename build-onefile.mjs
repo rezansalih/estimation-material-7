@@ -26,6 +26,13 @@ for (const f of ['symbols', 'vazirmatn-arabic', 'vazirmatn-extra', 'vazirmatn-la
   if (css === before) throw new Error('font ref not found in css: ' + f);
 }
 if (/url\(['"]?\.?\/?fonts\//.test(css)) throw new Error('unresolved font url left in css');
+const MATERIALS = ['concrete', 'blocks', 'bricks', 'steel', 'earthwork'];
+for (const m of ['home', ...MATERIALS]) {
+  const ref = `url('./icons/nav-${m}.png')`;
+  const before = css;
+  css = css.split(ref).join(`url(data:image/png;base64,${readB64('icons/nav-' + m + '.png')})`);
+  if (css === before) throw new Error('nav glyph ref not found in css: ' + m);
+}
 if (css.includes('</style')) throw new Error('</style inside css');
 const linkTag = '<link rel="stylesheet" href="./new-style.css">';
 if (!html.includes(linkTag)) throw new Error('css link tag not found');
@@ -41,6 +48,13 @@ html = html.split('<link rel="icon" href="./icon.svg" type="image/svg+xml">').jo
 html = html.split('\n    <link rel="icon" href="./favicon.ico" sizes="any">').join('');
 html = html.split('\n    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">').join('');
 html = html.split('\n    <link rel="manifest" href="./manifest.webmanifest">').join('');
+
+// ---- 2b) material tile icons inlined as data URIs ------------------------
+for (const m of MATERIALS) {
+  const ref = `src="./icons/mat-${m}.png"`;
+  if (!html.includes(ref)) throw new Error('material icon img not found in html: ' + m);
+  html = html.split(ref).join(`src="data:image/png;base64,${readB64('icons/mat-' + m + '.png')}"`);
+}
 
 // ---- 3) scripts inlined at end of body (defer-order preserved) ----------
 const jspdf = read('vendor/jspdf.umd.min.js');
@@ -59,7 +73,7 @@ if (!html.includes(app)) throw new Error('app.js content corrupted in output');
 if (!html.includes(jspdf)) throw new Error('jspdf content corrupted in output');
 
 // ---- sanity: nothing external left except harmless comments ------------
-for (const bad of ['<script src="./', '<link rel="stylesheet"', 'src="./icon', 'url(\'./fonts/']) {
+for (const bad of ['<script src="./', '<link rel="stylesheet"', 'src="./icon', 'src="./icons/', "url('./icons/", 'url(./icons/', 'url(\'./fonts/']) {
   if (html.includes(bad)) throw new Error('external ref left in onefile: ' + bad);
 }
 

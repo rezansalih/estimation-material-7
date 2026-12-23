@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Material icon proposals — Material Estimator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #edf3f5; color: #12242a; padding: 18px; line-height: 1.5; }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 1.35rem; margin-bottom: 4px; }
+  .sub { color: #41585f; font-size: .92rem; margin-bottom: 18px; }
+  .set { background: #fff; border: 1px solid #d7e2e8; border-radius: 16px; padding: 18px; margin-bottom: 18px; box-shadow: 0 4px 14px rgba(11,32,35,.08); }
+  .set h2 { font-size: 1.05rem; margin-bottom: 2px; }
+  .set .desc { color: #41585f; font-size: .85rem; margin-bottom: 14px; }
+  .tag { display: inline-block; font-size: .72rem; font-weight: 700; color: #0b7267; background: #d3f1ec; border-radius: 999px; padding: 3px 12px; margin-bottom: 8px; }
+  .tag.cur { color: #6c828c; background: #eef3f5; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .tile { background: #fff; border: 1px solid #d7e2e8; border-radius: 16px; padding: 14px 13px; box-shadow: 0 2px 8px rgba(11,32,35,.06); position: relative; overflow: hidden; }
+  .tile::after { content: ''; position: absolute; top: 0; right: 0; width: 64px; height: 64px; border-radius: 0 0 0 64px; background: var(--a); opacity: .09; }
+  .tile .ic { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px; color: #fff; background: var(--a); box-shadow: 0 6px 14px rgba(11,32,35,.18); margin-bottom: 9px; position: relative; z-index: 1; }
+  .tile .ic svg { width: 26px; height: 26px; }
+  .tile strong { font-size: .95rem; display: block; position: relative; z-index: 1; }
+  .tile .ku { color: #41585f; font-size: .8rem; position: relative; z-index: 1; }
+  .nav { margin-top: 14px; background: #fff; border: 1px solid #d7e2e8; border-radius: 14px; padding: 10px 6px; display: flex; justify-content: space-around; }
+  .nav .n { display: flex; flex-direction: column; align-items: center; gap: 3px; color: #41585f; font-size: .66rem; font-weight: 700; }
+  .nav .n svg { width: 21px; height: 21px; }
+  .note { font-size: .8rem; color: #6c828c; margin-top: 10px; }
+  .badge { display:inline-block; background:#0d9488; color:#fff; border-radius:8px; font-size:.75rem; font-weight:700; padding:2px 10px; margin-inline-start:6px; vertical-align: middle; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>New material icons — 3 proposals</h1>
+  <p class="sub">These replace the 5 material icons in the app (home screen tiles + bottom bar). Each proposal is shown exactly as it will look in your app, in both places. <b>Nothing is changed yet — pick the one you like.</b></p>
+
+  <!-- ============ CURRENT ============ -->
+  <div class="set">
+    <span class="tag cur">CURRENT ICONS (for comparison)</span>
+    <h2>What you have now</h2>
+    <p class="desc">Generic shapes — a box for Concrete, a grid for Blocks, a branch line for Steel, a snowy mountain for Earthwork. They don't really show the materials.</p>
+    <div class="grid" id="cur-grid"></div>
+    <div class="nav" id="cur-nav"></div>
+  </div>
+
+  <!-- ============ SET A ============ -->
+  <div class="set">
+    <span class="tag">PROPOSAL A</span>
+    <h2>Bold solid — clear filled shapes</h2>
+    <p class="desc">Strong white shapes that show each material instantly: cement bag, hollow block, brick wall (same family as your new app icon), rebar bars, soil mound with shovel. Very easy to read on a phone.</p>
+    <div class="grid" id="a-grid"></div>
+    <div class="nav" id="a-nav"></div>
+    <p class="note">Bottom bar preview: the same shapes in single color.</p>
+  </div>
+
+  <!-- ============ SET B ============ -->
+  <div class="set">
+    <span class="tag">PROPOSAL B</span>
+    <h2>Clean line — light outline style</h2>
+    <p class="desc">Thin rounded outlines, calm and modern. Shows the same materials as drawings instead of solid shapes. Matches the rest of the app's light style.</p>
+    <div class="grid" id="b-grid"></div>
+    <div class="nav" id="b-nav"></div>
+    <p class="note">Bottom bar preview: the same shapes in single color.</p>
+  </div>
+
+  <!-- ============ SET C ============ -->
+  <div class="set">
+    <span class="tag">PROPOSAL C</span>
+    <h2>Duotone — filled + soft details</h2>
+    <p class="desc">Richer "premium" style: solid main shape with lighter accent details — cement mixer, stacked blocks, brick wall with one brick highlighted, steel coil, mound with soft shovel.</p>
+    <div class="grid" id="c-grid"></div>
+    <div class="nav" id="c-nav"></div>
+    <p class="note">Bottom bar preview: the same shapes in single color.</p>
+  </div>
+</div>
+
+<script>
+const MATERIALS = [
+  { id: 'concrete', en: 'Concrete', ku: 'کۆنکرێت', desc: 'Slabs, footings, beams and columns', accent: '#0d9488' },
+  { id: 'blocks',   en: 'Blocks',   ku: 'بلۆک',    desc: 'Cement block walls by area or volume', accent: '#0284c7' },
+  { id: 'bricks',   en: 'Bricks',   ku: 'خشت',    desc: 'Brickwork with mortar and openings', accent: '#d2703f' },
+  { id: 'steel',    en: 'Steel',    ku: 'شیش',    desc: 'Rebar weight, lengths, bar counts', accent: '#64748b' },
+  { id: 'earthwork',en: 'Earth Work', ku: 'کاری ئەردی', desc: 'Excavation, backfill and truck loads', accent: '#b45309' },
+];
+
+// ---------- glyph library (24x24) ----------
+const G = {
+  current: {
+    concrete: '<path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/>',
+    blocks: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    bricks: '<rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M3 15h18M9 3v6M15 9v6M9 15v6"/>',
+    steel: '<circle cx="12" cy="12" r="2.2"/><path d="M4 12h5.8M14.2 12H20"/>',
+    earthwork: '<path d="M3 20h18L14 6l-4.5 7L7 10l-4 10z"/>',
+  },
+  a: { // bold solid
+    concrete: '<path fill="currentColor" fill-rule="evenodd" d="M9.3 2.8h5.4l-1 2.7h-3.4L9.3 2.8ZM7.6 6.6h8.8a1.6 1.6 0 0 1 1.6 1.7l.55 10.4a2.2 2.2 0 0 1-2.2 2.3H7.65a2.2 2.2 0 0 1-2.2-2.3L6 8.3a1.6 1.6 0 0 1 1.6-1.7Zm-.9 5.2v2.1h10.6v-2.1H6.7Z"/>',
+    blocks: '<path fill="currentColor" fill-rule="evenodd" d="M4 6.5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Zm2.2 2.6v5.8h4.6V9.1H6.2Zm7 0v5.8h4.6V9.1h-4.6Z"/>',
+    bricks: '<path fill="currentColor" d="M3 5h7.2v3.4H3zM12.8 5H21v3.4h-8.2zM3 10.3h4.6v3.4H3zM9.2 10.3h5.6v3.4H9.2zM16.4 10.3H21v3.4h-4.6zM3 15.6h7.2V19H3zM12.8 15.6H21V19h-8.2z"/>',
+    steel: '<g stroke="currentColor" stroke-linecap="round" fill="none"><path d="M12 3.6v16.8" stroke-width="3.4"/><path d="M7.6 7.4h8.8M7.6 12h8.8M7.6 16.6h8.8" stroke-width="2.1"/></g>',
+    earthwork: '<path fill="currentColor" d="M3 20.5a9 9 0 0 1 18 0v.5H3v-.5Z"/><path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none" d="M15.2 4.2 11 11.4"/><path fill="currentColor" d="M8.3 9.6l4.7 2-1.4 3.3a1.3 1.3 0 0 1-1.7.7l-1.8-.8a1.3 1.3 0 0 1-.7-1.7l.9-3.5Z"/>',
+  },
+  b: { // clean line
+    concrete: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9.4 3.2h5.2l-.9 2.5h-3.4L9.4 3.2Z"/><path d="M7.7 6.8h8.6a1.6 1.6 0 0 1 1.6 1.7l.5 10.1a2.2 2.2 0 0 1-2.2 2.3H7.8a2.2 2.2 0 0 1-2.2-2.3l.5-10.1a1.6 1.6 0 0 1 1.6-1.7Z"/><path d="M7.6 11.8h8.8"/></g>',
+    blocks: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="6.5" width="17" height="11" rx="1.5"/><rect x="6.4" y="9.5" width="4.2" height="5" rx="1"/><rect x="13.4" y="9.5" width="4.2" height="5" rx="1"/></g>',
+    bricks: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 9.7h17M3.5 14.3h17M10.5 5v4.7M15.5 9.7v4.6M9 14.3V19"/></g>',
+    steel: '<g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 3.8v16.4" stroke-width="2.4"/><path d="M7.8 7.4h8.4M7.8 12h8.4M7.8 16.6h8.4" stroke-width="1.8"/></g>',
+    earthwork: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/><path d="M14.6 4.5 10.4 11.8"/><path d="M7.8 10.2l4.7 2-1.4 3.3-3.3-1.4 1-3.9Z"/></g>',
+  },
+  c: { // duotone
+    concrete: '<g transform="rotate(13 12 9.8)"><rect x="5.8" y="4.3" width="12.4" height="9.4" rx="3.6" fill="currentColor"/><rect x="7.6" y="6.9" width="8.8" height="2.1" rx="1" fill="currentColor" opacity=".45"/></g><path d="M8.8 14.6 7.2 19.4M15.2 14.6l1.6 4.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="12" cy="18.6" r="2.1" fill="currentColor" opacity=".45"/>',
+    blocks: '<g fill="currentColor"><rect x="3.5" y="5" width="8" height="6" rx="1.5"/><rect x="12.5" y="5" width="8" height="6" rx="1.5" opacity=".45"/><rect x="3.5" y="13" width="8" height="6" rx="1.5" opacity=".45"/><rect x="12.5" y="13" width="8" height="6" rx="1.5"/></g>',
+    bricks: '<g fill="currentColor"><path d="M3 5h7.2v3.4H3zM3 10.3h4.6v3.4H3zM9.2 10.3h5.6v3.4H9.2zM16.4 10.3H21v3.4h-4.6zM3 15.6h7.2V19H3zM12.8 15.6H21V19h-8.2z"/><path d="M12.8 5H21v3.4h-8.2z" opacity=".5"/></g>',
+    steel: '<g stroke="currentColor" stroke-linecap="round" fill="none"><path d="M12 3.6v16.8" stroke-width="3.4"/><path d="M7.6 7.4h8.8M7.6 12h8.8M7.6 16.6h8.8" stroke-width="2.1" opacity=".45"/></g>',
+    earthwork: '<path fill="currentColor" d="M3 20.5a9 9 0 0 1 18 0v.5H3v-.5Z"/><path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none" d="M15.2 4.2 11 11.4" opacity=".5"/><path fill="currentColor" opacity=".5" d="M8.3 9.6l4.7 2-1.4 3.3a1.3 1.3 0 0 1-1.7.7l-1.8-.8a1.3 1.3 0 0 1-.7-1.7l.9-3.5Z"/>',
+  },
+};
+
+function svg(kind, id, size) {
+  const stroke = kind === 'current' || kind === 'b';
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="${stroke ? 'none' : 'currentColor'}" ${stroke ? 'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"' : ''}>${G[kind][id]}</svg>`;
+}
+
+function tile(m, kind) {
+  return `<div class="tile" style="--a:${m.accent}">
+    <div class="ic">${svg(kind, m.id, 26)}</div>
+    <strong>${m.en}</strong><span class="ku">${m.ku}</span>
+  </div>`;
+}
+
+function navItem(m, kind) {
+  return `<div class="n">${svg(kind, m.id, 21)}<span>${m.ku}</span></div>`;
+}
+
+function renderSet(prefix, kind) {
+  document.getElementById(prefix + '-grid').innerHTML = MATERIALS.map(m => tile(m, kind)).join('');
+  document.getElementById(prefix + '-nav').innerHTML = MATERIALS.map(m => navItem(m, kind)).join('');
+}
+renderSet('cur', 'current');
+renderSet('a', 'a');
+renderSet('b', 'b');
+renderSet('c', 'c');
+</script>
+</body>
+</html>

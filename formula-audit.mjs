@@ -187,19 +187,11 @@ async function run() {
     }
   }
 
-  // ============ CASE 8 — BRC rolls ======================================
-  // area 7.3x4.5 = 32.85 m², roll 2.2x25 = 55 m², overlap 12%
-  // ceil(32.85 x 1.12 / 55) = ceil(0.6723) = 1 roll
-  selectVal(d, 'steel-element-selector', 'brc');
-  await tick(120);
-  selectVal(d, 'brc-mode', 'roll');
-  set(d, 'brc-area-len', 7.3); set(d, 'brc-area-wid', 4.5);
-  set(d, 'brc-width', 2.2); set(d, 'brc-length', 25);
-  set(d, 'brc-overlap', 12);
-  d.getElementById('calculate-steel').click();
-  await tick(300);
-  t = text(d, 'steel-result');
-  ok(/1 Roll\b/.test(t), 'BRC 1 Roll (singular)', t.slice(0, 220));
+  // ============ CASE 8 — v114: BRC element deleted by user request ======
+  // The BRC wire-mesh element was removed from "Choose element" on the
+  // user's explicit direction — pin that it is gone and footing still works.
+  ok(!d.querySelector('#steel-element-selector option[value="brc"]'), 'v114: BRC option deleted by user request');
+  ok(!d.getElementById('steel-brc-inputs'), 'v114: BRC inputs deleted');
 
   // ============ CASE 9 — earthwork excavation ===========================
   // 4.5x3.2x2.1 x2 = 60.48 bank; +25% loose = 75.60; ceil(/7) = 11 loads
@@ -323,42 +315,25 @@ async function run() {
   curSel.value = 'د.ع';
   curSel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
 
-  // ============ CASE 15 — staircase flight + bent-up (cranked) bars =======
-  // Stair: going 3, 10 risers × 0.15 (rise 1.5), width 1.2, cover 20 mm,
-  // main Ø12 @150, dist Ø10 @250, extension 0.3, 2 landings × 1.2 m depth.
-  // slope = sqrt(9 + 2.25) = 3.3541; run 3.3141 + 2×0.3 = 3.9141 m
-  // main 9 bars; dist 15 bars × 1.16; landings 18×1.76 + 12×1.16
-  // Ø12 66.907 m → 62.45 kg; Ø10 31.32 m → 20.30 kg; total 82.75 kg
-  set(d, 'wastage', 5);
+  // ============ CASE 15 — v114: staircase + one-way deleted by user =======
+  // v87 added the staircase flight + bent-up (cranked) one-way bars with
+  // hand-math pins (82.75 kg / 72.35 kg). v114 the user deleted those
+  // elements from "Choose element" — the pins now assert they are gone.
+  ok(!d.querySelector('#steel-element-selector option[value="stair"]'), 'v114: staircase option deleted by user request');
+  ok(!d.querySelector('#steel-element-selector option[value="one_way"]'), 'v114: one-way option deleted by user request');
+  ok(!d.getElementById('steel-stair-inputs') && !d.getElementById('steel-one-way-inputs'), 'v114: stair + one-way inputs deleted');
+  // the four remaining elements still calculate (footing hand-math 67.01 kg)
+  selectVal(d, 'steel-element-selector', 'footing');
+  await tick(80);
+  set(d, 'footing-length', 3); set(d, 'footing-width', 2); set(d, 'footing-cover', 40);
+  set(d, 'footing-spacing-len', 150); selectVal(d, 'footing-diameter-len', '12');
+  set(d, 'footing-spacing-wid', 150); selectVal(d, 'footing-diameter-wid', '10');
   set(d, 'steel-member-quantity', 1);
-  selectVal(d, 'steel-element-selector', 'stair');
-  await tick(120);
-  set(d, 'stair-going', 3); set(d, 'stair-riser-h', 0.15); set(d, 'stair-risers', 10);
-  set(d, 'stair-width', 1.2); set(d, 'stair-cover', 20); set(d, 'stair-end-ext', 0.3);
-  set(d, 'stair-landings', 2); set(d, 'stair-landing-depth', 1.2);
-  set(d, 'stair-main-spacing', 150); selectVal(d, 'stair-main-diameter', '12');
-  set(d, 'stair-dist-spacing', 250); selectVal(d, 'stair-dist-diameter', '10');
+  set(d, 'wastage', 5);
   d.getElementById('calculate-steel').click();
   await tick(300);
   t = text(d, 'steel-result');
-  ok(/82\.75/.test(t), 'stair flight + 2 landings = 82.75 kg', t.slice(0, 220));
-  ok(/Staircase \(flight\)/.test(t), 'stair element name shows translated, not raw key', t.slice(0, 120));
-
-  // Crank: one-way strip 6 m, user bars 3.5 m, Ø10 @200, D = 120 mm, 2 cranks
-  // cut = 3.5 + 2×0.42×0.12 = 3.6008 m; 31 bars → 111.62 m → 72.35 kg
-  selectVal(d, 'steel-element-selector', 'one_way');
-  await tick(120);
-  set(d, 'one-way-dist-length', 6); set(d, 'one-way-bar-length', 3.5);
-  set(d, 'one-way-spacing', 200); selectVal(d, 'one-way-diameter', '10');
-  const crankCb = d.getElementById('one-way-crank');
-  if (!crankCb.checked) crankCb.click();
-  await tick(30);
-  set(d, 'one-way-crank-depth', 120); set(d, 'one-way-crank-count', 2);
-  d.getElementById('calculate-steel').click();
-  await tick(300);
-  t = text(d, 'steel-result');
-  ok(/72\.35/.test(t), 'cranked one-way bars = 72.35 kg (0.42D per crank)', t.slice(0, 220));
-  ok(/Bent-up/.test(t), 'crank shape shown in the result', t.slice(0, 160));
+  ok(/67\.01/.test(t), 'v114: footing still hand-maths 67.01 kg', t.slice(0, 160));
 
   // ============ CASE 16 — backfill mode, GT split + soil balance =========
   // 3×2×1.5 = 9 m³ fill; shrink 15% → order 10.59 m³; ÷6 → 2 loads.

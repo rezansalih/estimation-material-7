@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New material icons — complete preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #edf3f5; color: #12242a; padding: 18px; line-height: 1.5; }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 1.3rem; margin-bottom: 4px; }
+  .sub { color: #41585f; font-size: .92rem; margin-bottom: 16px; }
+  .card { background: #fff; border: 1px solid #d7e2e8; border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(11,32,35,.08); }
+  .card h2 { font-size: 1rem; margin-bottom: 12px; }
+  .home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .app-tile { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 11px; min-height: 128px; padding: 15px 14px; background: var(--surface, #fff); border: 1px solid var(--line, #d7e2e8); border-radius: 16px; box-shadow: 0 4px 14px rgba(11,32,35,.08); }
+  .app-tile::after { content: ''; position: absolute; top: 0; right: 0; width: 70px; height: 70px; border-radius: 0 0 0 70px; background: var(--a); opacity: .09; }
+  .app-tile .ic { width: 46px; height: 46px; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 14px rgba(11,32,35,.18); position: relative; z-index: 1; }
+  .app-tile .ic img { width: 100%; height: 100%; display: block; }
+  .app-tile strong { font-size: .98rem; font-weight: 800; position: relative; z-index: 1; }
+  .app-tile .ku { color: var(--muted, #6c828c); font-size: .82rem; position: relative; z-index: 1; }
+  .bottom-nav { margin-top: 14px; background: var(--surface, #fff); border: 1px solid var(--line, #d7e2e8); border-radius: 14px; padding: 10px 4px; display: flex; justify-content: space-around; }
+  .bn-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text2, #41585f); font-size: .68rem; font-weight: 700; }
+  .bn-item .bn-icon { display: grid; place-items: center; width: 44px; height: 26px; border-radius: 999px; }
+  .bn-item.is-active { color: var(--accent-ink, #0b7267); }
+  .bn-item.is-active .bn-icon { background: var(--accent-soft, #d3f1ec); }
+  .bn-item .glyph { width: 21px; height: 21px; background: currentColor; -webkit-mask-image: var(--m); mask-image: var(--m); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
+  .dark { --surface: #132226; --line: #24393f; --text2: #b4c5cc; --muted: #8fa5ae; --accent-ink: #2dd4bf; --accent-soft: rgba(20,184,166,.16); background: #0e1a1e; }
+  .dark .app-tile { box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+  .dark .bottom-nav { background: #132226; border-color: #24393f; }
+  .dark .app-tile strong { color: #e6eef1; }
+  .dark .app-tile .ku { color: #8fa5ae; }
+  .dark h2 { color: #e6eef1; }
+  .lbl { display: inline-block; font-size: .72rem; font-weight: 700; color: #0b7267; background: #d3f1ec; border-radius: 999px; padding: 3px 12px; margin-bottom: 10px; }
+  .lbl.dk { color: #8fa5ae; background: #22373d; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Your new material icons — complete set</h1>
+  <p class="sub">All 5 materials together, exactly as they will appear inside your app — home screen tiles and bottom bar, in both light and dark mode. <b>Nothing is changed yet.</b></p>
+
+  <div class="card">
+    <span class="lbl">LIGHT MODE — home screen</span>
+    <h2>Choose a calculator</h2>
+    <div class="home-grid" id="light-tiles"></div>
+    <div class="bottom-nav" id="light-nav"></div>
+  </div>
+
+  <div class="card dark">
+    <span class="lbl dk">DARK MODE — same app</span>
+    <h2>Home screen in dark mode</h2>
+    <div class="home-grid" id="dark-tiles"></div>
+    <div class="bottom-nav" id="dark-nav"></div>
+  </div>
+</div>
+
+<script>
+const M = [
+  { id: 'concrete', en: 'Concrete', ku: 'کۆنکرێت', a: '#0d9488', desc: 'Slabs, footings, beams and columns' },
+  { id: 'blocks', en: 'Blocks', ku: 'بلۆک', a: '#0284c7', desc: 'Cement block walls by area or volume' },
+  { id: 'bricks', en: 'Bricks', ku: 'خشت', a: '#d2703f', desc: 'Brickwork with mortar and openings' },
+  { id: 'steel', en: 'Steel', ku: 'شیش', a: '#64748b', desc: 'Rebar weight, lengths, and bar counts' },
+  { id: 'earthwork', en: 'Earth Work', ku: 'کاری ئەردی', a: '#b45309', desc: 'Excavation, backfill and truck loads' },
+];
+function tiles() {
+  return M.map(m => `<div class="app-tile" style="--a:${m.a}">
+    <span class="ic"><img src="./icons/mat-${m.id}.png" alt="${m.en}"></span>
+    <strong>${m.en}</strong><span class="ku">${m.ku} · ${m.desc}</span>
+  </div>`).join('');
+}
+function nav(activeIdx) {
+  return M.map((m, i) => `<div class="bn-item ${i === activeIdx ? 'is-active' : ''}">
+    <span class="bn-icon"><span class="glyph" style="--m:url(./icons/nav-${m.id}.png)"></span></span>
+    <span>${m.ku}</span>
+  </div>`).join('');
+}
+document.getElementById('light-tiles').innerHTML = tiles();
+document.getElementById('dark-tiles').innerHTML = tiles();
+document.getElementById('light-nav').innerHTML = nav(2);
+document.getElementById('dark-nav').innerHTML = nav(2);
+</script>
+</body>
+</html>

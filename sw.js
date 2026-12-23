@@ -1,4 +1,4 @@
-const CACHE = 'material-estimator-v113';
+const CACHE = 'material-estimator-v116';
 const CACHE_PREFIX = 'material-estimator-';
 const APP_SHELL = [
   './index.html',
@@ -16,7 +16,18 @@ const APP_SHELL = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-192.png',
-  './icon-maskable-512.png'
+  './icon-maskable-512.png',
+  './icons/mat-concrete.png',
+  './icons/mat-blocks.png',
+  './icons/mat-bricks.png',
+  './icons/mat-steel.png',
+  './icons/mat-earthwork.png',
+  './icons/nav-home.png',
+  './icons/nav-concrete.png',
+  './icons/nav-blocks.png',
+  './icons/nav-bricks.png',
+  './icons/nav-steel.png',
+  './icons/nav-earthwork.png'
 ];
 
 self.addEventListener('install', event => {

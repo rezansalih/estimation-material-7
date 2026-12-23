@@ -261,20 +261,27 @@ console.log('=== C. formula checks (hand math) ===');
   ok(/11\.7/.test(eRes), 'C3 loose volume 11.7 m³ (hand: 9*1.30)', eRes.slice(0, 90));
   ok(/\b2\b/.test(eRes.match(/(\d+)\s*(loads|trips|ترومب|بار)/i)?.[0] || '') || /2/.test(eRes), 'C3 truck loads = 2 (hand: ceil(11.7/6))', eRes.slice(0, 120));
 
-  // C4 BRC 10x5 area, 6x2.4 pieces, 10% overlap -> ceil(50*1.1/14.4) = 4
+  // C4 v114: the BRC element was deleted from "Choose element" by user request.
   d.querySelector('.bn-item[data-goto="steel"]').click();
   await tick(150);
   const elSel = d.getElementById('steel-element-selector');
-  set('steel-element-selector', 'brc');
+  const optVals = [...elSel.options].map(o => o.value);
+  ok(!optVals.includes('brc') && !optVals.includes('stair') && !optVals.includes('one_way') && !optVals.includes('custom'),
+     'C4 v114: steel elements deleted by user request (footing/slab/beam/column only)', optVals.join(','));
+  // footing still hand-maths: 3x2 m, 40 cover, Ø12@150 + Ø10@150, 5% = 67.01 kg
+  set('steel-element-selector', 'footing');
+  elSel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   await tick(120);
-  set('brc-area-len', '10'); set('brc-area-wid', '5');
-  set('brc-width', '2.4'); set('brc-length', '6');
-  set('brc-overlap', '10');
+  set('footing-length', '3'); set('footing-width', '2'); set('footing-cover', '40');
+  set('footing-spacing-len', '150'); set('footing-diameter-len', '12');
+  set('footing-spacing-wid', '150'); set('footing-diameter-wid', '10');
+  set('steel-member-quantity', '1');
+  set('wastage', '5');
   await tick(60);
   d.getElementById('calculate-steel').click();
   await tick(350);
   const sRes = txt('steel-result');
-  ok(/\b4\b/.test(sRes), 'C4 BRC count = 4 (hand: ceil(50*1.1/14.4))', sRes.slice(0, 120));
+  ok(/67\.01/.test(sRes), 'C4 v114: footing still hand-maths 67.01 kg', sRes.slice(0, 120));
 }
 
 console.log('\n================ DEEP AUDIT RESULTS ================');
