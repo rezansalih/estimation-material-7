@@ -2,6 +2,7 @@
    (tab open or Calculate tap); registers its handler instead of running at startup. */
 window.__calcHandlers = window.__calcHandlers || {};
 window.__calcHandlers.earthwork = function (ctx) {
+  var localStorage = window.__meStorage;
   const { translations, renderSessionTable, showError, sessionResults, lastCalcData, errorBox, formatQty } = ctx;
                 const lang = localStorage.getItem('language') || 'en';
                 const T = translations[lang];

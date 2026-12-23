@@ -47,7 +47,7 @@ function scanLatin(root, lang, where) {
     let p = n.parentElement, tagged = false;
     if (p && /^(SCRIPT|STYLE|NOSCRIPT)$/.test(p.tagName)) continue;
     while (p && p !== root) {
-      if (p.hasAttribute && (p.hasAttribute('data-lang') || p.hasAttribute('data-upgrade-label'))) { tagged = true; break; }
+      if (p.hasAttribute && p.hasAttribute('data-lang')) { tagged = true; break; }
       p = p.parentElement;
     }
     if (tagged) continue;

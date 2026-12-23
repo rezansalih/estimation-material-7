@@ -18,6 +18,33 @@
     <title>Construction Material Estimator</title>
     <!-- Styles are embedded so the phone cannot load only half the layout. -->
     <link rel="stylesheet" href="./new-style.css">
+<style id="viewer-guard">
+/* v107 file-preview guard. This block is NOT app styling: it only hides the
+   raw page and shows #viewer-guard-notice when the app's own stylesheet
+   (./new-style.css) never loads — i.e. inside the workspace file preview or
+   any sandboxed viewer that blocks external resources. Real browsers load
+   the stylesheet and never see any of this. */
+#viewer-guard-notice { display: none; }
+html.boot-guard #viewer-guard-notice {
+  display: block !important; position: fixed; inset: 0; z-index: 2147483647;
+  overflow: auto; background: #f2f6f7; color: #17242b;
+  font: 15px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  padding: 26px 16px;
+}
+html.boot-guard body { margin: 0 !important; background: #f2f6f7 !important; }
+html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
+#viewer-guard-notice .vg-card { max-width: 560px; margin: 0 auto; background: #fff; border: 1px solid #d8e2e6; border-radius: 16px; padding: 24px 24px 14px; box-shadow: 0 10px 30px rgba(23, 36, 43, .09); }
+#viewer-guard-notice .vg-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+#viewer-guard-notice .vg-logo { flex: 0 0 auto; }
+#viewer-guard-notice h1 { font-size: 21px; margin: 0; line-height: 1.3; }
+#viewer-guard-notice .vg-by { color: #5b6b73; font-size: 12.5px; margin: 0; }
+#viewer-guard-notice .vg-badge { display: inline-block; background: #e8f4ee; color: #17604a; border: 1px solid #b7dccb; border-radius: 999px; padding: 5px 13px; font-weight: 600; font-size: 13px; margin: 6px 0 12px; }
+#viewer-guard-notice .vg-action { background: #17604a; color: #fff; border-radius: 10px; padding: 12px 14px; font-size: 15px; font-weight: 600; margin: 0 0 6px; }
+#viewer-guard-notice .vg-note { color: #5b6b73; font-size: 13px; margin: 0 0 10px; }
+#viewer-guard-notice .vg-lang { border-top: 1px solid #e6eef1; padding: 11px 0 9px; font-size: 13.5px; }
+#viewer-guard-notice .vg-lang b { display: block; font-size: 10.5px; letter-spacing: .09em; color: #5b6b73; text-transform: uppercase; margin-bottom: 2px; font-weight: 700; }
+#viewer-guard-notice .vg-foot { border-top: 1px solid #e6eef1; padding: 10px 0 4px; color: #8a99a1; font-size: 11.5px; }
+</style>
 <script>
 /* Icon system: one inline SVG sprite replaces the 652 KB Lucide runtime.
    The public API (window.lucide.createIcons) is unchanged, so every existing
@@ -62,7 +89,6 @@
 <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"></path></symbol>
 <symbol id="i-circle-dollar-sign" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path><path d="M12 18V6"></path></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></symbol>
-<symbol id="i-coins" viewBox="0 0 24 24"><path d="M13.744 17.736a6 6 0 1 1-7.48-7.48"></path><path d="M15 6h1v4"></path><path d="m6.134 14.768.866-.5 2 3.464"></path><circle cx="16" cy="8" r="6"></circle></symbol>
 <symbol id="i-cuboid" viewBox="0 0 24 24"><path d="M10 22v-8"></path><path d="M2.336 8.89 10 14l11.715-7.029"></path><path d="M22 14a2 2 0 0 1-.971 1.715l-10 6a2 2 0 0 1-2.138-.05l-6-4A2 2 0 0 1 2 16v-6a2 2 0 0 1 .971-1.715l10-6a2 2 0 0 1 2.138.05l6 4A2 2 0 0 1 22 8z"></path></symbol>
 <symbol id="i-droplets" viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"></path><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"></path></symbol>
 <symbol id="i-file-spreadsheet" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M8 13h2"></path><path d="M14 13h2"></path><path d="M8 17h2"></path><path d="M14 17h2"></path></symbol>
@@ -133,9 +159,17 @@
                     <button id="app-menu-close-btn" class="icon-action" type="button" data-lang-aria="menuClose" aria-label="Close"><i data-lucide="x"></i></button>
                 </div>
                 <div class="app-menu-body">
+                    <!-- v113: drawer sorted by importance — the purchase list (the
+                         money) first, then settings, then the saved log; Summary was
+                         removed from here because every result card already carries
+                         its own Summary button and the menu one opened an empty
+                         sheet when nothing had been calculated. Start a new project
+                         is separated and styled as a warning. -->
+                    <button id="grand-total-btn" class="quick-action app-menu-item" type="button"><i data-lucide="shopping-cart"></i><span data-lang="grandTotalBtn">Project Grand Total</span></button>
                     <button id="open-settings-btn" class="quick-action app-menu-item" type="button"><i data-lucide="sliders-horizontal"></i><span data-lang="workspaceSettings">Project settings</span></button>
                     <button id="workspace-history-btn" class="quick-action app-menu-item" type="button"><i data-lucide="history"></i><span data-lang="workspaceHistory">Recent calculations</span></button>
-                    <button id="workspace-quote-btn" class="quick-action app-menu-item quote-btn" type="button"><i data-lucide="file-text"></i><span data-lang="quoteBtn">Summary</span></button>
+                    <div class="app-menu-divider" aria-hidden="true"></div>
+                    <button id="new-project-btn" class="quick-action app-menu-item app-menu-danger" type="button" data-lang-title="newProjectHint"><i data-lucide="trash-2"></i><span data-lang="newProjectTitle">Start a new project</span></button>
                     <p class="app-menu-foot"><span id="offline-pill" class="offline-pill hidden"><i data-lucide="check-circle-2"></i><span data-lang="offlineReady">Offline Ready</span></span></p>
                 </div>
             </div>
@@ -228,7 +262,7 @@
                         <label for="exchange-rate" class="block text-sm font-medium mb-1" data-lang="exchangeRateLabel">100 USD to IQD Rate</label>
                         <input type="text" inputmode="decimal" id="exchange-rate" value="148000" min="0" class="pro-input w-full">
                     </div>
-                    <div><label for="cement-bag-mass" class="block text-sm font-medium mb-1" data-upgrade-label="cementBagSize">Cement bag size</label><select id="cement-bag-mass" class="pro-input w-full"><option value="25" data-upgrade-label="bag25">25 kg</option><option value="40" data-upgrade-label="bag40">40 kg</option><option value="50" selected data-upgrade-label="bag50">50 kg</option></select></div>
+                    <div><label for="cement-bag-mass" class="block text-sm font-medium mb-1" data-lang="cementBagSize">Cement bag size</label><select id="cement-bag-mass" class="pro-input w-full"><option value="25" data-lang="bag25">25 kg</option><option value="40" data-lang="bag40">40 kg</option><option value="50" selected data-lang="bag50">50 kg</option></select></div>
                  </div>
             </div>
 
@@ -248,37 +282,6 @@
                 </div>
             </div>
 
-            <div class="card p-4 rounded-lg mb-4 text-start">
-                <h2 class="text-lg font-semibold header-title mb-1" data-lang="backupSection">Data backup</h2>
-                <p class="text-xs mb-3" style="color: var(--muted);" data-lang="backupHint">Saves settings, projects, session rows and history into one JSON file you can keep or move to another device.</p>
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" id="backup-btn" class="btn btn-primary">
-                        <i data-lucide="download" class="w-4 h-4 me-1 pointer-events-none"></i>
-                        <span data-lang="backupBtn">Back up (JSON)</span>
-                    </button>
-                    <button type="button" id="restore-btn" class="btn btn-secondary">
-                        <i data-lucide="upload" class="w-4 h-4 me-1 pointer-events-none"></i>
-                        <span data-lang="restoreBtn">Restore from file</span>
-                    </button>
-                    <input type="file" id="restore-file" accept="application/json,.json" class="hidden" aria-hidden="true">
-                </div>
-            </div>
-            <div class="card p-4 rounded-lg mb-4 text-start">
-                <h2 class="text-lg font-semibold header-title mb-1" data-lang="grandTotalBtn">Project Grand Total</h2>
-                <p class="text-xs mb-3" style="color: var(--muted);" data-lang="grandTotalHint">Adds up cement, sand, aggregate, steel, blocks and bricks from every tool in the current session.</p>
-                <button type="button" id="grand-total-btn" class="btn btn-primary w-full">
-                    <i data-lucide="file-text" class="w-4 h-4 me-1 pointer-events-none"></i>
-                    <span data-lang="grandTotalOpenBtn">Open combined purchase order</span>
-                </button>
-            </div>
-            <div class="card p-4 rounded-lg mb-4 text-start">
-                <h2 class="text-lg font-semibold header-title mb-1" data-lang="newProjectTitle">Start a new project</h2>
-                <p class="text-xs mb-3" style="color: var(--muted);" data-lang="newProjectHint">Deletes every row in all five session tables so the next job starts clean.</p>
-                <button type="button" id="new-project-btn" class="btn btn-secondary w-full">
-                    <i data-lucide="trash-2" class="w-4 h-4 me-1 pointer-events-none"></i>
-                    <span data-lang="newProjectBtn">Clear all sessions</span>
-                </button>
-            </div>
         </div>
         
         <div>
@@ -343,8 +346,8 @@
                                     <option value="beam" data-lang="beamOption">Beam</option>
                                 </select>
                                 <div id="concrete-slab-support-wrap" class="mt-2">
-                                    <label for="concrete-slab-support" class="block text-xs sm:text-sm font-medium" data-upgrade-label="slabSupport">Slab support</label>
-                                    <select id="concrete-slab-support" class="pro-input w-full"><option value="ground" data-upgrade-label="groundSupported">Ground-supported (no soffit formwork)</option><option value="suspended" data-upgrade-label="suspendedSlab">Suspended slab (include soffit formwork)</option></select>
+                                    <label for="concrete-slab-support" class="block text-xs sm:text-sm font-medium" data-lang="slabSupport">Slab support</label>
+                                    <select id="concrete-slab-support" class="pro-input w-full"><option value="ground" data-lang="groundSupported">Ground-supported (no soffit formwork)</option><option value="suspended" data-lang="suspendedSlab">Suspended slab (include soffit formwork)</option></select>
                                 </div>
                             </div>
                             <div id="concrete-quantity-wrapper" class="hidden">
@@ -369,7 +372,7 @@
                         </div>
 
                         <div id="concrete-volume-input" class="hidden">
-                            <label class="block text-sm font-medium" data-lang="totalVolumeInput">Total Concrete Volume (m³)</label>
+                            <label class="block text-sm font-medium" data-lang="totalVolumeInput" for="concrete-total-volume">Total Concrete Volume (m³)</label>
                             <input type="text" inputmode="decimal" id="concrete-total-volume" min="0" step="0.01" class="pro-input" data-sane="0.1:5000:m3">
                         </div>
                     </div>
@@ -533,7 +536,7 @@
 
                         <div id="block-volume-input" class="hidden card p-3 rounded-lg space-y-2 text-start">
                             <h3 class="text-base font-semibold header-title border-b border-gray-700 pb-2" data-lang="step1WallVolume">Wall Volume</h3>
-                            <label class="block text-sm font-medium" data-lang="totalWallVolumeInput">Total Wall Volume (m³)</label>
+                            <label class="block text-sm font-medium" data-lang="totalWallVolumeInput" for="block-wall-volume">Total Wall Volume (m³)</label>
                            <input type="text" inputmode="decimal" id="block-wall-volume" min="0" step="0.01" class="pro-input" data-sane="0.1:5000:m3">
                         </div>
                         
@@ -726,7 +729,7 @@
                         
                         <div id="brick-volume-input" class="hidden card p-3 rounded-lg space-y-2 text-start">
                             <h3 class="text-base font-semibold header-title border-b border-gray-700 pb-2" data-lang="step1WallVolume">Wall Volume</h3>
-                            <label class="block text-sm font-medium" data-lang="totalWallVolumeInput">Total Wall Volume (m³)</label>
+                            <label class="block text-sm font-medium" data-lang="totalWallVolumeInput" for="brick-wall-volume">Total Wall Volume (m³)</label>
                             <input type="text" inputmode="decimal" id="brick-wall-volume" min="0" step="0.01" class="pro-input" data-sane="0.1:5000:m3">
                         </div>
 
@@ -864,7 +867,7 @@
                                 <input type="text" inputmode="numeric" id="steel-member-quantity" min="1" step="1" value="1" class="pro-input w-full" data-sane="1:200:">
                             </div>
                             <div>
-                                <span class="label-with-hint"><label class="block text-sm font-medium mt-2" data-lang="standardBarLength">Bar length in shops (m)</label><button type="button" class="hint-btn" data-hint="hintBarLength" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintBarLength">Length of one bar from the steel shop — usually 12 m. Used to count the bars to buy.</p>
+                                <span class="label-with-hint"><label for="steel-standard-bar-length" class="block text-sm font-medium mt-2" data-lang="standardBarLength">Bar length in shops (m)</label><button type="button" class="hint-btn" data-hint="hintBarLength" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintBarLength">Length of one bar from the steel shop — usually 12 m. Used to count the bars to buy.</p>
                                 <input type="text" inputmode="decimal" id="steel-standard-bar-length" class="pro-input w-full" value="12" data-sane="2:24:m">
                             </div>
                         </div>
@@ -1319,8 +1322,8 @@
 
                         <div id="steel-brc-inputs" class="hidden mt-2 space-y-2">
                             <div class="grid grid-cols-2 gap-2">
-                                <div><label class="block text-sm font-medium" data-lang="length">Length (m)</label><input type="text" inputmode="decimal" id="brc-area-len" class="pro-input" min="0.1" step="0.1"></div>
-                                <div><label class="block text-sm font-medium" data-lang="width">Width (m)</label><input type="text" inputmode="decimal" id="brc-area-wid" class="pro-input" min="0.1" step="0.1"></div>
+                                <div><label for="brc-area-len" class="block text-sm font-medium" data-lang="length">Length (m)</label><input type="text" inputmode="decimal" id="brc-area-len" class="pro-input" min="0.1" step="0.1"></div>
+                                <div><label for="brc-area-wid" class="block text-sm font-medium" data-lang="width">Width (m)</label><input type="text" inputmode="decimal" id="brc-area-wid" class="pro-input" min="0.1" step="0.1"></div>
                             </div>
                             <div>
                                 <span class="label-with-hint"><label for="brc-mode" class="block text-sm font-medium" data-lang="brcSoldAs">Sold as</label><button type="button" class="hint-btn" data-hint="hintBrc" data-lang-aria="helpBtn" aria-label="Help">?</button></span>
@@ -1336,8 +1339,8 @@
                                     <button type="button" class="btn btn-secondary text-xs brc-preset" data-w="2.4" data-l="20">2.4 × 20 m</button>
                                 </div>
                                 <div class="grid grid-cols-2 gap-2">
-                                                                <div><label class="block text-sm font-medium" data-lang="brcPieceW">Piece width (m)</label><input type="text" inputmode="decimal" id="brc-width" class="pro-input" value="2.0" min="0.5" step="0.1" data-sane="0.5:10:m"></div>
-                                <div><label class="block text-sm font-medium" data-lang="brcPieceL">Piece length (m)</label><input type="text" inputmode="decimal" id="brc-length" class="pro-input" value="20" min="1" step="0.5" data-sane="1:50:m"></div>
+                                                                <div><label for="brc-width" class="block text-sm font-medium" data-lang="brcPieceW">Piece width (m)</label><input type="text" inputmode="decimal" id="brc-width" class="pro-input" value="2.0" min="0.5" step="0.1" data-sane="0.5:10:m"></div>
+                                <div><label for="brc-length" class="block text-sm font-medium" data-lang="brcPieceL">Piece length (m)</label><input type="text" inputmode="decimal" id="brc-length" class="pro-input" value="20" min="1" step="0.5" data-sane="1:50:m"></div>
                             </div>
                             <div>
                                 <span class="label-with-hint"><label for="brc-overlap" class="block text-sm font-medium" data-lang="brcOverlap">Overlap / waste allowance (%)</label><button type="button" class="hint-btn" data-hint="hintOverlap" data-lang-aria="helpBtn" aria-label="Help">?</button></span>
@@ -1353,7 +1356,7 @@
                                 <span data-lang="lapSplicesAdvanced">Lap splices (for long bars)</span>
                             </summary>
                             <div class="pt-2">
-                                <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="lapSpliceFactor">Lap Splice Factor (e.g., 50d)</label><button type="button" class="hint-btn" data-hint="hintLapFactor" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintLapFactor">For bars longer than shop bars, the bars overlap. 50d means the overlap is 50 × the bar diameter.</p>
+                                <span class="label-with-hint"><label for="steel-lap-splice-factor" class="block text-sm font-medium" data-lang="lapSpliceFactor">Lap Splice Factor (e.g., 50d)</label><button type="button" class="hint-btn" data-hint="hintLapFactor" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintLapFactor">For bars longer than shop bars, the bars overlap. 50d means the overlap is 50 × the bar diameter.</p>
                                 <input type="text" inputmode="decimal" id="steel-lap-splice-factor" class="pro-input w-full" value="50" data-sane="20:100:">
                             </div>
                         </details>
@@ -1541,7 +1544,7 @@
     </div>
 
     <!-- Modals -->
-    <div id="history-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70 p-4 hidden modal-overlay opacity-0">
+    <div id="history-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70 p-4 hidden modal-overlay opacity-0" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
         <div class="card rounded-lg shadow-xl w-full max-w-md modal-content transform scale-95 flex flex-col max-h-[80vh]" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
             <div class="p-4 border-b border-gray-700 flex justify-between items-center shrink-0">
                 <div class="flex items-center gap-2">
@@ -1561,7 +1564,7 @@
     <div id="print-area"></div>
 
     <!-- First-run guide -->
-    <div id="intro-overlay" class="intro-overlay hidden" role="dialog" aria-modal="true">
+    <div id="intro-overlay" class="intro-overlay hidden" role="dialog" aria-modal="true" aria-label="Welcome guide" data-lang-aria="introGuide">
       <div class="intro-card">
         <div class="intro-slide is-active" data-slide="0">
           <div class="intro-icon"><i data-lucide="ruler"></i></div>
@@ -1614,12 +1617,10 @@
 (function () {
     function initWorkspaceShell() {
         const settingsBtn = document.getElementById('open-settings-btn');
-        const headerSettingsBtn = document.getElementById('header-settings-btn');
         const historyBtn = document.getElementById('workspace-history-btn');
         const settings = document.getElementById('global-settings-wrapper');
         const wastage = document.getElementById('wastage');
             const activeMetric = document.getElementById('active-tool-metric');
-            const mobileActiveTool = document.getElementById('mobile-active-tool');
         const sessionMetric = document.getElementById('session-items-metric');
         const labels = { concrete: 'Concrete', blocks: 'Blocks', bricks: 'Bricks', steel: 'Steel', earthwork: 'Earth Work' };
 
@@ -1634,8 +1635,6 @@
                 settings.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
         });
-        if (headerSettingsBtn) headerSettingsBtn.addEventListener('click', () => settingsBtn?.click());
-
         /* v63 header drawer: everything that used to crowd the phone top bar
            lives in one menu sheet; the bar keeps [logo + title] + [lang chip] + [menu]. */
         const menu = document.getElementById('app-menu');
@@ -1654,12 +1653,12 @@
            shared openModal/closeModal helpers. */
         document.getElementById('app-menu-close-btn')?.addEventListener('click', closeMenu);
         menu?.addEventListener('click', (e) => { if (e.target === menu) closeMenu(); });
-        ['open-settings-btn', 'workspace-history-btn', 'workspace-quote-btn'].forEach((id) => {
+        ['open-settings-btn', 'workspace-history-btn', 'grand-total-btn', 'new-project-btn'].forEach((id) => {
             document.getElementById(id)?.addEventListener('click', () => closeMenu());
         });
         const LANG_CHIP = { en: 'EN', ku: 'KU', ks: 'KS', ar: 'AR' };
         const syncLangChip = () => {
-            const lang = localStorage.getItem('language') || 'en';
+            const lang = (window.__meStorage ? window.__meStorage.getItem('language') : null) || 'en';
             const el = document.getElementById('lang-indicator-label');
             if (el) el.textContent = LANG_CHIP[lang] || lang.toUpperCase();
         };
@@ -1672,7 +1671,6 @@
             const activeTab = document.querySelector('.tab-btn.tab-active')?.dataset.tab || 'concrete';
             const tabLabel = document.querySelector(`.tab-btn[data-tab="${activeTab}"] span[data-lang]`);
             if (activeMetric) activeMetric.textContent = tabLabel?.textContent?.trim() || labels[activeTab] || activeTab;
-            if (mobileActiveTool) mobileActiveTool.textContent = tabLabel?.textContent?.trim() || labels[activeTab] || activeTab;
             if (wastage) document.getElementById('wastage-metric').textContent = `${wastage.value || 0}%`;
             const sessionCount = [...document.querySelectorAll('[id$="-table-body"]')].reduce((sum, body) => sum + body.querySelectorAll('tr').length, 0);
             if (sessionMetric) sessionMetric.textContent = sessionCount;
@@ -1726,7 +1724,8 @@ if ('serviceWorker' in navigator) {
     function linkLabels() {
         document.querySelectorAll('label:not([for])').forEach(l => {
             if (l.querySelector(FIELD)) return;
-            let el = l.nextElementSibling, ctl = null;
+            let host = l.closest('.label-with-hint') || l;
+            let el = host.nextElementSibling, ctl = null;
             while (el && !ctl) {
                 if (el.matches(FIELD)) ctl = el;
                 else if (el.matches('label')) break;
@@ -1827,7 +1826,7 @@ if ('serviceWorker' in navigator) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
-<div id="language-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70 p-4 hidden modal-overlay opacity-0" role="dialog" aria-modal="true" aria-labelledby="language-overlay-title" aria-hidden="true">
+<div id="language-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70 p-4 hidden modal-overlay opacity-0" role="dialog" aria-modal="true" aria-labelledby="language-overlay-title">
     <div class="card rounded-lg shadow-xl w-full max-w-sm modal-content transform scale-95">
         <div class="p-4 border-b border-gray-700 flex justify-between items-center">
             <div class="flex items-center gap-2">
@@ -1915,7 +1914,7 @@ if ('serviceWorker' in navigator) {
         <div id="grandtotal-content"></div>
     </div>
 </div>
-<div id="quote-overlay" class="hidden" aria-hidden="true">
+<div id="quote-overlay" class="hidden modal-overlay" role="dialog" aria-modal="true" aria-labelledby="quote-title">
     <div class="quote-sheet" id="quote-sheet">
         <div class="quote-toolbar">
             <button type="button" id="quote-close-btn" class="btn btn-secondary">
@@ -1945,23 +1944,23 @@ if ('serviceWorker' in navigator) {
         </div>
         <div class="quote-doc" id="quote-doc">
             <div class="quote-head">
-                <h1 class="quote-title" data-lang="quoteTitle">Material Quote</h1>
+                <h1 id="quote-title" class="quote-title" data-lang="quoteTitle">Material Quote</h1>
                 <div class="quote-date-line"><span data-lang="quoteDateLabel">Date</span>: <span id="quote-date-val"></span></div>
             </div>
             <div class="quote-fields">
-                <div><label data-lang="quoteProject">Project name</label><input id="quote-project" class="quote-input" type="text"></div>
-                <div><label data-lang="quoteClient">Client name</label><input id="quote-client" class="quote-input" type="text"></div>
-                <div><label data-lang="quoteContractor">Contractor / Engineer name</label><input id="quote-contractor" class="quote-input" type="text"></div>
-                <div><label data-lang="quoteContact">Contact</label><input id="quote-contact" class="quote-input" type="text"></div>
+                <div><label for="quote-project" data-lang="quoteProject">Project name</label><input id="quote-project" class="quote-input" type="text"></div>
+                <div><label for="quote-client" data-lang="quoteClient">Client name</label><input id="quote-client" class="quote-input" type="text"></div>
+                <div><label for="quote-contractor" data-lang="quoteContractor">Contractor / Engineer name</label><input id="quote-contractor" class="quote-input" type="text"></div>
+                <div><label for="quote-contact" data-lang="quoteContact">Contact</label><input id="quote-contact" class="quote-input" type="text"></div>
             </div>
             <p class="quote-hint" data-lang="quotePriceHint">Type the agreed unit price for each line — the amounts and grand total fill in automatically.</p>
             <table class="quote-table" id="quote-table">
                 <thead>
                     <tr>
-                        <th data-lang="quoteItemCol">Item</th>
-                        <th data-lang="quoteQtyCol">Quantity</th>
-                        <th data-lang="quotePriceCol">Unit price</th>
-                        <th data-lang="quoteAmountCol">Amount</th>
+                        <th scope="col" data-lang="quoteItemCol">Item</th>
+                        <th scope="col" data-lang="quoteQtyCol">Quantity</th>
+                        <th scope="col" data-lang="quotePriceCol">Unit price</th>
+                        <th scope="col" data-lang="quoteAmountCol">Amount</th>
                     </tr>
                 </thead>
                 <tbody id="quote-items"></tbody>
@@ -1983,5 +1982,86 @@ if ('serviceWorker' in navigator) {
         </div>
     </div>
 </div>
+<!-- v107: shown only when the app stylesheet never loads (file preview /
+     sandboxed viewer). Everything here is inline so it survives without any
+     external resource. See the viewer-guard style in <head>. -->
+<div id="viewer-guard-notice" role="alert" aria-live="polite" lang="en" dir="ltr">
+    <div class="vg-card">
+        <div class="vg-head">
+            <svg class="vg-logo" viewBox="0 0 48 48" width="46" height="46" aria-hidden="true">
+                <rect x="2" y="2" width="44" height="44" rx="11" fill="#17604a"></rect>
+                <path d="M10 33 L24 11 L38 33 Z" fill="#ffffff" opacity="0.92"></path>
+                <rect x="13.5" y="29" width="8.5" height="8" fill="#8fd6b8"></rect>
+                <rect x="26" y="29" width="8.5" height="8" fill="#ffffff" opacity="0.55"></rect>
+            </svg>
+            <div>
+                <h1>Construction Material Estimator</h1>
+                <p class="vg-by">Designed By Engineer Rezan Salih Noori</p>
+            </div>
+        </div>
+        <p class="vg-badge">✓ Your app is working — nothing is broken</p>
+        <p class="vg-note">⚠ <b>This screen is only the file viewer.</b> It cannot run apps, so the estimator can never open here — this is not a problem with your app.</p>
+        <p class="vg-action">▶ HOW TO OPEN YOUR APP: open the file <b>material-estimator.html</b> — it carries the whole app inside it and works in any browser, even offline (download it and double-click). Or click the Live Preview panel named “Material Estimator”. Do not open index.html from this file list.</p>
+        <div class="vg-lang"><b>English</b>Open material-estimator.html (works in any browser, even offline) or the Live Preview panel named “Material Estimator” to use the estimator — not this file.</div>
+        <div class="vg-lang" dir="rtl" lang="ku"><b>کوردی (بادینی)</b>بۆ بکارئینانا ئەپا هەژمارکەرێ ماددەیا بیناسازیێ، پەنڵا پێشبینینا ڕاستەوخۆ یا “Material Estimator” ڤەکە — نە ئەم فایلە.</div>
+        <div class="vg-lang" dir="rtl" lang="ku"><b>کوردی (سۆرانی)</b>بۆ بەکارهێنانی ئەپی ژمیرکەری مادەی بیناسازی، پەنڵی پێشبینینی ڕاستەوخۆی “Material Estimator” بکەرەوە — نەک ئەم فایلە.</div>
+        <div class="vg-lang" dir="rtl" lang="ar"><b>العربية</b>لاستخدام التطبيق، افتح لوحة المعاينة المباشرة “Material Estimator” — وليس هذا الملف.</div>
+        <p class="vg-foot">The file viewer can never load the app's styles and scripts — open material-estimator.html (the whole app lives inside that one file) or use the Live Preview panel.</p>
+    </div>
+</div>
+<script>
+/* v107 file-preview guard detector. Styles-active = the app stylesheet's
+   CSSOM sheet is readable (.hidden applies only then). While styles are
+   missing the notice above replaces the raw page; it heals itself if the
+   stylesheet arrives late. Real browsers: never visible. Cheap checks only —
+   no DOM mutations, no cascade computations, bounded retries, and the
+   pending timer is cancelled when the page goes away. */
+(function () {
+  var stopped = false, checkTimer = null, fallbackTimer = null, attempts = 0;
+  function stylesActive() {
+    /* Primary signal: is the app's styling actually applied? (.hidden only
+       hides when new-style.css is in the cascade — true even on file://
+       where CSSOM rules are unreadable). */
+    try {
+      var p = document.createElement('div');
+      p.className = 'hidden';
+      (document.body || document.documentElement).appendChild(p);
+      var d = window.getComputedStyle(p).display;
+      p.parentNode.removeChild(p);
+      if (d === 'none') return true;
+    } catch (e) {}
+    /* Secondary signal: the stylesheet's CSSOM sheet is readable. */
+    try {
+      var ss = document.styleSheets;
+      for (var i = 0; i < ss.length; i++) {
+        if (ss[i].href && ss[i].href.indexOf('new-style.css') !== -1 && ss[i].cssRules) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function tickCheck() {
+    checkTimer = null;
+    if (stopped) return;
+    attempts++;
+    if (stylesActive()) {
+      document.documentElement.classList.remove('boot-guard');
+      return;
+    }
+    document.documentElement.classList.add('boot-guard');
+    if (attempts < 8) checkTimer = setTimeout(tickCheck, 1500);
+  }
+  function schedule() { if (!stopped && !checkTimer) checkTimer = setTimeout(tickCheck, 60); }
+  function stop() {
+    stopped = true;
+    if (checkTimer) { clearTimeout(checkTimer); checkTimer = null; }
+    if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+  }
+  window.addEventListener('pagehide', stop);
+  window.addEventListener('unload', stop);
+  if (document.readyState === 'complete') schedule();
+  else window.addEventListener('load', schedule);
+  fallbackTimer = setTimeout(tickCheck, 5000);
+})();
+</script>
 </body>
 </html>

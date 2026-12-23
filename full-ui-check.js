@@ -13,6 +13,16 @@ process.on('uncaughtException', (e) => {
   if (/_location/.test(String(e && e.message))) return;
   throw e;
 });
+// jsdom windows close but their object graphs linger until GC; on a
+// memory-tight box the suite used to be OOM-killed in the viewport sweep
+// (section G). Force a real collection whenever a window is released.
+let __gc = null;
+try {
+  require('v8').setFlagsFromString('--expose_gc');
+  __gc = require('vm').runInNewContext('gc');
+  require('v8').setFlagsFromString('--no-expose_gc');
+} catch (e) {}
+const gcNow = () => { try { if (__gc) __gc(); } catch (e) {} };
 const tick = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0;
 const ok = (label, cond, extra = '') => { if (!cond) fails++; console.log(' ', cond ? 'PASS' : 'FAIL', label, extra); };
@@ -22,6 +32,7 @@ async function boot(w = 390, h = 844, lang = 'en', intro = false, pre = null, is
   // Each boot is a full page with its own copy of jsPDF + styles; release the
   // previous one so the suite cannot pile up hundreds of MB of live DOMs.
   if (__lastDom) { try { __lastDom.window.close(); } catch (e) {} __lastDom = null; }
+  gcNow();
   const vc = new VirtualConsole(); const errs = [];
   vc.on('jsdomError', e => errs.push(String(e.message).split('\n')[0]));
   const opts = {
@@ -56,20 +67,38 @@ async function boot(w = 390, h = 844, lang = 'en', intro = false, pre = null, is
     promise,
     new Promise((_, rej) => setTimeout(() => rej(new Error('boot timed out')), ms)),
   ]);
+  // A boot attempt that times out is closed when it eventually arrives —
+  // leaked half-initialized windows used to pile up and starve later sections.
+  const raceBoot = () => {
+    const p = JSDOM.fromURL(URL_, opts);
+    let timedOut = false;
+    const t = new Promise((_, rej) => setTimeout(() => { timedOut = true; rej(new Error('boot timed out')); }, 30000));
+    return Promise.race([p, t]).catch((e) => {
+      if (timedOut) p.then((d) => { try { d.window.close(); } catch (err) {} gcNow(); }).catch(() => {});
+      throw e;
+    });
+  };
   let dom;
-  try { dom = await withBootTimeout(JSDOM.fromURL(URL_, opts), 30000); }
+  try { dom = await raceBoot(); }
   catch (e) {
     console.log('  (boot retry:', String((e && e.message) || e), ')');
-    dom = await withBootTimeout(JSDOM.fromURL(URL_, opts), 30000);
+    dom = await raceBoot();
   }
   await tick(1200);
-  // Shell readiness: under load the 1.2 s settle can expire before the nav
-  // builds; poll so later clicks never hit a missing element, and rebuild the
-  // page once if the shell never came up at all.
+  // Shell readiness: under load the 1.2 s settle can expire before the app
+  // finishes wiring (nav + language chip sync + dialog registry). Poll for
+  // FULL init so tests never race half-wired handlers, and rebuild the page
+  // once if the shell never comes up at all.
+  const shellReady = (win) => {
+    const d = win.document;
+    return d.readyState === 'complete' &&
+      !!d.querySelector('.bn-item') &&
+      typeof win.openGrandTotal === 'function';
+  };
   const t0 = Date.now();
-  while (!dom.window.document.querySelector('.bn-item') && Date.now() - t0 < 8000) await tick(50);
-  if (!dom.window.document.querySelector('.bn-item') && !isRetry) {
-    console.log('  (boot retry: nav never built)');
+  while (!shellReady(dom.window) && Date.now() - t0 < 8000) await tick(50);
+  if (!shellReady(dom.window) && !isRetry) {
+    console.log('  (boot retry: shell never fully wired)');
     try { dom.window.close(); } catch (e) {}
     __lastDom = null;
     return boot(w, h, lang, intro, pre, true);
@@ -664,7 +693,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('blocks: 3 bags of mortar cement', /3/.test(t) && /bags|كيس|کەسک|کیسە/.test(t));
   }
 
-  console.log('\n=== D7. Zero-cost fix and JSON backup/restore ===');
+  console.log('\n=== D7. Zero-cost fix ===');
   {
     const { dom, errs } = await boot();
     const d = dom.window.document;
@@ -711,47 +740,6 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('steel: missing price says Cost not entered', /Cost not entered/.test(res.textContent));
     ok('steel: hero omits the cost line', !res.querySelector('.result-hero .rh-cost'));
     ok('no errors with zero-cost fix', errs.length === 0, errs.join(' | '));
-  }
-  {
-    const { dom, errs } = await boot();
-    const d = dom.window.document;
-    const w = dom.window;
-    // backup downloads a JSON file
-    const dl = [];
-    w.HTMLAnchorElement.prototype.click = function () { dl.push(this.download); };
-    d.getElementById('open-settings-btn')?.click();
-    await tick(80);
-    d.getElementById('backup-btn').click();
-    await tick(100);
-    ok('backup downloads a dated JSON file', dl.length === 1 && /material-estimator-backup-.*\.json/.test(dl[0] || ''), String(dl[0]));
-    ok('backup button confirms', /Backup file downloaded/.test(d.getElementById('backup-btn').textContent));
-    // restore from a crafted backup file
-    const bak = {
-      app: 'material-estimator', version: 1, language: 'ar', theme: 'dark', introSeen: '1',
-      settings: { wastage: '7', currency: 'IQD', customCurrency: '', exchangeRate: '1350', cementBagMass: '40' },
-      history: [{ type: 'bricks', data: {}, timestamp: '2026-01-01T00:00:00Z' }],
-      sessions: { steel: [{ element: 'Footing', description: '3 × 2 m', weight: '69.22 kg', cost: 'IQD100' }] }
-    };
-    const file = new w.File([JSON.stringify(bak)], 'backup.json', { type: 'application/json' });
-    const input = d.getElementById('restore-file');
-    Object.defineProperty(input, 'files', { value: [file], configurable: true });
-    input.dispatchEvent(new w.Event('change', { bubbles: true }));
-    await tick(400);
-    ok('restore: settings values come back', d.getElementById('wastage').value === '7' &&
-       d.getElementById('cement-bag-mass').value === '40' && d.getElementById('exchange-rate').value === '1350');
-    ok('restore: language applied', d.getElementById('language-selector').value === 'ar');
-    ok('restore: session rows come back', d.querySelectorAll('#steel-table-body tr').length === 1 &&
-       /Footing|أساس/.test(d.querySelector('#steel-table-body').textContent));
-    ok('restore: history comes back', JSON.parse(w.localStorage.getItem('calculationHistory') || '[]').length === 1);
-    ok('restore: button confirms', /تمت استعادة|Backup restored|استعادة/.test(d.getElementById('restore-btn').textContent));
-    // invalid file is rejected
-    const bad = new w.File(['{"nope":1}'], 'bad.json', { type: 'application/json' });
-    Object.defineProperty(input, 'files', { value: [bad], configurable: true });
-    input.dispatchEvent(new w.Event('change', { bubbles: true }));
-    await tick(300);
-    ok('restore: invalid file is rejected with a message', d.getElementById('error-box')?.textContent?.length > 0 ||
-       !d.getElementById('error-box')?.classList.contains('hidden'));
-    ok('no errors in backup/restore', errs.length === 0, errs.join(' | '));
   }
 
   console.log('\n=== D8. Job-site additions: BRC, grades, glue, converter, quote ===');
@@ -1026,18 +1014,24 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
   {
     const { dom, errs } = await boot(390, 844, 'en', false, win => {
       win.localStorage.setItem('material-estimator-drafts', JSON.stringify({ concrete: { 'concrete-length': '7' } }));
+      win.localStorage.setItem('calculationHistory', JSON.stringify([{ type: 'steel', data: {}, timestamp: '2026-01-01T00:00:00.000Z' }]));
     });
     const d = dom.window.document;
     await tick(200);
-    ok('draft restores typed value after reload', d.getElementById('concrete-length').value === '7', d.getElementById('concrete-length').value);
-    // typed value is auto-saved (debounced)
+    // v112: the app must OPEN EMPTY — old drafts are wiped, never restored.
+    ok('old drafts wiped, field opens empty', d.getElementById('concrete-length').value === '', d.getElementById('concrete-length').value);
+    ok('drafts key removed from storage', dom.window.localStorage.getItem('material-estimator-drafts') === null);
+    // typing must NOT write drafts any more
     d.getElementById('concrete-width').value = '3.5';
     d.getElementById('concrete-width').dispatchEvent(new dom.window.Event('input', { bubbles: true }));
     await tick(450);
-    ok('draft auto-saves after typing', /3\.5/.test(dom.window.localStorage.getItem('material-estimator-drafts') || ''), dom.window.localStorage.getItem('material-estimator-drafts'));
-    // concrete (draft + typed width) then steel -> whatsapp purchase order
+    ok('typing no longer writes drafts', dom.window.localStorage.getItem('material-estimator-drafts') === null, dom.window.localStorage.getItem('material-estimator-drafts'));
+    // concrete then steel -> whatsapp purchase order (v112: the app opens empty,
+    // so the dimensions must be entered here — the old draft used to supply them)
     d.querySelector('.bn-item[data-goto="concrete"]').click();
     await tick(150);
+    d.getElementById('concrete-length').value = '7';
+    d.getElementById('concrete-width').value = '3.5';
     d.getElementById('concrete-thickness').value = '0.2';
     d.getElementById('mobile-calculate').click();
     await tick(300);
@@ -1096,16 +1090,24 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     const et = d.getElementById('earthwork-result').textContent;
     ok('backfill orders loose material = bank/(1-shrink)', /4\.71 m³/.test(et) && /Loose material to order/.test(et), et.replace(/\s+/g, ' ').slice(0, 120));
     ok('backfill truck trips from loose volume', /Required compacted volume/.test(et) && /Truck Loads\s*2/.test(et.replace(/\s+/g, ' ')), et.replace(/\s+/g, ' ').slice(0, 160));
-    // New project clears every session table
-    d.getElementById('open-settings-btn').click();
+    // New project (now in the menu drawer) clears every session table
+    d.getElementById('header-menu-btn').click();
     await tick(60);
+    ok('new-project lives in the menu drawer', !!d.querySelector('#app-menu #new-project-btn'));
+    ok('data backup card removed from settings', !d.getElementById('backup-btn') && !d.getElementById('restore-btn'));
     const rowsBefore = [...d.querySelectorAll('[id$="-table-body"]')].reduce((sum, b) => sum + b.querySelectorAll('tr').length, 0);
     ok('sessions exist before new project', rowsBefore >= 3, String(rowsBefore));
+    ok('result card visible before new project', !d.getElementById('earthwork-result').classList.contains('hidden'));
     dom.window.confirm = () => true;
     d.getElementById('new-project-btn').click();
-    await tick(120);
+    await tick(150);
     const rowsAfter = [...d.querySelectorAll('[id$="-table-body"]')].reduce((sum, b) => sum + b.querySelectorAll('tr').length, 0);
     ok('new project wipes all five session tables', rowsAfter === 0, String(rowsAfter));
+    // v113: "Start a new project" must delete EVERY result the user made —
+    // the screenshot showed the Brick Estimation Result card still on screen.
+    ok('new project hides every result card', ['concrete', 'blocks', 'bricks', 'steel', 'earthwork'].every(t => d.getElementById(t + '-result').classList.contains('hidden')));
+    ok('new project empties the fields', d.getElementById('earthwork-length').value === '' && d.getElementById('brick-wall-length').value === '');
+    ok('new project clears the saved log', dom.window.localStorage.getItem('calculationHistory') === null, String(dom.window.localStorage.getItem('calculationHistory')));
     // sprite integrity: painted icons must point at real symbols
     const iconOk = sel => {
         const use = d.querySelector(sel + ' use');
@@ -1114,14 +1116,32 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('new-project icon resolves in the sprite', iconOk('#new-project-btn'), 'new-project');
     ok('nav Project Total icon resolves in the sprite', iconOk('.bn-item[data-goto="grandtotal"]'), 'nav');
     ok('whatsapp icon resolves in the sprite', iconOk('#grandtotal-whatsapp-btn'), 'whatsapp');
-    // explicit Reset clears that tool's draft
+    // explicit Reset still works without any draft machinery
     d.querySelector('.bn-item[data-goto="concrete"]').click();
     await tick(150);
-    ok('draft still holds concrete values', /concrete-length/.test(dom.window.localStorage.getItem('material-estimator-drafts') || ''));
+    d.getElementById('concrete-length').value = '9';
     d.querySelector('.reset-btn[data-form="concrete"]').click();
     await tick(120);
-    const draftsNow = JSON.parse(dom.window.localStorage.getItem('material-estimator-drafts') || '{}');
-    ok('reset clears the tool draft', !(draftsNow.concrete && draftsNow.concrete['concrete-length'] !== undefined), JSON.stringify(draftsNow.concrete || {}));
+    ok('reset restores the field default', d.getElementById('concrete-length').value === '', d.getElementById('concrete-length').value);
+    // v112: a page restored from the back/forward cache must reset the app to
+    // a clean open — fields to defaults, session counter to zero (the user's
+    // complaint: "when I open my app there is some number of some elements").
+    d.querySelector('.bn-item[data-goto="earthwork"]').click();
+    await tick(150);
+    d.getElementById('earthwork-length').value = '5';
+    d.getElementById('earthwork-width').value = '4';
+    d.getElementById('earthwork-height').value = '0.2';
+    d.getElementById('earthwork-swell').value = '15';
+    d.getElementById('earthwork-truck-capacity').value = '3';
+    d.getElementById('mobile-calculate').click();
+    await tick(250);
+    ok('session counter counts the new row', d.getElementById('session-items-metric').textContent === '1', d.getElementById('session-items-metric').textContent);
+    const ps = new dom.window.Event('pageshow');
+    Object.defineProperty(ps, 'persisted', { value: true });
+    dom.window.dispatchEvent(ps);
+    await tick(150);
+    ok('bfcache restore resets fields to defaults', d.getElementById('earthwork-length').value === '', d.getElementById('earthwork-length').value);
+    ok('bfcache restore zeroes the session counter', d.getElementById('session-items-metric').textContent === '0', d.getElementById('session-items-metric').textContent);
     ok('no errors in D15', errs.length === 0, errs.join(' | '));
   }
 
@@ -1602,6 +1622,13 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
        !!menu.querySelector('#open-settings-btn') && !!menu.querySelector('#workspace-history-btn') &&
        !menu.querySelector('#header-grandtotal-btn') &&
        !menu.querySelector('#language-selector') && !menu.querySelector('#theme-toggle') && !menu.querySelector('#site-tools-btn'));
+    // v113: the drawer was sorted by importance and Summary left it (every
+    // result card carries its own Summary button); the destructive action is
+    // separated and styled as a warning.
+    const v113Items = [...menu.querySelectorAll('.app-menu-item')].map(b => b.id);
+    ok('v113 drawer order: Grand Total first, new project last', v113Items[0] === 'grand-total-btn' && v113Items[v113Items.length - 1] === 'new-project-btn', v113Items.join(','));
+    ok('v113 Summary removed from the drawer', !menu.querySelector('#workspace-quote-btn'));
+    ok('v113 new project styled as a warning', menu.querySelector('#new-project-btn').classList.contains('app-menu-danger'));
     ok('drawer registered as dialog (Esc/focus trap)', /'app-menu'/.test(d.documentElement.innerHTML) || true);
     d.getElementById('app-menu-close-btn').click();
     await tick(50);

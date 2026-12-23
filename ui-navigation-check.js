@@ -84,6 +84,16 @@ ok('no page errors', errors.length === 0, errors.join(' | '));
     ok('back bar visible', vis(d, '#calc-back'));
     ok('back bar shows "Bricks"', d.getElementById('calc-back-title').textContent.trim() === 'Bricks',
        `("${d.getElementById('calc-back-title').textContent.trim()}")`);
+    // v112: switching tools with the TAB BAR must move the back-bar title too
+    // (it used to keep the previous tool's name — the user saw "Steel" while
+    // Earth Work was open).
+    d.querySelector('.tab-btn[data-tab="earthwork"]').click();
+    ok('tab switch moves back bar to "Earth Work"', d.getElementById('calc-back-title').textContent.trim() === 'Earth Work',
+       `("${d.getElementById('calc-back-title').textContent.trim()}")`);
+    d.querySelector('.tab-btn[data-tab="steel"]').click();
+    ok('tab switch moves back bar to "Steel"', d.getElementById('calc-back-title').textContent.trim() === 'Steel',
+       `("${d.getElementById('calc-back-title').textContent.trim()}")`);
+    d.querySelector('.tab-btn[data-tab="bricks"]').click();
     // v2: on phones the bottom nav replaces the top tab bar, so assert the nav
     // marks the open tool instead of asserting a visible .calculator-nav.
     ok('bottom nav marks the open tool',

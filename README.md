@@ -589,6 +589,320 @@ Backup id-format + panel/dialog fixes pinned in the tests.
   "(stair)"); column section + stair grid diagrams (parametrized
   `beamSectionSVG`); 3 dead keys removed (×4).
 
+## v112 (two bugs the user found in a screenshot — both fixed)
+
+- **User report (screenshot):** “the upper part says I am on (شیش) but I am
+  actually on (کارێ ئەردی) — fix it” and “when I open my app there is some
+  number of some elements — I want the app to open empty/zero.”
+- **Back-bar pill follows the open tool.** The title pill (هەمی ئامێر ‹ …)
+  was set only when a home tile was clicked — switching tools with the tab
+  bar left the previous tool's name on screen (said شیش while کارێ ئەردی
+  was open). The tab-click handler now updates it, and leaving Project
+  settings via a tab restores the normal calculator view. Regression pins
+  added (ui-navigation-check: tab switch moves the back bar).
+- **The app now OPENS EMPTY — always.** The old “form drafts” system saved
+  every typed number and restored it into the fields at boot, so reopening
+  the app showed old numbers (“some number of some elements”). Drafts are
+  removed: every open starts from the built-in defaults and the session
+  counter starts at 0. A page restored from the back/forward cache is reset
+  the same way. Saved LOCAL PRICES still persist on purpose (“set your
+  local rates once here”).
+- **Fix within the fix:** the clean-open reset restores each select's HTML
+  defaultSelected option (not the first option) — concrete-ratio lists C25
+  first but defaults to C20, and selectedIndex = 0 silently changed the mix
+  (caught by the deep-audit hand-math pin C1: 22 → 18 bags).
+- Tests: 418 UI checks (draft pins replaced with open-empty + bfcache-reset
+  pins); all suites green.
+
+## v111 (Badini Kurdish vocabulary review — words a Duhok user understands)
+
+- **User request: “review the KURDISH BADINI language — it is my accent
+  and I did not understand all the words in my app; fix the words that
+  are not suitable and not popular in Badini accent.”**
+  - Full word-by-word review of all 492 ku strings (plus the four label
+    dictionaries, the order-list strings and the file-viewer notice)
+    against English meanings. 161 replacements applied.
+  - Fixed broken/incorrect words, e.g. بێهتر (“better”) → پاشتر on Next,
+    کۆلان/کولان (“street”) → کۆلین (excavation), قووریا/قورسیا (bottom/
+    heaviness) → قووڵیا/ستووریا (depth/thickness), بەرهەدەرچوونێ →
+    بەفیڕۆچوونێ (wastage), د دزین (“you steal”) → دنڤیسی, دەڤا-دەڤەکێان
+    (“mouth-to-mouth”) → ناڤەندا ئێکێ بۆ ناڤەندا یا تر, هەرێمی (“regional”)
+    → قوم/لم (sand), قەڵەعکرنا بەرد → بەردا تەقاندی (blasted rock),
+    ئامادەیە بۆ کاربەسەر نەتەوە → ئامادەیە بێ ئینتەرنێت (offline ready),
+    بەرنامەها کڕینێ → لیستا کڕینا تێکەلی (purchase list), تەماو → هەموو
+    in confirm dialogs, پێشگرتن → گریمانە (assumption), نەمۆدەلێن →
+    تێدا نەهاتینە هەژمارێ, حەجمی سائب → قەبارا سست (loose volume),
+    ئیندەزیار → ئەندازیار (engineer), نارینە → شاندن (send).
+  - Removed Sorani-only forms from Badini strings (پێویست → پێدڤی,
+    تەنها → تنێ, خاک → ئاخ, پاشەکەوت → پاشکەفت, وردەکاری → هویرکاری,
+    بۆ هەر → ب هەر) and Arabic-isms (یعنی → واتە, تخمینکری → خەمڵاندی).
+  - Dialect words kept deliberately distinct: ژێبرن/سڕینەوە, قوم/خۆڵ,
+    حەسو/چەو, هەژمار بکە/ژمیر بکە — pinned by tests.
+  - Corruption-level typos fixed in Sorani too (هڕ → هەر, بلڕدیی → بەرزیی,
+    پپراکتیککردن → کۆمپاکتکردن, قورسیی → قووڵیی, ثەرمەستۆن → تەرمەستۆن,
+    ئیندەزیار → ئەندازیار, هەرێمی → لم for “sandy”, دەرکەوتووە → نییە
+    for “excluded”, دوورییەکان → پێوانەکان for “dimensions”).
+  - Five words that are genuinely the same popular word in both dialects
+    (تەختە slab, تەختە / بناغە, ستاندارد, ڕۆمانی, تێخستنەکان inputs)
+    added to the test-pinned SHARED list.
+  - Tests: notice distinctness pin now checks the word roots
+    (هەژمارکەر Badini vs ژمیرکەر Sorani); ku==ks pin extended to 95
+    shared keys; all 415 UI checks pass.
+
+## v110 (cleaner settings; “Start a new project” moves to the menu)
+
+- **User request: “delete the data backup part and change the place of start
+  a new project — make it better place.”**
+  - The **Data backup** card (Back up (JSON) / Restore from file) is removed
+    completely: the card, its handlers, its file input, and its eight
+    translation keys in all four languages. Negative pins keep it gone.
+  - **Start a new project** moved into the **app menu drawer** (below
+    Project Grand Total) — same home the user liked for Grand Total in v106.
+    The button keeps its id and its confirm-then-clears behaviour, now with
+    the hint as a translated `title`; the settings dialog is down to just
+    the local material prices. Suite pins the new placement and the removal.
+  - Translation-table pin updated 500 → 492 keys (500 − 8 removed keys).
+- **UI-suite OOM class fixed at the root**: runs kept being killed inside the
+  phone-width viewport sweep (section G) — jsdom windows were closed but
+  never collected, and with a 3 GB heap cap on a 1.9 GB box the kernel
+  killed node (three wedges/OOMs across two sessions, always at G). The
+  harness now forces a real GC every time a window is released (exposed via
+  `v8.setFlagsFromString`, no extra flags needed). Result: full suite
+  415/415 in 182 s (was 358–1200 s+ with failures), memory flat.
+
+## v109 (the app now works in YOUR browser — one file, anywhere)
+
+- **User report (3rd round): “when I open my app in my Google Chrome it is
+  broken, but the preview button works — fix it.”** The web preview address
+  is locked to the preview panel by the hosting layer (traffic-token check,
+  verified: every path answers 403 outside the panel), so the fix is a copy
+  of the app the user owns: **`material-estimator.html`** — ONE self-contained
+  file with CSS, fonts, icons, app.js and jspdf all inlined. Download it,
+  double-click it, and the full app runs in any browser, even offline, on
+  any device. Generated by `node tests/build-onefile.mjs` (`npm run
+  build:onefile`); the 18-file release stays canonical for hosting.
+- **Build-corruption trap pinned**: `String.replace` treats `$&`, `` $` ``, `$'`
+  in the replacement as patterns — minified app.js is full of `$&&` chains and
+  got silently spliced the first time. The builder uses literal split/join
+  only and asserts the js sources appear verbatim in the output.
+- **Boot-abort bug fixed (real, pre-approved bug fix)**: unguarded
+  `localStorage` access threw `SecurityError` in opaque origins (privacy
+  modes, embedded file viewers, some `file://` contexts) and aborted app
+  boot mid-way — nav built but the rest of the wiring never ran. All storage
+  now goes through `window.__meStorage` (real localStorage when available,
+  in-memory fallback otherwise): shim at the top of `app.src.js`, scope
+  shadows in `app-ui.src.js` + the five calc chunks (zero call-site edits),
+  and `syncLangChip` in index.html reads storage zero-throw. Probe-pinned:
+  hostile origin ⇒ `openGrandTotal` wired, nav built, **zero uncaught errors**.
+- **viewer-guard-check Case D**: material-estimator.html must boot with the
+  guard off, notice hidden and the full app shell built with zero network.
+  The guard notice now points at `material-estimator.html` first.
+
+## v108 (the notice gets people to the app — and can never cover a working app)
+
+- **User report: “what is this, I cannot open my app”** — the v107 guard
+  notice showed up and the user was stuck on it. The notice is now
+  action-first and radically simpler: a green “your app is working” badge,
+  one line saying this screen is only the file viewer, and one big HOW-TO
+  (“open the Live Preview panel named “Material Estimator” — do not open
+  index.html from this file list”), with one-line translations in Badini,
+  Sorani and Arabic.
+- **Guard detector false-positive fixed**: the CSSOM-only probe misfired on
+  `file://` (and any opaque origin) where the stylesheet applies fine but
+  `cssRules` access is blocked — covering a perfectly working app. The
+  cascade probe (“is .hidden actually hiding?”) is the primary signal again,
+  CSSOM the secondary. Three-world pin in `tests/viewer-guard-check.js`:
+  blocked resources ⇒ notice on; normal load ⇒ off; **CSSOM-blocked-but-
+  styled ⇒ off**.
+- **UI-suite harness fixes** (root-caused via a deterministic slow-script
+  repro): `boot()` now waits for FULL shell wiring (nav + `openGrandTotal`
+  + readyState complete), not just the nav — half-wired windows were racing
+  the tests and flaking different dialogs per run; and a timed-out boot
+  attempt is closed when it arrives instead of leaking a whole window
+  (the leaks were starving later sections — runs wedged at ~370 checks and
+  are now 20% faster). Two consecutive full-suite runs green (422/422),
+  one of them exercising the new retry path.
+
+## v107 (the file preview can never look broken again)
+
+- **User report (second time): the workspace file preview shows the app
+  unstyled/broken.** Root cause is the preview sandbox itself: it blocks all
+  external stylesheets, scripts and images, so opening `index.html` from the
+  files panel always rendered raw, unstyled markup (giant icons, hidden
+  drawers visible, broken logo) that read as "the app is broken".
+- Permanent fix in `index.html`: a tiny inline **file-preview guard** —
+  when `./new-style.css` never becomes active (its CSSOM sheet is
+  unreadable), the raw page is hidden and a styled, self-contained notice
+  appears instead, in English, Badini, Sorani and Arabic, naming the
+  **“Material Estimator” Live Preview panel** as the place to use the app.
+  The notice heals away if the stylesheet arrives late (bounded retries,
+  cancelled on pagehide). Real browsers load the stylesheet and never see
+  any of it — zero change to the running app.
+- The guard styles ONLY the notice; the app's CSS stays external (v63
+  architecture pinned), and the detector is cheap by design (CSSOM probe
+  only — no DOM mutations, no cascade computations): an earlier heavier
+  probe slowed boots enough to flake dialog tests under load.
+- Pins: `calculations.test.js` v107 block (guard + notice exist, detector
+  present, notice names the Live Preview and speaks Badini/Sorani
+  distinctly + Arabic); `tests/viewer-guard-check.js` runs both worlds in
+  `test:all` — blocked resources ⇒ notice on/raw page hidden, loaded
+  resources ⇒ guard off/notice hidden.
+
+## v106 (Project Total moves to the menu + "no stale words after a language switch")
+
+- **Project Grand Total relocated** out of the Project settings sidebar into
+  the app-menu drawer (item `#grand-total-btn`, cart icon). The hint line
+  moved inside the modal itself (`buildGrandTotalHTML`); menu closes through
+  the shared closeMenu list. Every id/key pin kept (`grand-total-btn`,
+  `grandTotalBtn`, `grandTotalTitle`, …).
+- **User report: "I switch between English and Kurdish — there are still
+  Kurdish words on it. Fix all of them."** Root cause: generated content is
+  baked in the language active at calculate time. Fixed everywhere:
+  - `#calc-back-title` (tool/settings header) now carries `dataset.langKey`
+    and re-translates on every switch (this was the screenshot's leak).
+  - New shared `localizeCell` maps ANY baked wording (every dictionary word,
+    every language) back to the live language at render time — quote rows,
+    summary sheet, PDF quote sheet, WhatsApp lines, GT BRC lines, session
+    cells (supersedes the old pinned key list, one combined regex per
+    language, unit-word swaps for "12 bags"-style quantities, per-segment
+    mapping for "BRC mesh · 5.55" composites).
+  - `app:lang` re-renders **every** tool with a shown result (not just the
+    active tab), so returning to a tool after switching shows fresh text;
+    `showError` stays silent during that recalc.
+  - app-ui wizard strings (Step/Back/Next/Review) now read the live
+    dictionary via `window.__translations` — they were stuck in English.
+- Leak probe (`probe-lang.mjs`): 10 user-faithful scenarios (home / result /
+  settings / quote / GT / history / return-to-tool, ks→en, en→ks, ar→en) —
+  all clean. Tests: v106 pins in `calculations.test.js`; two older pins
+  updated to the stronger mechanisms they verify; `test:ui` runs with a
+  3 GB heap flag (jsdom suite needs headroom on small machines).
+
+## v105 (language quality — real Badini vs real Sorani, all four languages audited)
+- **User report: Badini and Sorani look the same.** Root cause: the Sorani (`ks`) column was Bahdini with cosmetic letter swaps ("هەژمار بکە"→"ئەژمار بکە") plus 91 byte-identical keys. Re-authored Sorani as genuine Central Kurdish: ژمیر family (was ئەژمار/هەژمار), زەواڵ (was بەفیڕۆچوون), مۆرتەر (was گیراوە), خۆڵ (was لم), plus broken strings fixed (باوەڕییە→ئاسایییە, hintEndExt garbage text, "بو"→"بۆ", ژەڈە/دەبەیت typos, share/Order mistranslations).
+- Badini (`ku`) fixes: per-bag rule (بۆ هەر کیسە singular), "Order" = کڕین not فرۆشتن, ڕەژە→رێژە spelling, broken error words (موجەب/ئەرێنی → سوپ). Arabic: BRC/AAC brand names restored.
+- Extras dictionaries (concrete/block/brick/recipe labels) got the same treatment — 12 more fixes; terminology aligned (home desc جسر/بناغە vs pickers; formwork = قاڵب everywhere).
+- **Pins**: `tests/calculations.test.js` v105 block (Sorani vocabulary, bag rule, ku==ks only for a 92-key allowlist of genuinely shared words/loanwords, extras distinct); `tests/audit-deep.mjs` section 8 (dialect distinctness + live 4-language switch re-renders — ku shows هەژمار بکە, ks shows ژمیر بکە).
+- Formula results unchanged — formula-audit 84/84, deep-audit 11 checks clean, test:audit ALL PASS.
+
+## v104 (bug hunt #4 — history-save snapshot, pass-4 runtime probes)
+- **History save bug (found by live probes)**: Save to History snapshotted the **active tab's form** (`getActiveFormInputValues`), so saving a card while another tab/home was active (reachable via the Save hotkey and the calculate→save dispatch) wrote an **empty or wrong form snapshot**. Now `getFormInputValues(saveTab)` reads the form belonging to the saved card itself (via `saveHistoryBtn.closest('.tab-content')`) — 17 keys restored where 0 were saved before.
+- Deep audit strengthened: History Save→Load check now switches tabs before saving, mutates the form after saving, and asserts the restored value round-trips (`got 5 want 5`).
+- Pass-4 probe matrix (all clean): Arabic-Indic digits + `٫` decimals parse (٥٠×٣×٠٫٢ → 30.00 m³); malformed inputs (`abc`, `12.5.3`, `+3`, `0x10`, empty) refuse to calculate and keep the last good result; XSS payloads in Client/Project/Notes render **escaped everywhere** (result cards, session table, quote sheet, print sheet) and never reach innerHTML raw; Quote prices + meta persist across close/reopen; live language switch re-renders result cards and the open Quote sheet with zero stale dict keys.
+- Formula results unchanged — formula-audit 84/84, deep-audit 11 checks clean, test:audit ALL PASS.
+
+## v103 (bug hunt #3 — dark-theme ink, runtime & template audit)
+
+- **Dark-theme `--ink` flip (real visual bug)**: `.intro-card` (first-run guide)
+  painted `var(--ink)` `#0b2023` on dark-mode `var(--surface)` `#132226` —
+  near-invisible text for dark-mode first runs. `body.theme-dark` now overrides
+  `--ink` like every other color token. Pinned.
+- **Runtime NaN/Infinity sweep: clean** — every tool (concrete, blocks, bricks,
+  steel, earthwork) calculated with zero/blank/huge inputs; rendered results,
+  session tables and sanity banners contain no `NaN`/`Infinity`/`undefined`
+  leaks in any case.
+- **Template placeholder audit: clean** — all 10 dict strings carrying `{x}`
+  placeholders resolve through `fill()` maps or the `generatedByLine` replace
+  chain; no literal `{...}` can reach the UI.
+- **Also swept clean**: delegation `closest()` targets, `window.*` API surface
+  (only browser/vendor globals remain), modal Esc + focus-trap registration
+  (all 7 overlays in one shared handler), `data-sane` vs `min`/`max` bands
+  (warning band inside allowed band — by design), and a full read-through of
+  sw.js + manifest.webmanifest (cache lifecycle, versioned cleanup, and
+  navigation fallback are correct).
+
+## v102 (deep bug hunt — dead code + orphaned refs sweep)
+
+- **Orphaned `#mobile-active-tool` code removed**: the workspace shell kept a
+  guarded `getElementById('mobile-active-tool')` + update line for an element
+  that died with the old mobile sticky footer — permanent no-op code. Gone.
+- **Six dead custom CSS rules removed**: `.text-end`, `.ms-auto`, `.ms-1`,
+  `.header-action` (stripped from its 3 group selectors), the
+  `.bg-gray-600/700/800/900` theme override, and `.text-yellow-400` — none of
+  these classes appear anywhere in the HTML or JS (verified with
+  composition-aware scans).
+- **Unused `i-coins` sprite symbol removed** (composition-aware scan: the other
+  51 symbols all resolve — `i-chevron-up` is set dynamically at runtime and
+  stays).
+- **Swept clean (no findings)**: duplicate ids, `for`/`aria-*`/`use` reference
+  integrity, `data-lang-placeholder/-title/-aria` key coverage ×4, undefined
+  `var()` in HTML/JS, localStorage get/set symmetry, dead translation keys (529
+  en keys all referenced), service-worker cache completeness (18/18), and nav
+  `data-lang-key` live re-translation.
+- **Observation (left as designed)**: the Tailwind utilities blob inside
+  new-style.css still carries stale unused utility definitions (e.g.
+  `.text-end`) from an older `build:css` run — zero-match selectors, harmless;
+  a future `npm run build:css` refresh would purge them.
+
+## v101 (cleanup round 3 — alias tokens, explicit label links, table scopes)
+
+- **Undefined `--card` / `--border` tokens**: five rules (lang chip, app menu
+  sheet/head, quick picks, spec bars) referenced tokens no theme defines — the
+  menu drawer rendered transparent over the page. Both are now mapped
+  (`--card: var(--surface); --border: var(--line);`) in `:root` and
+  `body.theme-dark`. Sweep result: the other undefined tokens (`--tile-accent`,
+  `--warn-line`, `--warn-bg`) are intentional optional overrides with working
+  fallbacks, and `--tw-shadow-color` is Tailwind-internal — left as designed.
+- **Explicit `for` attributes** on the 10 remaining static labels: quote sheet
+  fields (project/client/contractor/contact), BRC area + piece dims, steel shop
+  bar length and lap splice factor.
+- **Quote table `scope="col"`** on all four headers — both the static quote-doc
+  table and the generated summary-sheet thead.
+- **Intro dialog name**: `#intro-overlay` carries `aria-label="Welcome guide"`
+  with `data-lang-aria="introGuide"` (translated ×4: ڕێنمایی بەخێربێیت /
+  دليل الترحيب) so screen readers name it in every language.
+- **Already clean in the workspace**: `src-input.css` is exactly the three
+  `@tailwind` directives again (the appended prompt text lives only in the
+  sender's copy — the v100 pin proves workspace state on every `npm test`), and
+  the README changelog has no duplicated block (51 unique headings, verified).
+
+## v100 (cleanup round 2 — a11y linking, dialog semantics, data-lang migration)
+
+- **Label linking through hint wrappers (40+ inputs)**: `linkLabels()` walked
+  only `label.nextElementSibling`, so every control wrapped in
+  `<span class="label-with-hint">` (steel diameters, stair going/risers, beam
+  covers, …) stayed unlinked for screen readers. It now resolves from the
+  wrapper (`l.closest('.label-with-hint') || l`).
+- **Dialog semantics everywhere**: `#quote-overlay` now carries
+  `role="dialog" aria-modal="true" aria-labelledby="quote-title"` (new id on its
+  static title) and the phantom static `aria-hidden="true"` is gone from
+  `#quote-overlay`/`#language-overlay` (the open/close handlers still toggle it
+  live). Sweep find: `#history-modal` had the same missing roles — added (its
+  `#history-modal-title` target already existed).
+- **One translation mechanism**: the 7 legacy `data-upgrade-label` strings
+  (cement bag size, slab support) moved into the translations dicts ×4 and the
+  attrs became plain `data-lang`; the parallel `upgradeLabels` map and its
+  attribute loop are gone (the currency-conversion note keeps its updater as
+  `applyCurrencyNote`). audit-deep's upgrade-map checks retired; the strings are
+  now covered by the standard per-language key audit.
+- **Volume-mode label**: `#concrete-total-volume` gained its missing `for=`
+  (v99 added the block/brick twins).
+- **Theme tokens**: the export-sheet styles stop referencing the phantom
+  `var(--brand, #0f7464)` — all five references now use `var(--accent)`.
+- **Already clean in the workspace**: `src-input.css` holds exactly the three
+  `@tailwind` directives (the accidentally appended prompt line is gone — pinned
+  so it cannot return) and the README changelog has no duplicated block (all
+  version headings pinned unique).
+
+## v99 (cleanup round — labels, focus ring, dead listener + CSV crash fix)
+
+- **CSV export crash fixed (real bug, v98 regression)**: `exportToCSV` used the
+  translated `T.quoteProject`… labels without declaring `T` in its scope — every
+  CSV tap threw `ReferenceError: T is not defined` and died as an unhandled
+  rejection. It now declares its own `const T = translations[...]` like every
+  other consumer. `npm run test:audit` (the click-path audit, `audit-deep.mjs`)
+  now finishes **ALL AUDIT CHECKS PASSED** instead of crashing, and a source pin
+  in calculations.test.js keeps the declaration in place.
+- **Label association**: the "Total Wall Volume (m³)" labels above
+  `#block-wall-volume` and `#brick-wall-volume` now carry `for` attributes.
+- **Keyboard focus ring**: `.tab-content [role="radiogroup"]
+  label:has(input:focus-visible)` gets an accent outline (2px, offset 2) — the
+  radiogroup pills were focus-invisible before.
+- **Dead listener removed**: `#header-settings-btn` exists nowhere in the UI; the
+  leftover `getElementById` + click wiring in the index.html workspace shell is
+  deleted.
+- **`src-input.css` verified clean byte-for-byte** (59 bytes: the three `@tailwind`
+  directives only) — no stray text exists to remove; item skipped per user.
+
 ## v98 (export polish — approved A-D)
 
 - **Export labels follow the live language**: CSV headers and the combined
@@ -767,3 +1081,30 @@ Backup id-format + panel/dialog fixes pinned in the tests.
 - Quality: dead `earthwork-shape` select deleted (all 3 options were the same
   L×W×H; zero code read it); truck-capacity presets 3/4/7 m³.
   Formula-audit case 16 (2-way soil balance 3.72 m³ import); deep-audit 0 findings.
+
+## v113 (new project deletes everything + menu rebuilt)
+
+The user's screenshot showed the Brick Estimation Result card still on screen
+after tapping "Start a new project", and the menu needed a better order.
+
+1. "Start a new project" now deletes EVERY result the user made:
+   - every session table row (as before),
+   - every visible result card (Concrete/Blocks/Bricks/Steel/Earthwork) —
+     hidden again, numbers gone from the screen,
+   - every field back to its true HTML default (v112 clean-open state),
+   - the saved "Recent calculations" log (localStorage 'calculationHistory').
+   Still asks for confirmation first. Prices, language and dark mode are
+   kept (settings, not results).
+
+2. The menu drawer was resorted by importance and simplified:
+   - order now: Project Grand Total → Project settings → Recent calculations →
+     (divider) → Start a new project (styled red/warning because it deletes).
+   - "Summary" was removed from the drawer: it duplicated the Summary button
+     that sits on every result card, and with no calculation it opened an
+     empty sheet. The real Summary (with prices) still opens from any result.
+
+Tests: 426 UI checks (new pins: new project hides every result card, empties
+the fields, clears the saved log; drawer order Grand-Total-first /
+new-project-last, Summary gone, warning style present). The v95 formula-audit
+C4 pin was updated by user direction: the quote sheet now opens from a result
+card's own Summary button instead of the deleted menu entry.

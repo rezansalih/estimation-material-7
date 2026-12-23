@@ -1,0 +1,67 @@
+// Builds material-estimator.html — ONE self-contained file (CSS + fonts +
+// icons + app.js + jspdf all inlined) so the app opens and works from ANY
+// browser, including file:// after a plain download. The multi-file release
+// stays canonical for hosting; this is the convenience copy.
+//
+// Faithful-order rule: index.html loads app.js with `defer`, so app.js runs
+// AFTER every inline script in the body. Inline scripts cannot be deferred,
+// so the inlined blocks are appended at the very end of <body> — giving the
+// same execution order as the defer semantics (inline scripts first, then
+// jspdf, then app.js).
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (p) => readFileSync(join(root, p), 'utf8');
+const readB64 = (p) => readFileSync(join(root, p)).toString('base64');
+
+let html = read('index.html');
+
+// ---- 1) CSS with fonts inlined as data URIs -----------------------------
+let css = read('new-style.css');
+for (const f of ['symbols', 'vazirmatn-arabic', 'vazirmatn-extra', 'vazirmatn-latin']) {
+  const before = css;
+  css = css.split(`url('./fonts/${f}.woff2')`).join(`url(data:font/woff2;base64,${readB64('fonts/' + f + '.woff2')})`);
+  if (css === before) throw new Error('font ref not found in css: ' + f);
+}
+if (/url\(['"]?\.?\/?fonts\//.test(css)) throw new Error('unresolved font url left in css');
+if (css.includes('</style')) throw new Error('</style inside css');
+const linkTag = '<link rel="stylesheet" href="./new-style.css">';
+if (!html.includes(linkTag)) throw new Error('css link tag not found');
+html = html.split(linkTag).join(`<style id="onefile-styles">\n${css}\n</style>`);
+
+// ---- 2) brand logo img + favicon inlined; other icon links stripped -----
+if (!html.includes('<img src="./icon-192.png"')) throw new Error('logo img not found');
+html = html.split('<img src="./icon-192.png"').join(`<img src="data:image/png;base64,${readB64('icon-192.png')}"`);
+const svgB64 = Buffer.from(read('icon.svg'), 'utf8').toString('base64');
+if (!html.includes('<link rel="icon" href="./icon.svg" type="image/svg+xml">')) throw new Error('svg favicon link not found');
+html = html.split('<link rel="icon" href="./icon.svg" type="image/svg+xml">').join(
+  `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,${svgB64}">`);
+html = html.split('\n    <link rel="icon" href="./favicon.ico" sizes="any">').join('');
+html = html.split('\n    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">').join('');
+html = html.split('\n    <link rel="manifest" href="./manifest.webmanifest">').join('');
+
+// ---- 3) scripts inlined at end of body (defer-order preserved) ----------
+const jspdf = read('vendor/jspdf.umd.min.js');
+const app = read('app.js');
+for (const s of ['<script src="./vendor/jspdf.umd.min.js" defer></script>', '<script src="./app.js" defer></script>']) {
+  if (!html.includes(s)) throw new Error('script tag missing: ' + s);
+  html = html.split(s).join('');
+}
+if (jspdf.includes('</script') || app.includes('</script')) throw new Error('</script inside js');
+if (!html.includes('</body>')) throw new Error('</body> not found');
+html = html.split('</body>').join(`<script>\n${jspdf}\n</script>\n<script>\n${app}\n</script>\n</body>`);
+
+// ---- verbatim integrity: js sources must appear unaltered ($-patterns
+// in String.replace used to corrupt them — split/join above is literal) ----
+if (!html.includes(app)) throw new Error('app.js content corrupted in output');
+if (!html.includes(jspdf)) throw new Error('jspdf content corrupted in output');
+
+// ---- sanity: nothing external left except harmless comments ------------
+for (const bad of ['<script src="./', '<link rel="stylesheet"', 'src="./icon', 'url(\'./fonts/']) {
+  if (html.includes(bad)) throw new Error('external ref left in onefile: ' + bad);
+}
+
+writeFileSync(join(root, 'material-estimator.html'), html);
+console.log('material-estimator.html written:', html.length, 'bytes');

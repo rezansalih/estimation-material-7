@@ -50,16 +50,14 @@ const grabObj = (src, name) => {
   }
   return {};
 };
-const UPGRADE = grabObj(appSrc, 'upgradeLabels');
 const NOTES = grabObj(appSrc, 'currencyNotes');
-// (UPGRADE and NOTES are module-scope)
+// (NOTES is module-scope)
 const LANGS = ['en', 'ku', 'ks', 'ar'];
 const RTL = { ar: 1, ku: 1, ks: 1 };
 
 /* keys actually used in the static HTML */
 const htmlKeys = new Set();
 for (const m of htmlSrc.matchAll(/data-lang(?:-aria)?="([^"]+)"/g)) htmlKeys.add(m[1]);
-for (const m of htmlSrc.matchAll(/data-upgrade-label="([^"]+)"/g)) htmlKeys.add(m[1]);
 /* keys used dynamically as T.<key> in JS */
 const dynKeys = new Set();
 for (const m of appSrc.matchAll(/\bT\.([A-Za-z0-9_]+)/g)) dynKeys.add(m[1]);
@@ -74,11 +72,7 @@ const LATIN_OK = /^(m|cm|mm|ft|in|kg|L|pcs|USD|IQD|CSV|PDF|JSON|BRC|AAC|FIELDNOT
 
 for (const lang of LANGS) {
   const tbl = T[lang];
-  const upgradeKeys = new Set([...htmlSrc.matchAll(/data-upgrade-label="([^"]+)"/g)].map(m => m[1]));
-  const missingUpgrade = [...upgradeKeys].filter(k => !UPGRADE[lang] || !(k in UPGRADE[lang]) || UPGRADE[lang][k] === '');
-  ok('upgrade-label keys translated', missingUpgrade.length === 0, missingUpgrade.slice(0, 8).join(', '));
-  const upgradeKeySet = new Set([...htmlSrc.matchAll(/data-upgrade-label="([^"]+)"/g)].map(m => m[1]));
-  const missing = [...ALL_KEYS].filter(k => !upgradeKeySet.has(k) && (!(k in tbl) || tbl[k] === '' || tbl[k] === undefined));
+  const missing = [...ALL_KEYS].filter(k => (!(k in tbl) || tbl[k] === '' || tbl[k] === undefined));
   const enOnly = [...ALL_KEYS].filter(k => LANGS.some(l => l !== lang && (T[l][k] || '') !== '') && !(k in tbl));
   console.log(`\n--- ${lang} : ${ALL_KEYS.size} keys used in app, ${Object.keys(tbl).length} defined ---`);
   ok('no missing/empty keys for used strings', missing.length === 0, missing.slice(0, 12).join(', ') + (missing.length > 12 ? ` (+${missing.length - 12} more)` : ''));
@@ -96,7 +90,6 @@ for (const lang of LANGS) {
     }
   };
   scanMixed('t', tbl);
-  scanMixed('upgrade', UPGRADE[lang] || {});
   scanMixed('note', NOTES[lang] || {});
   if (RTL[lang]) {
     ok('no stray Latin words in ' + lang + ' strings', mixed.length === 0, mixed.slice(0, 10).join(' | '));
@@ -237,7 +230,13 @@ console.log('\n================ 4. BOTTOM BUTTONS ================');
   }
   // save to history — functional
   const before = (JSON.parse(d.defaultView.localStorage.getItem('calculationHistory')) || []).length;
+  // v104: save must snapshot the card's own form even when another tab is active
+  const savedLen = d.getElementById('brick-wall-length').value;
+  const blocksTabBtn = d.querySelector('[data-tab="blocks"]');
+  if (blocksTabBtn) blocksTabBtn.click(); await tick(120);
   row.querySelector('.save-history-btn').click(); await tick(200);
+  const concreteTabBtn = d.querySelector('[data-tab="concrete"]');
+  if (concreteTabBtn) concreteTabBtn.click(); await tick(120);
   const after = (JSON.parse(d.defaultView.localStorage.getItem('calculationHistory')) || []).length;
   ok('Save to History actually saves an entry', after === before + 1, `${before} → ${after}`);
 
@@ -261,7 +260,12 @@ console.log('\n================ 4. BOTTOM BUTTONS ================');
   ok('history shows the saved entry', modal.textContent.length > 60);
   const loadBtn = modal.querySelector('.load-history-btn');
   ok('history item has a Load button', !!loadBtn);
-  if (loadBtn) { loadBtn.click(); await tick(450); ok('Load closes modal and restores', modal.classList.contains('hidden')); }
+  if (loadBtn) {
+    d.getElementById('brick-wall-length').value = '99';
+    loadBtn.click(); await tick(450);
+    ok('Load closes modal and restores', modal.classList.contains('hidden'));
+    ok('Load restores the saved form values', d.getElementById('brick-wall-length').value === savedLen, 'got ' + d.getElementById('brick-wall-length').value + ' want ' + savedLen);
+  }
   d.getElementById('workspace-history-btn').click(); await tick(150);
   const clearBtn = modal.querySelector('[data-lang="clearHistory"]');
   ok('Clear History button present', !!clearBtn);
@@ -363,6 +367,32 @@ console.log('\n================ 7. CALCULATION REGRESSION ================');
   const height = d.getElementById('earthwork-height'); if (height) height.value = '2';
   d.getElementById('mobile-calculate').click(); await tick(250);
   ok('earthwork result shown', !d.getElementById('earthwork-result').classList.contains('hidden'));
+}
+
+console.log('\n================ 8. DIALECT DISTINCTNESS + LIVE LANGUAGE SWITCH ================');
+{
+  const banned = /ئەژمار|هەژمار|بەفیڕۆچوون|باوەڕییە/;
+  const ksBad = Object.keys(T.ks).filter(k => banned.test(String(T.ks[k])));
+  ok('ks (Sorani) free of Bahdini/broken words', ksBad.length === 0, ksBad.join(','));
+  ok('calculate verbs differ (ks ژمیر / ku هەژمار)', T.ks.calculateBtn === 'ژمیر بکە' && T.ku.calculateBtn === 'هەژمار بکە');
+  ok('bag rule کیسە one / کیسک many in both dialects', T.ks.bagsWord === 'کیسک' && T.ku.bagsWord === 'کیسک' && T.ks.bagUnitOne === 'کیسە' && T.ku.bagUnitOne === 'کیسە');
+  const spot = ['calculateBtn', 'resetBtn', 'errorTitle', 'quoteBtn', 'wastageLabel', 'mortarMixRatio', 'sand', 'deleteTitle', 'homeBack', 'height'];
+  const same = spot.filter(k => T.ku[k] === T.ks[k]);
+  ok('dialect-divergent keys differ in merged table', same.length === 0, same.join(','));
+}
+{
+  const { dom } = await boot('en');
+  const d = dom.window.document;
+  const sel = d.getElementById('language-selector');
+  for (const lang of ['ku', 'ks', 'ar', 'en']) {
+    sel.value = lang;
+    sel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await tick(200);
+    const got = (d.querySelector('[data-lang=\"calculateBtn\"]')?.textContent || '').trim();
+    ok(`live switch → ${lang} re-renders`, got === (T[lang].calculateBtn || '').trim(), `shows "${got}"`);
+    ok(`live switch → ${lang} dir`, d.documentElement.getAttribute('dir') === (RTL[lang] ? 'rtl' : 'ltr'));
+  }
+  dom.window.close();
 }
 
 console.log('\n' + (fails ? `*** ${fails} FAILURES ***` : '*** ALL AUDIT CHECKS PASSED ***'));

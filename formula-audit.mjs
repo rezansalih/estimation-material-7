@@ -561,12 +561,16 @@ async function run() {
   const c3desc1 = d.getElementById('concrete-table-body').textContent;
   ok(c3desc1.includes('7.3 × 2.2 × 0.17 m') && !c3desc1.includes('0.17 m × 1'), 'C3 single element shows no x 1', c3desc1.slice(0, 200));
 
-  // ============ C4 (v95) — Client Quote opens from the app menu ============
-  const qBtn = d.getElementById('workspace-quote-btn');
-  ok(qBtn && qBtn.classList.contains('quote-btn'), 'C4 menu entry exists and routes to the quote sheet');
+  // ============ C4 (v95, v113) — Client Quote opens from a result card ====
+  // v113: the menu duplicate (#workspace-quote-btn) was removed by user
+  // direction ("which one is not important delete it") — every result card
+  // carries its own Summary button, so the sheet still opens from there.
+  ok(!d.getElementById('workspace-quote-btn'), 'C4 v113: the menu no longer duplicates the Summary entry');
+  const qBtn = d.querySelector('#concrete-result .quote-btn');
+  ok(qBtn && qBtn.classList.contains('quote-btn'), 'C4 result card carries the Summary button');
   qBtn.click();
   await tick(250);
-  ok(!d.getElementById('quote-overlay').classList.contains('hidden'), 'C4 menu entry opens the quote sheet');
+  ok(!d.getElementById('quote-overlay').classList.contains('hidden'), 'C4 card Summary opens the quote sheet');
   d.getElementById('quote-close-btn').click();
   await tick(150);
 

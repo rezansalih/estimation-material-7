@@ -6,6 +6,7 @@
    ========================================================================== */
 (function () {
   'use strict';
+  var localStorage = window.__meStorage;
   var doc = document;
   var body = doc.body;
 
@@ -27,8 +28,9 @@
     // back to English on phones.
     try {
       var lang = localStorage.getItem('language') || 'en';
-      if (typeof translations !== 'undefined' && translations[lang] && translations[lang][key]) {
-        return translations[lang][key];
+      var dict = (typeof translations !== 'undefined' && translations) || window.__translations;
+      if (dict && dict[lang] && dict[lang][key]) {
+        return dict[lang][key];
       }
     } catch (e) {}
     var el = doc.querySelector('[data-lang="' + key + '"]');
@@ -537,7 +539,7 @@
   // export (which enumerates .result-item) keeps working exactly as before.
   var RESULT_STRINGS = {
     en: { order: 'What to order', more: 'See details', share: 'Share list', copied: 'Copied ✓', listTitle: 'Order list', edit: 'Edit inputs', hide: 'Hide inputs' },
-    ku: { order: 'لیستا کڕینێ', more: 'وردەکاری ببینە', share: 'لیستێ بەشدار بکە', copied: 'هاتە کۆپیکرن ✓', listTitle: 'لیستا کڕینێ', edit: 'گوهۆڕینا زانیارییان', hide: 'ڤەشارتن' },
+    ku: { order: 'لیستا کڕینێ', more: 'هویرکارییان ببینە', share: 'لیستێ هاوبەش بکە', copied: 'کۆپی هاتە کرن ✓', listTitle: 'لیستا کڕینێ', edit: 'دەستکاریا زانیارییان', hide: 'ڤەشارتن' },
     ks: { order: 'لیستی کڕین', more: 'وردەکاری ببینە', share: 'هاوبەشکردنی لیست', copied: 'کۆپی کرا ✓', listTitle: 'لیستی کڕین', edit: 'دەستکاری تێکردنەکان', hide: 'شاردنەوە' },
     ar: { order: 'قائمة الشراء', more: 'عرض التفاصيل', share: 'مشاركة القائمة', copied: 'تم النسخ ✓', listTitle: 'قائمة الشراء', edit: 'تعديل المدخلات', hide: 'إخفاء المدخلات' }
   };

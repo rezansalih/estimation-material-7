@@ -372,12 +372,18 @@ assert.ok(/id="session-items-metric-card"/.test(indexHtml) && /nav-total-count/.
 assert.ok(/id="update-toast"/.test(indexHtml) && /updatefound/.test(indexHtml) && /controllerchange/.test(indexHtml), 'update toast + SW listeners must exist');
 assert.ok(/name="earthwork-mode"/.test(indexHtml) && /backfillMode/.test(appSrc), 'earthwork backfill mode must exist');
 assert.ok(/volume \/ \(1 - factorUsed \/ 100\)/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-earthwork.src.js'), 'utf8')), 'backfill must use bank / (1 - compaction)');
-for (const key of ['projectTotalNav', 'newProjectTitle', 'newProjectHint', 'newProjectBtn', 'confirmNewProject', 'updateToast', 'updateReload', 'excavationMode', 'backfillMode', 'compactionFactorLabel', 'compactedVolume', 'looseOrder', 'hintCompaction']) {
+for (const key of ['projectTotalNav', 'newProjectTitle', 'newProjectHint', 'confirmNewProject', 'updateToast', 'updateReload', 'excavationMode', 'backfillMode', 'compactionFactorLabel', 'compactedVolume', 'looseOrder', 'hintCompaction']) {
   assert.ok(new RegExp(`${key}: `).test(appSrc), `${key} must exist in every language block`);
 }
-assert.ok(/material-estimator-drafts/.test(appSrc) && /function saveDrafts/.test(appSrc) && /function restoreDrafts/.test(appSrc), 'form drafts system must exist');
-assert.ok(/delete drafts\[formId\]/.test(appSrc), 'explicit Reset must clear the tool draft');
-assert.ok(/supressDraft|suppressDraft/.test(appSrc), 'draft writes must be suppressible around Reset');
+// v112: the app must OPEN EMPTY (user review: "when I open my app there is
+// some number of some elements — I want the app to open empty/zero"). The
+// old drafts system wrote every typed number to localStorage and restored it
+// into the fields at boot — it must never write or restore again.
+assert.ok(!/material-estimator-drafts/.test(appSrc.split("localStorage.removeItem('material-estimator-drafts')").join('')), 'form drafts must never be written or restored again');
+assert.ok(!/function saveDrafts|function restoreDrafts|scheduleDraft|suppressDraft/.test(appSrc), 'draft machinery fully removed');
+assert.ok(/function cleanOpenState/.test(appSrc), 'clean-open routine must exist');
+assert.ok(/cleanOpenState\(\);[\s\S]{0,80}initPricePresets/.test(appSrc), 'clean open must run before saved prices are applied (prices are meant to persist)');
+assert.ok(/pageshow/.test(appSrc) && /event\.persisted/.test(appSrc), 'a bfcache-restored page must reset to a clean open');
 
 // v57: every icon referenced anywhere must exist in the SVG sprite (the blank-box
 // bug class), dialog/CSS sync stays strict, header grid balanced, earthwork
@@ -418,7 +424,19 @@ assert.ok(/id="language-overlay"[\s\S]*?id="language-selector"/.test(indexHtml),
 assert.ok(/id="global-settings-wrapper"[\s\S]*?id="theme-toggle"/.test(indexHtml), 'dark mode lives in project settings');
 assert.ok(/'app-menu', 'language-overlay', 'export-overlay'/.test(indexHtml), 'language popup + the ONE export sheet join the dialog registry');
 assert.ok(/data-lang-aria="stepperDecrease"/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'app-ui.src.js'), 'utf8')), 'stepper buttons need translatable labels');
-assert.ok(appSrc.split("addEventListener('app:lang'")[1].slice(0, 1500).includes('openQuote(quoteCurrentType)'), 'the open quote sheet must re-render on language switch');
+assert.ok(appSrc.split("addEventListener('app:lang'")[1].slice(0, 2500).includes('openQuote(quoteCurrentType)'), 'the open quote sheet must re-render on language switch');
+// v106: language-switch leftovers — every generated string follows the live
+// language. The recalc loop must cover ALL tools (not just the active tab),
+// the calc-back-title must carry a lang key, and the shared localizeCell must
+// map any baked wording back to the current language at render time.
+const langHandler = appSrc.split("addEventListener('app:lang'")[1].slice(0, 2500);
+assert.ok(langHandler.includes("['concrete', 'blocks', 'bricks', 'steel', 'earthwork'].forEach"), 'app:lang must recalc every tool with a shown result');
+assert.ok(appSrc.includes('calc-back-title') && appSrc.includes('calcBackTitle.dataset.langKey'), 'the calc back-title must re-translate on language switch');
+assert.ok(appSrc.includes('window.__localizeCell = localizeCell'), 'localizeCell must be shared on window for every renderer');
+assert.ok(appSrc.includes('window.__translations = translations'), 'the live dictionary must be reachable from app-ui');
+assert.ok(/dict = \(typeof translations[\s\S]{0,80}window\.__translations/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'app-ui.src.js'), 'utf8')), 'app-ui t() must read the live dictionary');
+assert.ok(/localizeCell\(stripTags\(ln\.item\)\)/.test(appSrc) && /localizeCell\(ln\.qty\)/.test(appSrc), 'quote rows must relabel item + qty at render time');
+assert.ok(/if \(window\.__langRecalc\) return;/.test(appSrc), 'silent recalc: showError must not pop during a language switch');
 assert.ok(/\.app-menu-overlay/.test(cssFile) && /\.lang-chip/.test(cssFile), 'drawer CSS must exist');
 assert.ok(/role="radiogroup" data-lang-aria="earthworkModeLabel"/.test(indexHtml), 'earthwork mode must be a segmented radiogroup with a translatable label');
 const earthSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-earthwork.src.js'), 'utf8');
@@ -428,6 +446,16 @@ assert.ok(/ph\.max = backfill \? '50' : '100'/.test(appSrc), 'compaction input m
 // fonts it references are real .woff2 assets (precached), never data URIs.
 assert.ok(/<link rel="stylesheet" href="\.\/new-style\.css">/.test(indexHtml), 'index.html must link ./new-style.css');
 assert.ok(!/APP_STYLES_START|<style id="app-styles">/.test(indexHtml), 'no embedded CSS block in index.html');
+// v107: the workspace file preview blocks external CSS/JS — index.html carries
+// a tiny inline guard + notice so the preview can never look like a broken
+// app again. The guard styles ONLY the notice; the app CSS stays external.
+assert.ok(/<style id="viewer-guard">/.test(indexHtml) && /id="viewer-guard-notice"/.test(indexHtml), 'file-preview guard + notice must exist');
+assert.ok(/stylesActive/.test(indexHtml) && /new-style\.css/.test(indexHtml), 'guard must detect the loaded stylesheet');
+assert.ok(/Live Preview panel named .Material Estimator/.test(indexHtml), 'notice must point at the Live Preview panel');
+// v111: roots (هەژمارکەر Badini vs ژمیرکەر Sorani) instead of the literal
+// ezafe ending — the Badini line now uses the correct Badini ezafe ێ (هەژمارکەرێ).
+assert.ok(/هەژمارکەر/.test(indexHtml) && /ژمیرکەر/.test(indexHtml), 'notice speaks Badini and Sorani distinctly');
+assert.ok(/لوحة المعاينة/.test(indexHtml), 'notice speaks Arabic');
 assert.ok(!/data:font/.test(cssFile), 'fonts must not be data URIs');
 for (const f of ['vazirmatn-arabic.woff2', 'vazirmatn-latin.woff2']) {
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'fonts', f)), `fonts/${f} must exist`);
@@ -485,8 +513,9 @@ assert.ok(/id="quote-share-btn"/.test(indexHtml) && /id="grandtotal-share-btn"/.
   const appUiSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'app-ui.src.js'), 'utf8');
   assert.ok(appUiSrc.includes("card.hasAttribute('data-wizard-skip')"), 'wizard must skip data-wizard-skip cards');
   assert.equal((indexHtml.match(/data-wizard-skip/g) || []).length, 4, 'exactly the 4 cost cards are wizard-skipped');
-  // wizard labels read the live dictionary (fixes English-on-phones at boot)
-  assert.ok(/translations\[lang\] && translations\[lang\]\[key\]/.test(appUiSrc), 't() must prefer the live dictionary');
+  // wizard labels read the live dictionary (fixes English-on-phones at boot).
+  // v106: the dict lives in app.js scope, so t() reaches it via window.__translations.
+  assert.ok(/dict\[lang\] && dict\[lang\]\[key\]/.test(appUiSrc) && appUiSrc.includes('window.__translations'), 't() must prefer the live dictionary');
 }
 
 // ===== v71: the ONE export sheet — every export type appears exactly once =====
@@ -558,6 +587,107 @@ assert.ok(!/Construction Material Estimate/.test(appSrc), 'print/CSV headers use
 assert.ok(!/project-name/.test(appSrc) && !/estimatorProjects/.test(appSrc), 'ghost project store fully removed');
 assert.ok(/generatedByLine/.test(appSrc) && /valueCol/.test(appSrc) && /readQuoteMeta/.test(appSrc), 'translated export keys + single meta reader');
 
+// v99: exportToCSV must declare its own T in scope — the v98 translated CSV
+// labels threw "T is not defined" on every CSV tap (caught by audit-deep click).
+assert.ok(/const exportToCSV[\s\S]{0,400}?const T = translations\[/.test(appSrc), 'exportToCSV declares its own T before touching T.* labels');
+
+// v100: cleanup round — stray-text guard on the Tailwind input, label linking
+// through hint wrappers, dialog semantics on every modal, one translation
+// mechanism (data-lang everywhere), theme tokens, README heading hygiene.
+const v100html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const v100css = fs.readFileSync(path.join(__dirname, '..', 'new-style.css'), 'utf8');
+const v100rm = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
+const v100srcInput = fs.readFileSync(path.join(__dirname, '..', 'src-input.css'), 'utf8');
+assert.ok(v100srcInput.trim() === '@tailwind base;\n@tailwind components;\n@tailwind utilities;', 'src-input.css holds exactly the 3 tailwind directives (no stray text)');
+assert.ok(!/data-upgrade-label/.test(v100html) && !/upgradeLabels/.test(appSrc), 'legacy upgrade-label mechanism fully migrated to data-lang');
+assert.ok(/applyCurrencyNote/.test(appSrc) && /cementBagSize/.test(appSrc), 'upgrade strings live in the translations dict; currency note updater kept');
+assert.ok(v100html.includes("l.closest('.label-with-hint')"), 'linkLabels walks from the label-with-hint wrapper');
+assert.ok(/id="quote-overlay"[^>]*role="dialog"[^>]*aria-labelledby="quote-title"/.test(v100html), 'quote overlay carries dialog semantics');
+assert.ok(/id="history-modal"[^>]*role="dialog"/.test(v100html), 'history modal carries dialog semantics');
+assert.ok(/id="language-overlay"(?![^>]*aria-hidden)/.test(v100html), 'language overlay has no static aria-hidden');
+assert.ok(!/var\(--brand/.test(v100css), 'no phantom --brand token (export styles use --accent)');
+const v100heads = v100rm.split('\n').filter((l) => /^## /.test(l));
+assert.ok(new Set(v100heads).size === v100heads.length, 'README version headings are unique');
+
+// v101: alias tokens for the undefined --card/--border refs (both themes),
+// explicit label associations on quote/BRC/steel inputs, quote table column
+// scopes (static + generated), and a translated name for the intro dialog.
+assert.ok(/--card: var\(--surface\);/.test(v100css) && /--border: var\(--line\);/.test(v100css), 'card/border alias tokens defined');
+assert.ok((v100css.match(/--card: var\(--surface\);/g) || []).length === 2 && (v100css.match(/--border: var\(--line\);/g) || []).length === 2, 'aliases mapped in :root and body.theme-dark');
+['quote-project', 'quote-client', 'quote-contractor', 'quote-contact', 'brc-area-len', 'brc-area-wid', 'brc-width', 'brc-length', 'steel-standard-bar-length', 'steel-lap-splice-factor'].forEach((id) => {
+  assert.ok(v100html.includes(`for="${id}"`), `label for=${id} present`);
+});
+assert.ok((v100html.match(/<th scope="col" data-lang="quote/g) || []).length === 4, 'quote table headers carry scope=col');
+assert.ok(/<th scope="col">\$\{esc\(T\.quoteItemCol\)\}/.test(appSrc), 'generated summary thead carries scope=col');
+assert.ok(/data-lang-aria="introGuide"/.test(v100html) && /introGuide/.test(appSrc), 'intro dialog name translated via data-lang-aria');
+
+// v102: dead-code sweep — orphaned mobile-active-tool refs, dead custom CSS
+// rules, and the unused i-coins sprite symbol must stay gone.
+assert.ok(!/mobile-active-tool/.test(v100html), 'orphaned #mobile-active-tool refs stay removed');
+const v102custom = v100css.split('\n').filter((_, i) => i !== 1).join('\n');
+assert.ok(!/\.text-end|\.ms-auto|\.ms-1[^0-9]|\.header-action|\.bg-gray-|\.text-yellow-400/.test(v102custom), 'dead custom CSS rules stay removed');
+assert.ok(!/id="i-coins"/.test(v100html), 'unused i-coins sprite symbol stays removed');
+
+// v103: dark theme must flip --ink (intro-card legibility on var(--surface)).
+const v103dark = v100css.slice(v100css.indexOf('body.theme-dark {'));
+assert.ok(/--ink:/.test(v103dark), 'dark theme overrides --ink (intro-card text)');
+
+// v104: history save must snapshot the saved card's own form (not whatever tab
+// is active) — empty snapshots otherwise via hotkey/lastCalcData dispatch.
+assert.ok(/function getFormInputValues\(root\)/.test(appSrc) && /saveToHistory\(saveTab\.id, getFormInputValues\(saveTab\)\)/.test(appSrc), 'history save scoped to its own tab-content');
+
+// v105: Kurdish Badini (ku) and Kurdish Sorani (ks) are different dialects and
+// must read differently. Sorani uses its own vocabulary (ژمیر/زەواڵ/مۆرتەر/خۆڵ),
+// never Bahdini words or broken leftovers (ئەژمار/بەفیڕۆچوون/باوەڕییە).
+{
+  const grabDict = (name) => {
+    const i = appSrc.indexOf('const ' + name + ' = {');
+    let depth = 0, start = appSrc.indexOf('{', i);
+    for (let j = start; j < appSrc.length; j++) {
+      if (appSrc[j] === '{') depth++;
+      else if (appSrc[j] === '}') { depth--; if (depth === 0) return (new Function('return ' + appSrc.slice(start, j + 1)))(); }
+    }
+    throw new Error(name + ' not found');
+  };
+  const T105 = grabDict('translations');
+  assert.equal(Object.keys(T105.en).length, 492, 'translation table keeps 492 keys (500 − 8 removed with the v110 data-backup feature)');
+  assert.equal(T105.ks.calculateBtn, 'ژمیر بکە', 'Sorani calculate = ژمیر بکە');
+  assert.equal(T105.ku.calculateBtn, 'هەژمار بکە', 'Bahdini calculate = هەژمار بکە');
+  assert.equal(T105.ks.errorTitle, 'هەڵە:', 'Sorani error title');
+  assert.equal(T105.ku.errorTitle, 'خەلەتی:', 'Bahdini error title');
+  assert.equal(T105.ks.sand, 'خۆڵ', 'Sorani sand');
+  assert.equal(T105.ku.sand, 'قوم', 'Bahdini sand');
+  const banned = /ئەژمار|هەژمار|بەفیڕۆچوون|باوەڕییە/;
+  const residue = Object.keys(T105.ks).filter(k => banned.test(String(T105.ks[k])));
+  assert.deepEqual(residue, [], 'Sorani free of Bahdini/broken words');
+  assert.equal(T105.ks.bagsWord, 'کیسک', 'plural bag word (ks)');
+  assert.equal(T105.ku.bagsWord, 'کیسک', 'plural bag word (ku)');
+  assert.equal(T105.ks.bagUnitOne, 'کیسە', 'one bag (ks)');
+  assert.equal(T105.ku.bagUnitOne, 'کیسە', 'one bag (ku)');
+  const SHARED = new Set(('introGuide bag25 bag40 bag50 languageLabel tabConcrete tabBlocks tabBricks tabSteel beamOption ' +
+    'length width blockLength blockWidth engineeringBrick brickLength brickWidth diameter removeRowBtn customNoteLabel ' +
+    'perMember helpBtn stepperDecrease stepperIncrease intro3Title introStart schedMark schedDia schedShape shapeStraight ' +
+    'stairFlight shapeBentUp shrinkWord soilImport brcRolls gradeOptC15 quoteDateLabel quoteContractor ' +
+    'quoteContact quoteNotesLabel quoteItemCol quoteQtyCol quoteAmountCol quoteCloseBtn quotePrintBtn valueCol generatedByLine ' +
+    'bagsWord piecesWord pcUnitOne bagUnitOne rollUnitOne typePdf typeCsv typeWhats typeCopy formworkCostBreakdown csvBtn pdfBtn ' +
+    'netWord pcsPerM2 formworkWord trailElements trailSwell backStep footing beam projectTotalNav updateReload backfillMode ' +
+    'tableHeaderBlocks tableHeaderBricks tableHeaderElement tableHeaderWeight tableHeaderQty tableHeaderVolume priceCementBag ' +
+    'priceRebar priceBlock priceBrick priceGlue priceFormwork menuLabel menuTitle menuClose advancedDirectM3 downloadPdf ' +
+    'customLenPlaceholder customThickPlaceholder swellPlaceholderBackfill ' +
+    // v111 Badini review: these words are the same genuine popular word in both
+    // dialects (Duhok users say تەختە / ستاندارد / ڕۆمانی / تێخستنەکان too).
+    'slab slabOption standardBrick romanBrick trailInputs').split(' '));
+  const unlisted = Object.keys(T105.en).filter(k => T105.ku[k] === T105.ks[k] && !SHARED.has(k));
+  assert.deepEqual(unlisted, [], 'ku==ks only for shared words — every other key must differ by dialect');
+  for (const name of ['concreteExtraLabels', 'concreteRecipeLabels', 'blockExtraLabels', 'brickExtraLabels']) {
+    const o = grabDict(name);
+    for (const k of Object.keys(o.ks)) {
+      assert.ok(!banned.test(String(o.ks[k])), name + '.ks.' + k + ' clean');
+      assert.ok(o.ku[k] !== o.ks[k], name + '.' + k + ' differs by dialect');
+    }
+  }
+}
+
 // v82: summary sheets strip bidi tags from item labels (steel <bdi> leaked as text),
 // and the dead upgrade-label map entries are gone.
 assert.ok(/stripTags\(ln\.item\)/.test(appSrc) && /stripTags\(line\.item\)/.test(appSrc), 'every Summary consumer must strip item tags');
@@ -570,8 +700,24 @@ assert.ok(/key: 'cement'/.test(concreteSrc) && /key: 'formwork'/.test(concreteSr
 assert.ok(/cementBagKg/.test(concreteSrc) && /glueBagKg/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-blocks.src.js'), 'utf8')), 'session rows must record the bag size used');
 assert.ok(/key: `dia-/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-steel.src.js'), 'utf8')), 'steel quote lines must key by diameter');
 assert.ok(/addCement/.test(appSrc) && /tot\.cementKg/.test(appSrc), 'Project Total must aggregate ordered mass');
-assert.ok(/quotePrices: JSON\.parse/.test(appSrc) && /data\.quotePrices/.test(appSrc), 'backup must keep quote prices');
-assert.ok(/quoteMeta: JSON\.parse/.test(appSrc) && /data\.quoteMeta/.test(appSrc), 'backup must keep quote header meta');
+// v110: the data backup/restore feature was removed by request — pin it gone.
+assert.ok(!/collectBackup/.test(appSrc) && !/backupDone|restoreDone|restoreInvalid/.test(appSrc), 'v110: data backup feature must stay removed');
+assert.ok(!/id="backup-btn"|id="restore-btn"|id="restore-file"|data-lang="backupSection"/.test(appSrc + fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8')), 'v110: no backup/restore controls in the page');
+assert.ok(/id="app-menu"[^>]*>[\s\S]{0,2500}id="new-project-btn"/.test(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8')), 'v110: start-a-new-project lives in the menu drawer');
+// v113: "Start a new project" must delete EVERY result — session rows, the
+// visible result cards (the user's screenshot showed the brick card still on
+// screen), the fields, and the saved Recent calculations log.
+assert.ok(/cleanOpenState\(\);\s*\n\s*calculationHistory = \[\];/.test(appSrc), 'v113: new project runs the full clean-open state');
+assert.ok(/localStorage\.removeItem\('calculationHistory'\)/.test(appSrc), 'v113: new project clears the saved log');
+// v113: the menu was sorted by importance — purchase list first, Summary
+// removed from the drawer (every result card carries its own Summary button),
+// and the destructive action is separated and styled as a warning.
+const v113Menu = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+assert.ok(!/id=\"workspace-quote-btn\"/.test(v113Menu), 'v113: Summary must leave the menu drawer');
+const v113Order = ['grand-total-btn', 'open-settings-btn', 'workspace-history-btn', 'new-project-btn'].map(id => v113Menu.indexOf('id="' + id + '"'));
+assert.ok(v113Order.every((v, i) => v > -1 && (i === 0 || v > v113Order[i - 1])), 'v113: drawer order = Grand Total, settings, recent, new project');
+assert.ok(/id=\"new-project-btn\"[^>]*class=\"[^\"]*app-menu-danger/.test(v113Menu), 'v113: start a new project is styled as a warning');
+assert.ok(/\.app-menu-danger/.test(cssFile), 'v113: warning style exists in the stylesheet');
 assert.ok(/blockPreGlueJoint/.test(appSrc), 'glue joint auto-set must restore on switch back to mortar');
 // v84: quote price input joins the numeric guard; remembered prices convert
 // with the currency; the custom currency option is reachable again.
@@ -612,7 +758,9 @@ assert.ok(htmlSrc.includes('id="stair-main-spacing"') && htmlSrc.includes('id="o
 // v88: stair name maps to its translated label; session rows re-localize it;
 // the section diagram reads each element's own fields; dead keys removed.
 assert.ok(/stair: 'stairFlight'/.test(steelV87), 'stair element name maps to its label');
-assert.ok(/'brcMesh', 'stairFlight'\]/.test(appSrc), 'session table re-localizes stair rows');
+// v106 supersedes the pinned key list: localizeCell now maps EVERY dictionary
+// wording (all keys, all languages) back to the live language at render time.
+assert.ok(/const localizeCell = window\.__localizeCell/.test(appSrc) && /Object\.keys\(L\)\.forEach/.test(appSrc), 'session table re-localizes stair rows (all-words localizer)');
 assert.ok(/beamSectionSVG\(pre\)/.test(appUiSrc) || /pre \+ '-/.test(appUiSrc), 'section diagram is per-element');
 assert.ok(/stair-main-spacing/.test(appUiSrc), 'stair diagram reads stair fields');
 assert.ok(!/\bquantities:/.test(appSrc) && !/\blengthPerBar:/.test(appSrc) && !/\bunitWeight:/.test(appSrc), 'dead dict keys removed');

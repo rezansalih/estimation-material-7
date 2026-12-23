@@ -2,6 +2,7 @@
    (tab open or Calculate tap); registers its handler instead of running at startup. */
 window.__calcHandlers = window.__calcHandlers || {};
 window.__calcHandlers.concrete = function (ctx) {
+  var localStorage = window.__meStorage;
   const { translations, fill, getCementBagMass, getCurrency, getWastageFactor, renderSessionTable, showError, sessionResults, lastCalcData, errorBox, formatMoney, formatQty, unitOf } = ctx;
                 /* ~4 m³ pickup/dump truck is how sand and gravel are sold —
                    show what fraction of a standard load the order is. */
