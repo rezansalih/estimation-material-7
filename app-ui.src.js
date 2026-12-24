@@ -251,6 +251,11 @@
     // Cards that are merely hidden (steel reveals its step 2 on selection)
     // still count, exactly as before.
     if (card.hasAttribute('data-wizard-skip')) return null;
+    // v118: the Manage Openings card has no numbered step heading of its own
+    // (user request: it must stay visible in BOTH dimension and direct m³
+    // mode) — it joins wizard step 1 alongside the Wall Dimensions / Wall
+    // Volume cards.
+    if (card.id === 'block-openings-card' || card.id === 'brick-openings-card') return 1;
     var h = card.querySelector('h3');
     var m = h ? /^\s*(\d+)\s*[\.\)]/.exec(h.textContent) : null;
     if (m) return parseInt(m[1], 10);
@@ -627,6 +632,10 @@
       order.forEach(function (it) { lines.push('- ' + it.textContent.replace(/\s+/g, ' ').trim()); });
       var cost = card.querySelector('.rh-cost strong');
       if (cost) lines.push(cost.textContent.trim());
+      // v119 (user-approved): the contact line (Instagram) goes at the bottom
+      // of every shared document — same source as the Summary / order / PDFs.
+      var cf = (window.__contactFooterText && window.__contactFooterText()) || '';
+      if (cf) lines.push(cf);
       var text = lines.join('\n');
       var done = function () { shareBtn.textContent = strings.copied; setTimeout(function () { shareBtn.textContent = strings.share; }, 1600); };
       if (navigator.share) navigator.share({ text: text }).catch(function () {});

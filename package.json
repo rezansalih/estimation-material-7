@@ -8,7 +8,7 @@
     "test:bricks-dom": "node tests/bricks-dom-check.js",
     "test:bricks-live": "node tests/bricks-live-check.js",
     "test:smoke": "node tests/smoke-all-tabs.js",
-    "test:ui": "node --max-old-space-size=3072 tests/full-ui-check.js",
+    "test:ui": "node --max-semi-space-size=64 --max-old-space-size=1536 tests/full-ui-check.js",
     "test:ui-nav": "node tests/ui-navigation-check.js",
     "test:mobile-geometry": "node tests/mobile-geometry.playwright.cjs",
     "test:audit": "node tests/audit-deep.mjs",

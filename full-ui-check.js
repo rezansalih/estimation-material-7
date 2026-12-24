@@ -2,9 +2,30 @@
 'use strict';
 // End-to-end behaviour check against the real served page:
 // bottom nav, guided steps, steppers, result hero, themes, phone widths.
-let JSDOM, VirtualConsole;
-try { ({ JSDOM, VirtualConsole } = require('jsdom')); }
+let JSDOM, VirtualConsole, requestInterceptor;
+try { ({ JSDOM, VirtualConsole, requestInterceptor } = require('jsdom')); }
 catch { console.log('jsdom missing - run npm install'); process.exit(0); }
+
+// v118: v117 embedded the material icons as ~150 KB of inline base64 data
+// URIs in index.html + new-style.css. Every jsdom boot parsed those giant
+// attributes and the suite's RSS grew past 1.5 GB — on a 2 GB box the kernel
+// OOM-killed it (V8 "AllocateInYoungGeneration" abort ~section D16). The
+// shrink interceptor replaces each giant payload with a 1×1 placeholder
+// while KEEPING the `data:image/png;base64,` prefix, so every v117 icon pin
+// still sees exactly what it asserts and each boot is light again.
+const __TINY_PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+const __shrinkDataUris = (t) => t.replace(/data:image\/png;base64,[A-Za-z0-9+/=]{64,}/g, 'data:image/png;base64,' + __TINY_PNG);
+const __shrinkIntercept = () => requestInterceptor(async (request) => {
+  const u = request.url;
+  if (/index\.html$|\/app\.js$|new-style\.css$/.test(u)) {
+    const res = await fetch(u);
+    let text = await res.text();
+    text = __shrinkDataUris(text);
+    const ct = res.headers.get('content-type') || (/css$/.test(u) ? 'text/css' : /js$/.test(u) ? 'application/javascript' : 'text/html');
+    return new Response(text, { headers: { 'Content-Type': ct } });
+  }
+  return undefined;
+});
 
 const URL_ = 'http://localhost:8000/index.html';
 // jsdom fires leftover rAF callbacks after window.close() and throws its
@@ -32,11 +53,19 @@ async function boot(w = 390, h = 844, lang = 'en', intro = false, pre = null, is
   // Each boot is a full page with its own copy of jsPDF + styles; release the
   // previous one so the suite cannot pile up hundreds of MB of live DOMs.
   if (__lastDom) { try { __lastDom.window.close(); } catch (e) {} __lastDom = null; }
-  gcNow();
+  // v118: jsdom's close() cleanup and the settled promise chains that hold
+  // the window's object graph finish on later microtasks/timers. Running the
+  // forced GC in the SAME tick (as before) collected almost nothing, so each
+  // closed window lingered ~20 MB past its boot until V8 aborted with
+  // "AllocateInYoungGeneration" (~section D16, 952 MB heap cap). Give the
+  // release chains one tick, then collect twice so the first pass's freed
+  // objects are swept too.
+  await tick(40);
+  gcNow(); gcNow();
   const vc = new VirtualConsole(); const errs = [];
   vc.on('jsdomError', e => errs.push(String(e.message).split('\n')[0]));
   const opts = {
-    runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, virtualConsole: vc,
+    runScripts: 'dangerously', resources: { interceptors: [__shrinkIntercept()] }, pretendToBeVisual: true, virtualConsole: vc,
     beforeParse(win) {
       // jsPDF probes canvas at module load and the PDF writer measures RTL
       // strings through it — give jsdom a tiny 2D context + PNG data URL.
@@ -72,11 +101,23 @@ async function boot(w = 390, h = 844, lang = 'en', intro = false, pre = null, is
   const raceBoot = () => {
     const p = JSDOM.fromURL(URL_, opts);
     let timedOut = false;
-    const t = new Promise((_, rej) => setTimeout(() => { timedOut = true; rej(new Error('boot timed out')); }, 30000));
-    return Promise.race([p, t]).catch((e) => {
-      if (timedOut) p.then((d) => { try { d.window.close(); } catch (err) {} gcNow(); }).catch(() => {});
-      throw e;
-    });
+    let timer = null;
+    const t = new Promise((_, rej) => { timer = setTimeout(() => { timedOut = true; rej(new Error('boot timed out')); }, 30000); });
+    // v118: ALWAYS clear the timeout once the race settles. A pending 30 s
+    // timer kept the settled race's resolved window strongly referenced for
+    // its full 30 s — with ~4 s per boot that held 8-10 whole jsdom windows
+    // alive at once (~90 MB each) until V8 aborted with
+    // "AllocateInYoungGeneration" around section D16. Clearing the timer
+    // releases the window immediately, so gcNow() actually reclaims it.
+    const settleClear = () => { try { clearTimeout(timer); } catch (e) {} };
+    return Promise.race([p, t]).then(
+      (d) => { settleClear(); return d; },
+      (e) => {
+        settleClear();
+        if (timedOut) p.then((d) => { try { d.window.close(); } catch (err) {} gcNow(); }).catch(() => {});
+        throw e;
+      }
+    );
   };
   let dom;
   try { dom = await raceBoot(); }
@@ -1552,6 +1593,127 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     await tick(50);
     ok('openings summary shows once count + area > 0', /m³/.test(sum.textContent), JSON.stringify(sum.textContent));
     ok('no errors in D18 hide/show', errs.length === 0, errs.join(' | '));
+  }
+  {
+    // v118 — ONE shared boot for every v118 pin (memory discipline: each boot
+    // costs ~90 MB of jsdom window on this 2 GB box, so all v118 assertions
+    // ride a single boot). Covers: Manage Openings in Advanced/Direct m³ mode
+    // (user request), the per-material purchase order (user request), and the
+    // openings-toggle crash fix (found while verifying the request).
+    const { dom, errs } = await boot();
+    const d = dom.window.document;
+    const set = (id, v) => { const el = d.getElementById(id); el.value = v; el.dispatchEvent(new dom.window.Event('input', { bubbles: true })); };
+    const cardVisible = (t) => { const c = d.getElementById(t + '-openings-card'); return !!c && !c.classList.contains('hidden'); };
+    d.querySelector('.bn-item[data-goto="blocks"]').click();
+    await tick(150);
+    // --- bug fix: tapping "Deduct Openings" used to throw "Cannot read
+    // properties of null (reading 'setAttribute')" (the icon sprite swaps
+    // <i data-lucide> for <svg> on DOMContentLoaded before the handler
+    // captured its icon reference). Panel still opened, but console error +
+    // chevron never flipped.
+    const toggle = d.getElementById('block-openings-toggle');
+    toggle.click();
+    await tick(80);
+    const useHref1 = toggle.querySelector('svg use')?.getAttribute('href') || '';
+    ok('v118: openings toggle opens the panel with no page errors', !d.getElementById('block-openings-container').classList.contains('hidden') && errs.length === 0, errs.join(' | '));
+    ok('v118: openings chevron flips to chevron-up on open', useHref1 === '#i-chevron-up', useHref1);
+    toggle.click();
+    await tick(80);
+    const useHref2 = toggle.querySelector('svg use')?.getAttribute('href') || '';
+    ok('v118: openings toggle closes cleanly and chevron flips back', d.getElementById('block-openings-container').classList.contains('hidden') && useHref2 === '#i-chevron-down' && errs.length === 0, useHref2);
+    // --- user request: Manage Openings must NOT disappear in Advanced/Direct m³
+    ok('v118: blocks openings card visible in dimension mode', cardVisible('block'));
+    const adv = d.getElementById('block-adv-volume');
+    adv.checked = true; adv.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await tick(80);
+    ok('v118: blocks openings card still visible in direct m³ mode', cardVisible('block'));
+    set('block-wall-volume', '10');
+    set('block-num-windows', '1'); set('block-window-width', '1'); set('block-window-height', '1.5');
+    await tick(50);
+    ok('v118: blocks openings summary works in direct m³ mode (1×1.5×0.2 = 0.300 m³)', /0\.300 m³/.test(d.getElementById('block-openings-summary').textContent), d.getElementById('block-openings-summary').textContent);
+    d.getElementById('mobile-calculate').click();
+    await tick(300);
+    const res = d.getElementById('blocks-result').textContent;
+    ok('v118: blocks direct-volume total deducts the opening (10 − 0.300 = 9.70 m³)', /9\.70 m³/.test(res), res.replace(/\s+/g, ' ').slice(0, 160));
+    ok('v118: opening deduction row shown in the blocks result', /Total Opening Volume Deducted 0\.300 m³/.test(res));
+    // bricks — same behavior (local IQS 25 default → 0.115 m thick)
+    d.querySelector('.bn-item[data-goto="bricks"]').click();
+    await tick(150);
+    ok('v118: bricks openings card visible in dimension mode', cardVisible('brick'));
+    const advB = d.getElementById('brick-adv-volume');
+    advB.checked = true; advB.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await tick(80);
+    ok('v118: bricks openings card still visible in direct m³ mode', cardVisible('brick'));
+    set('brick-wall-volume', '10');
+    set('brick-num-doors', '1'); set('brick-door-width', '1'); set('brick-door-height', '2');
+    await tick(50);
+    ok('v118: bricks openings summary works in direct m³ mode (1×2×0.115 = 0.230 m³)', /0\.230 m³/.test(d.getElementById('brick-openings-summary').textContent), d.getElementById('brick-openings-summary').textContent);
+    d.getElementById('mobile-calculate').click();
+    await tick(300);
+    const resB = d.getElementById('bricks-result').textContent;
+    ok('v118: bricks direct-volume total deducts the opening (10 − 0.230 = 9.77 m³)', /9\.77 m³/.test(resB), resB.replace(/\s+/g, ' ').slice(0, 160));
+    // --- user request: per-material purchase order (session now has blocks + bricks)
+    d.querySelector('.bn-item[data-goto="earthwork"]').click();
+    await tick(150);
+    set('earthwork-length', '10'); set('earthwork-width', '10'); set('earthwork-height', '1');
+    d.getElementById('mobile-calculate').click();
+    await tick(300);
+    d.getElementById('open-settings-btn').click();
+    await tick(80);
+    d.getElementById('grand-total-btn').click();
+    await tick(120);
+    const gt = d.getElementById('grandtotal-content').textContent;
+    ok('v118: order shows a Bricks section with what to buy for bricks', /Bricks[\s\S]*Bricks Required/.test(gt), gt.replace(/\s+/g, ' ').slice(0, 170));
+    ok('v118: order shows an Earth Work section', /Earth Work[\s\S]*Total Excavation Volume/.test(gt));
+    ok('v118: order shows a Blocks section too (every material gets its own)', /Blocks[\s\S]*Blocks Required/.test(gt));
+    ok('v118: order ends with the combined Grand total section', /Grand total/.test(gt));
+    ok('no errors in all v118 pins', errs.length === 0, errs.join(' | '));
+  }
+  {
+    // v119 (user-approved): contact — Instagram name in the ☰ menu, printed
+    // at the bottom of every shared document.
+    // v120 (user direction, 2026-12-24): the user supplied their own handle
+    // in chat (@rezan_salih_enginner) and directed it into the app — the
+    // old v119 "opens with an EMPTY field" pins are overridden BY THE USER
+    // for this one identity field: the app now opens PREFILLED with their
+    // handle and the footer shows on first open. Clearing the field still
+    // hides the footer (stored '' is respected — clean bill preserved).
+    const { dom, errs } = await boot();
+    const d = dom.window.document;
+    const inp = d.getElementById('contact-instagram-input');
+    ok('v119: contact section lives in the ☰ menu with input + open button', !!d.getElementById('menu-contact-section') && !!inp && !!d.getElementById('contact-instagram-open-btn'));
+    ok('v120: contact field opens prefilled with the user\'s own handle', !!inp && inp.value === '@rezan_salih_enginner', inp ? inp.value : 'MISSING');
+    ok('v120: document footer shows the user\'s handle on first open', !d.getElementById('quote-contact-footer').classList.contains('hidden') && /Instagram: @rezan_salih_enginner/.test(d.getElementById('quote-contact-footer').textContent), d.getElementById('quote-contact-footer').textContent);
+    inp.value = '@duhok.builder';
+    inp.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    await tick(60);
+    ok('v119: typing a name shows the document footer', !d.getElementById('quote-contact-footer').classList.contains('hidden') && /Instagram: @duhok\.builder/.test(d.getElementById('quote-contact-footer').textContent), d.getElementById('quote-contact-footer').textContent);
+    ok('v119: name is saved on the phone (estimatorContactInstagram)', dom.window.localStorage.getItem('estimatorContactInstagram') === '@duhok.builder');
+    let openedUrl = null;
+    dom.window.open = (u) => { openedUrl = String(u); return null; };
+    d.getElementById('contact-instagram-open-btn').click();
+    await tick(30);
+    ok('v119: Open button opens the Instagram page', openedUrl === 'https://www.instagram.com/duhok.builder/', String(openedUrl));
+    inp.value = 'https://www.instagram.com/Duhok.Builder/?hl=en';
+    inp.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    await tick(30);
+    ok('v119: a pasted Instagram URL normalises to @handle', dom.window.__contactFooterText() === 'Instagram: @Duhok.Builder', dom.window.__contactFooterText());
+    // the order document carries the line too (user: "every document")
+    inp.value = '@duhok.builder';
+    inp.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    await tick(30);
+    d.getElementById('open-settings-btn').click();
+    await tick(60);
+    d.getElementById('grand-total-btn').click();
+    await tick(120);
+    const gt119 = d.getElementById('grandtotal-content').textContent;
+    ok('v119: the order document carries the contact line', /Instagram: @duhok\.builder/.test(gt119), gt119.replace(/\s+/g, ' ').slice(-80));
+    inp.value = '';
+    inp.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    await tick(30);
+    ok('v119: clearing the name hides the footer again', d.getElementById('quote-contact-footer').classList.contains('hidden') && dom.window.__contactFooterText() === '');
+    ok('v120: a cleared name is respected (stored empty string, not unset)', dom.window.localStorage.getItem('estimatorContactInstagram') === '');
+    ok('no errors in v119+v120 contact pins', errs.length === 0, errs.join(' | '));
   }
   {
     // No stirrups -> no stirrup rows (regression pin)

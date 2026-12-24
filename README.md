@@ -1201,3 +1201,104 @@ Root cause: on the user's mobile path, separate image FILE requests fail
   pixel-identical to the normal render (logo, 5 tiles, bottom-bar glyphs)
 
 No calculation logic changed. Test pins updated with stated reason (v117).
+
+## v120 — the user's own Instagram handle is now the default contact (2026-12-24)
+
+The user supplied their handle in chat — `@rezan_salih_enginner` (exact
+spelling, including 'enginner') — and directed it into the app. The contact
+field now opens PREFILLED with `@rezan_salih_enginner` on first open (HTML
+value + `CONTACT_DEFAULT`), and every shared document carries
+`Instagram: @rezan_salih_enginner` from the very first use. Still fully
+self-serve: the field stays editable; CLEARING it stores an empty string
+which is RESPECTED (footer hides and stays hidden after reload) — only a
+never-set key (null) falls back to the default. This is the user's explicit
+direction and overrides the v119 "opens with an EMPTY field" pins for this
+one identity field (v112 opens-empty still governs every calculator field);
+the UI pins were updated with that stated reason and now also pin the
+cleared-is-respected behaviour. sw `material-estimator-v120` + manifest
+`?v=120`. 465 UI pins green.
+
+## v119 — contact: your Instagram name on every shared document (2026-12-24)
+
+User-approved (proposal picture shown and approved before any change,
+"Yes — build it like the picture ✅"): the estimator now carries a contact
+identity. The user types their Instagram name ONCE in the ☰ menu → new
+CONTACT section (label + input + Open button + hint). The name is saved on
+the phone (`estimatorContactInstagram` via the safe storage wrapper) and is
+printed as a centered `Instagram: @name` line at the bottom of EVERY shared
+document: the Summary document (incl. #quote-contact-footer under the
+signature lines), the combined purchase order (#grandtotal-content, incl.
+the empty-order notice), the order/quote WhatsApp texts, the list-share
+text, the Summary PDF and the project-total PDF (centered line above the
+bottom margin), and the generated-by print footer (result-card PDF + quote
+print). CSV export is deliberately NOT given the line (data file, not a
+client document). The app opens with an EMPTY field (v112 opens-empty):
+while unset, no footer appears anywhere — zero visual change for users who
+never set it. Handle normalisation strips a pasted instagram.com URL,
+query, trailing slash and leading @ (so `https://www.instagram.com/X/?hl=en`
+→ `@X`); the Open button opens `https://www.instagram.com/<handle>/` in a
+new tab with noopener. All labels/placeholders/hints translated in all four
+languages (4 new dict keys × 4, Badini ≠ Sorani genuinely distinct, ks
+clean of banned roots, ku placeholder in Kurdish script @ناڤێ_تە — the deep
+audit caught a Latin-word draft). Light + dark both verified in real Chrome
+412×915: the menu sheet follows the body.theme-dark design tokens; the
+DOCUMENT sheets (.quote-sheet) stay always-white by design (v114), so the
+document contact line keeps explicit dark text in BOTH themes and is never
+lightened — a pin enforces exactly that. 464 UI pins green, formula/guard/
+deep audits green, sw `material-estimator-v119` + manifest `?v=119`.
+
+## v118 — openings in direct m³ mode + per-material purchase order (2026-12-24)
+
+User request (from three WhatsApp screenshots): "when I tick on the advanced/
+direct m the opening manage disappear — fix that" and "when I have order on
+bricks material, write bricks then tell me what I buy it, then for another
+material, to see what I order for every material."
+
+**1. Manage Openings now stays in Advanced / Direct m³ mode** (blocks AND
+bricks). Root cause: ticking "Advanced (direct m³)" hid the whole dimensions
+card, and the openings section lived INSIDE it. Fix:
+
+- The openings section moved out of the dims cards into its own card
+  (`#block-openings-card` / `#brick-openings-card`) right under the direct
+  volume input — visible and usable in BOTH modes (ids unchanged)
+- Direct-m³ calculations now DEDUCT openings too (they used to ignore them):
+  opening volume = (windows + doors area) × wall thickness, where thickness =
+  the selected block/brick unit width (custom width honoured) — the same
+  one-layer assumption the dimension mode uses. Guard: openings larger than
+  the wall are rejected with a clear error. Result card shows the deduction
+  row ("Total Opening Volume Deducted 0.300 m³: 1 window(s) 1 × 1.5 m + …")
+- Live summary works in both modes; the wizard keeps openings in step 1
+
+**2. Combined purchase order is now grouped PER MATERIAL** (HTML dialog,
+WhatsApp text, PDF, print). When the session has orders from more than one
+tool, the order shows one section per material — e.g. "Bricks: Cement Bags
+17 bags, Sand 1.73 m³, Bricks Required 2965 pcs" then "Earth Work: …" — and a
+final "Grand total" section combining everything. A single-material session
+keeps its single labelled section; an empty session keeps the flat layout.
+
+**3. Bug fix found while verifying the request (pre-existing since the icon
+sprite was introduced):** tapping "Deduct Openings" threw
+"Cannot read properties of null (reading 'setAttribute')" in the console and
+the chevron never flipped. The inline icon sprite replaces every
+`<i data-lucide>` with an `<svg>` on DOMContentLoaded — BEFORE the toggle
+handler captured its icon reference — so the captured value was null. The
+panel still opened (the class toggle ran first) but the error fired every tap.
+The toggle now re-queries the live icon on each tap and flips the glyph
+through the sprite `<use href>`.
+
+**Test-infrastructure fix (no app change):** the v117 data-URI embedding made
+every jsdom boot ~3× heavier and `npm run test:ui` began aborting with V8
+"AllocateInYoungGeneration" on this 2 GB box (kernel OOM-kill observed).
+full-ui-check.js now (a) shrinks giant base64 payloads to 1×1 placeholders in
+the fetched page/css (the `data:image/png;base64,` prefix — what every v117
+pin asserts — is preserved), (b) clears the 30 s boot-timeout timer once a
+boot settles (a pending timer kept each closed window strongly referenced for
+30 s), (c) waits a tick and GCs twice after each close, and (d) runs via
+`node --max-semi-space-size=64 --max-old-space-size=1536`. All v118 pins ride
+ONE shared boot instead of three.
+
+Verified: blocks 10 m³ − (1×1×1.5×unit) = 9.70 m³ with deduction row; bricks
+10 m³ − (1×2×0.115) = 9.77 m³; order shows Bricks + Earth Work + Grand total
+sections; openings toggle zero page errors + chevron flips; onefile
+(download-and-open path) verified in real Chrome; test:ui 454/454.
+sw cache → material-estimator-v118; manifest icons ?v=118.

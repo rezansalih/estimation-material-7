@@ -269,12 +269,17 @@ for (const asset of [
   }
   // v117: installed PWAs re-fetch the new home-screen icon via cache-busted URLs
   const man = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.webmanifest'), 'utf8'));
-  assert.ok(man.icons.every(i => /\?v=117$/.test(i.src)), 'v117: manifest icon URLs must be cache-busted');
+  assert.ok(man.icons.every(i => /\?v=120$/.test(i.src)), 'v120: manifest icon URLs must be cache-busted');
 }
 assert.ok(fs.readFileSync(path.join(__dirname, '..', 'src', 'app-ui.src.js'), 'utf8').includes('bn-glyph-'),
   'v116: nav buttons must render material glyph masks');
 const swV116 = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-assert.ok(/material-estimator-v117/.test(swV116), 'v117: service worker cache must be bumped to v117');
+assert.ok(/material-estimator-v120/.test(swV116), 'v120: service worker cache must be bumped to v120');
+const appSrc118 = fs.readFileSync(path.join(__dirname, '..', 'src', 'app.src.js'), 'utf8');
+assert.ok(appSrc118.includes("querySelector('svg.lucide, i[data-lucide]')"),
+  'v118: openings toggle must re-query the live icon on each tap (sprite-safe)');
+assert.ok(!appSrc118.includes("const icon = toggle.querySelector('i');"),
+  'v118: openings toggle must not capture the <i> once at setup (sprite replaces it with <svg>)');
 assert.ok(swV116.includes('./icons/nav-home.png'), 'v116: sw.js must precache the home nav glyph');
 for (const mat of ['concrete', 'blocks', 'bricks', 'steel', 'earthwork']) {
   assert.ok(swV116.includes(`./icons/mat-${mat}.png`) && swV116.includes(`./icons/nav-${mat}.png`),
@@ -693,7 +698,7 @@ assert.ok(/function getFormInputValues\(root\)/.test(appSrc) && /saveToHistory\(
     throw new Error(name + ' not found');
   };
   const T105 = grabDict('translations');
-  assert.equal(Object.keys(T105.en).length, 492, 'translation table keeps 492 keys (500 − 8 removed with the v110 data-backup feature)');
+  assert.equal(Object.keys(T105.en).length, 496, 'translation table keeps 496 keys (492 + 4 v119 contact keys, user-approved)');
   assert.equal(T105.ks.calculateBtn, 'ژمیر بکە', 'Sorani calculate = ژمیر بکە');
   assert.equal(T105.ku.calculateBtn, 'هەژمار بکە', 'Bahdini calculate = هەژمار بکە');
   assert.equal(T105.ks.errorTitle, 'هەڵە:', 'Sorani error title');
@@ -730,6 +735,13 @@ assert.ok(/function getFormInputValues\(root\)/.test(appSrc) && /saveToHistory\(
       assert.ok(o.ku[k] !== o.ks[k], name + '.' + k + ' differs by dialect');
     }
   }
+  // v119 (user-approved): contact (Instagram) keys present in all four
+  // languages, genuinely distinct between Badini and Sorani, ks clean.
+  for (const key of ['contactInstagramLabel', 'contactInstagramPlaceholder', 'contactInstagramOpen', 'contactInstagramHint']) {
+    assert.ok(T105.en[key] && T105.ku[key] && T105.ks[key] && T105.ar[key], 'v119: dict must carry ' + key + ' in all four languages');
+    assert.ok(T105.ku[key] !== T105.ks[key], 'v119: ' + key + ' differs between Badini and Sorani');
+    assert.ok(!banned.test(String(T105.ks[key])), 'v119: ' + key + ' ks clean of banned roots');
+  }
 }
 
 // v82: summary sheets strip bidi tags from item labels (steel <bdi> leaked as text),
@@ -747,10 +759,36 @@ assert.ok(/addCement/.test(appSrc) && /tot\.cementKg/.test(appSrc), 'Project Tot
 // v110: the data backup/restore feature was removed by request — pin it gone.
 assert.ok(!/collectBackup/.test(appSrc) && !/backupDone|restoreDone|restoreInvalid/.test(appSrc), 'v110: data backup feature must stay removed');
 assert.ok(!/id="backup-btn"|id="restore-btn"|id="restore-file"|data-lang="backupSection"/.test(appSrc + fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8')), 'v110: no backup/restore controls in the page');
-assert.ok(/id="app-menu"[^>]*>[\s\S]{0,2500}id="new-project-btn"/.test(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8')), 'v110: start-a-new-project lives in the menu drawer');
+// v119: the user-approved Contact section (Instagram) was added inside the
+// menu drawer, so the literal window to new-project-btn grew — widened with
+// stated reason; the assertion itself (lives in the drawer) is unchanged.
+assert.ok(/id="app-menu"[^>]*>[\s\S]{0,4500}id="new-project-btn"/.test(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8')), 'v110+v119: start-a-new-project lives in the menu drawer');
 // v113: "Start a new project" must delete EVERY result — session rows, the
 // visible result cards (the user's screenshot showed the brick card still on
 // screen), the fields, and the saved Recent calculations log.
+// v119 (user-approved, both places): contact — Instagram name typed once in
+// the ☰ menu, printed at the bottom of every shared document. Empty by default.
+const html119 = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+assert.ok(/id="contact-instagram-input"[^>]*data-lang-placeholder="contactInstagramPlaceholder"/.test(html119), 'v119: contact input exists with translated placeholder');
+assert.ok(/id="menu-contact-section"/.test(html119) && /id="quote-contact-footer"/.test(html119), 'v119: menu contact section + document footer exist');
+assert.ok(/id="contact-instagram-open-btn"[^>]*data-lang="contactInstagramOpen"/.test(html119), 'v119: open button translated');
+assert.ok(/data-lang="contactInstagramLabel"/.test(html119) && /data-lang="contactInstagramHint"/.test(html119), 'v119: contact label + hint translated');
+assert.ok(/estimatorContactInstagram/.test(appSrc) && /__contactFooterText/.test(appSrc), 'v119: contact stored on the phone + shared with the UI layer');
+assert.ok(/contactFooterText\(\)/.test(appSrc), 'v119: contactFooterText helper exists');
+assert.ok(/cfQuote/.test(appSrc) && /cfSum/.test(appSrc) && /cfProj/.test(appSrc), 'v119: quote text, summary PDF and project PDF carry the contact line');
+assert.ok(/contactFooterHTML\(\)/.test(appSrc), 'v119: order HTML + print footer carry the contact line');
+const css119 = fs.readFileSync(path.join(__dirname, '..', 'new-style.css'), 'utf8');
+assert.ok(/doc-contact-foot/.test(css119), 'v119: contact footer styled (light + dark)');
+assert.ok(/^\.doc-contact-foot \{[^}]*color: #5b6b73/m.test(css119), 'v119: contact footer has explicit DARK text (document sheets stay white in both themes — v114)');
+assert.ok(!/theme-dark[^{]*\.doc-contact-foot/.test(css119.replace(/\n/g, ' ')), 'v119: document footer must NOT be lightened in dark theme (sheets stay white)');
+assert.ok(/theme-dark[^{]*#menu-contact-section input/.test(css119.replace(/\n/g, ' ')), 'v119: menu contact section dark-aware (menu sheet follows tokens)');
+assert.ok(/contact-instagram-input/.test(appSrc), 'v119: menu wiring exists in the app script');
+// v120 (user direction, 2026-12-24): the user supplied their own Instagram
+// handle in chat and directed it into the app — it is the DEFAULT contact
+// name (exact spelling as typed by the user, incl. 'enginner').
+assert.ok(/CONTACT_DEFAULT = '@rezan_salih_enginner'/.test(appSrc), 'v120: default contact is the user\'s own handle (exact spelling)');
+assert.ok(/id="contact-instagram-input" value="@rezan_salih_enginner"/.test(html119), 'v120: contact input prefilled with the user\'s handle in the HTML');
+assert.ok(/v !== null/.test(appSrc) && /return CONTACT_DEFAULT/.test(appSrc), 'v120: cleared (empty string) is respected, only never-set falls back to the default');
 assert.ok(/cleanOpenState\(\);\s*\n\s*calculationHistory = \[\];/.test(appSrc), 'v113: new project runs the full clean-open state');
 assert.ok(/localStorage\.removeItem\('calculationHistory'\)/.test(appSrc), 'v113: new project clears the saved log');
 // v113: the menu was sorted by importance — purchase list first, Summary

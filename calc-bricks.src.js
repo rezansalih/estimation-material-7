@@ -37,6 +37,34 @@ window.__calcHandlers.bricks = function (ctx) {
                 let totalOpeningVolumeForDisplay = 'N/A';
                 let hasOpenings = false;
 
+                // v118 (user request): openings can now be deducted in direct-volume
+                // mode too — the Manage Openings card no longer disappears when
+                // Advanced / Direct m³ is ticked. The typed volume already includes
+                // the wall thickness, and this mode counts one layer (v70), so an
+                // opening deducts its area × brick depth — the same thickness the
+                // brick count below is based on.
+                const readOpenings = (thicknessM) => {
+                    const numWindows = Number(document.getElementById('brick-num-windows').value);
+                    const windowWidth = Number(document.getElementById('brick-window-width').value);
+                    const windowHeight = Number(document.getElementById('brick-window-height').value);
+                    const numDoors = Number(document.getElementById('brick-num-doors').value);
+                    const doorWidth = Number(document.getElementById('brick-door-width').value);
+                    const doorHeight = Number(document.getElementById('brick-door-height').value);
+                    if ([numWindows, windowWidth, windowHeight, numDoors, doorWidth, doorHeight].some(v => !Number.isFinite(v) || v < 0) || !Number.isInteger(numWindows) || !Number.isInteger(numDoors)) { showError(T.errOpeningDimensions); return null; }
+                    if ((numWindows > 0 && (windowWidth <= 0 || windowHeight <= 0)) || (numDoors > 0 && (doorWidth <= 0 || doorHeight <= 0))) { showError(T.errOpeningDimensions); return null; }
+                    return {
+                        volume: (numWindows * windowWidth * windowHeight + numDoors * doorWidth * doorHeight) * thicknessM,
+                        numWindows, windowWidth, windowHeight, numDoors, doorWidth, doorHeight
+                    };
+                };
+                const describeOpenings = (op) => {
+                    const openingsTemplate = T.openingsDeducted || 'Deducted {v} m³: {nw} window(s) {ww} × {wh} m + {nd} door(s) {dw} × {dh} m, × wall thickness';
+                    return openingsTemplate
+                        .replace('{v}', op.volume.toFixed(3))
+                        .replace('{nw}', op.numWindows).replace('{ww}', op.windowWidth).replace('{wh}', op.windowHeight)
+                        .replace('{nd}', op.numDoors).replace('{dw}', op.doorWidth).replace('{dh}', op.doorHeight);
+                };
+
                 if (mode === 'volume') {
                     // Total volume already includes the wall thickness, so the number of
                     // bricks follows from the brick module alone (length × height × brick
@@ -47,6 +75,17 @@ window.__calcHandlers.bricks = function (ctx) {
                         return;
                     }
                     length = null; height = null;
+                    const op = readOpenings(brickWidthM);
+                    if (!op) return;
+                    if (op.volume > 0) {
+                        totalWallVolume -= op.volume;
+                        if (!Number.isFinite(totalWallVolume) || totalWallVolume <= 0) {
+                            showError(T.errOpeningExceeds);
+                            return;
+                        }
+                        hasOpenings = true;
+                        totalOpeningVolumeForDisplay = describeOpenings(op);
+                    }
                 } else if (mode === 'dims') {
                     const wallWidth = parseFloat(document.getElementById('brick-wall-width-input').value);
                     length = parseFloat(document.getElementById('brick-wall-length').value);
@@ -59,28 +98,16 @@ window.__calcHandlers.bricks = function (ctx) {
                     
                     const grossWallVolume = length * height * wallWidth;
                     dimsWallWidth = wallWidth;
-                    const numWindows = Number(document.getElementById('brick-num-windows').value);
-                    const windowWidth = Number(document.getElementById('brick-window-width').value);
-                    const windowHeight = Number(document.getElementById('brick-window-height').value);
-                    const numDoors = Number(document.getElementById('brick-num-doors').value);
-                    const doorWidth = Number(document.getElementById('brick-door-width').value);
-                    const doorHeight = Number(document.getElementById('brick-door-height').value);
-                    if ([numWindows, windowWidth, windowHeight, numDoors, doorWidth, doorHeight].some(v => !Number.isFinite(v) || v < 0) || !Number.isInteger(numWindows) || !Number.isInteger(numDoors)) { showError(T.errOpeningDimensions); return; }
-                    if ((numWindows > 0 && (windowWidth <= 0 || windowHeight <= 0)) || (numDoors > 0 && (doorWidth <= 0 || doorHeight <= 0))) { showError(T.errOpeningDimensions); return; }
-                    
-                    const totalOpeningVolumeToSubtract = (numWindows * windowWidth * windowHeight * wallWidth) + (numDoors * doorWidth * doorHeight * wallWidth);
-                    totalWallVolume = grossWallVolume - totalOpeningVolumeToSubtract;
+                    const op = readOpenings(wallWidth);
+                    if (!op) return;
+                    totalWallVolume = grossWallVolume - op.volume;
                     
                     if (!Number.isFinite(totalWallVolume) || totalWallVolume <= 0) {
                         showError(T.errOpeningExceeds);
                         return;
                     }
-                    hasOpenings = totalOpeningVolumeToSubtract > 0;
-                    const openingsTemplate = T.openingsDeducted || 'Deducted {v} m³: {nw} window(s) {ww} × {wh} m + {nd} door(s) {dw} × {dh} m, × wall thickness';
-                    totalOpeningVolumeForDisplay = openingsTemplate
-                        .replace('{v}', totalOpeningVolumeToSubtract.toFixed(3))
-                        .replace('{nw}', numWindows).replace('{ww}', windowWidth).replace('{wh}', windowHeight)
-                        .replace('{nd}', numDoors).replace('{dw}', doorWidth).replace('{dh}', doorHeight);
+                    hasOpenings = op.volume > 0;
+                    if (hasOpenings) totalOpeningVolumeForDisplay = describeOpenings(op);
                 }
 
                 const wastageFactor = getWastageFactor();
