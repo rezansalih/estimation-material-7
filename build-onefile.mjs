@@ -26,12 +26,17 @@ for (const f of ['symbols', 'vazirmatn-arabic', 'vazirmatn-extra', 'vazirmatn-la
   if (css === before) throw new Error('font ref not found in css: ' + f);
 }
 if (/url\(['"]?\.?\/?fonts\//.test(css)) throw new Error('unresolved font url left in css');
+// v117: nav glyph masks are already embedded as data URIs in new-style.css
+// (user's phone could not fetch separate image files — v117 bug fix). If a
+// source ever regresses to a file reference, inline it here; otherwise verify.
 const MATERIALS = ['concrete', 'blocks', 'bricks', 'steel', 'earthwork'];
 for (const m of ['home', ...MATERIALS]) {
   const ref = `url('./icons/nav-${m}.png')`;
-  const before = css;
-  css = css.split(ref).join(`url(data:image/png;base64,${readB64('icons/nav-' + m + '.png')})`);
-  if (css === before) throw new Error('nav glyph ref not found in css: ' + m);
+  if (css.includes(ref)) {
+    css = css.split(ref).join(`url(data:image/png;base64,${readB64('icons/nav-' + m + '.png')})`);
+  } else if (!css.includes(`bn-glyph-${m}`) || !/url\(data:image\/png;base64,/.test(css)) {
+    throw new Error('nav glyph missing (neither file ref nor data URI): ' + m);
+  }
 }
 if (css.includes('</style')) throw new Error('</style inside css');
 const linkTag = '<link rel="stylesheet" href="./new-style.css">';
@@ -39,8 +44,11 @@ if (!html.includes(linkTag)) throw new Error('css link tag not found');
 html = html.split(linkTag).join(`<style id="onefile-styles">\n${css}\n</style>`);
 
 // ---- 2) brand logo img + favicon inlined; other icon links stripped -----
-if (!html.includes('<img src="./icon-192.png"')) throw new Error('logo img not found');
-html = html.split('<img src="./icon-192.png"').join(`<img src="data:image/png;base64,${readB64('icon-192.png')}"`);
+if (html.includes('<img src="./icon-192.png"')) {
+  html = html.split('<img src="./icon-192.png"').join(`<img src="data:image/png;base64,${readB64('icon-192.png')}"`);
+} else if (!html.includes('<img src="data:image/png;base64,')) {
+  throw new Error('logo img not found (neither file ref nor data URI)');
+}
 const svgB64 = Buffer.from(read('icon.svg'), 'utf8').toString('base64');
 if (!html.includes('<link rel="icon" href="./icon.svg" type="image/svg+xml">')) throw new Error('svg favicon link not found');
 html = html.split('<link rel="icon" href="./icon.svg" type="image/svg+xml">').join(
@@ -50,10 +58,15 @@ html = html.split('\n    <link rel="apple-touch-icon" sizes="180x180" href="./ap
 html = html.split('\n    <link rel="manifest" href="./manifest.webmanifest">').join('');
 
 // ---- 2b) material tile icons inlined as data URIs ------------------------
+// v117: material tile icons are already embedded as data URIs in index.html
+// (same mobile bug fix as the nav glyphs). Inline if a file ref ever returns.
 for (const m of MATERIALS) {
   const ref = `src="./icons/mat-${m}.png"`;
-  if (!html.includes(ref)) throw new Error('material icon img not found in html: ' + m);
-  html = html.split(ref).join(`src="data:image/png;base64,${readB64('icons/mat-' + m + '.png')}"`);
+  if (html.includes(ref)) {
+    html = html.split(ref).join(`src="data:image/png;base64,${readB64('icons/mat-' + m + '.png')})`);
+  } else if (!html.includes(`src="data:image/png;base64,`) ) {
+    throw new Error('material icon missing (neither file ref nor data URI): ' + m);
+  }
 }
 
 // ---- 3) scripts inlined at end of body (defer-order preserved) ----------

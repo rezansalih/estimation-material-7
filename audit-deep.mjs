@@ -329,7 +329,10 @@ console.log('\n================ 6. PHONE / PWA READINESS ================');
   ok('manifest: display standalone', man.display === 'standalone');
   ok('manifest: theme_color', !!man.theme_color);
   ok('manifest: icons >= 2 incl. maskable', man.icons.length >= 2 && man.icons.some(i => i.purpose === 'maskable'));
-  const iconOk = man.icons.every(i => fs.existsSync(path.join(ROOT, i.src.replace(/^\.\//, ''))));
+  // v117: manifest icon URLs carry a ?v= cache-buster so installed PWAs
+  // re-fetch the new home-screen icon (user's phone still showed the old one);
+  // the query string is not part of the filename on disk.
+  const iconOk = man.icons.every(i => fs.existsSync(path.join(ROOT, i.src.replace(/^\.\//, '').replace(/\?.*$/, ''))));
   ok('manifest: every icon file exists', iconOk, man.icons.map(i => i.src).join(', '));
 
   // service worker cache list

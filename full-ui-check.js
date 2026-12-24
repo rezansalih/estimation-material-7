@@ -129,9 +129,11 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('all icons painted', d.querySelectorAll('i[data-lucide]').length === 0);
     // v116: user-chosen material icons (show-first proposals, picked per material).
     const tileImgs = [...d.querySelectorAll('.app-tile-icon img')];
-    ok('v116: home tiles show the 5 new material icons', tileImgs.length === 5 &&
-       tileImgs.every(im => /^\.\/icons\/mat-(concrete|blocks|bricks|steel|earthwork)\.png$/.test(im.getAttribute('src') || '')),
+    ok('v117: home tiles show the 5 material icons (embedded data URIs — never broken on mobile)', tileImgs.length === 5 &&
+       tileImgs.every(im => /^data:image\/png;base64,/.test(im.getAttribute('src') || '')),
        `(${tileImgs.length})`);
+    const logoImg = d.querySelector('.brand-mark img, header img');
+    ok('v117: header brand logo is an embedded data URI too', !!logoImg && /^data:image\/png;base64,/.test(logoImg.getAttribute('src') || ''));
     const navGlyphs = [...d.querySelectorAll('.bn-item .bn-glyph')];
     ok('v116: bottom bar uses the new glyph masks (5 materials + home)', navGlyphs.length === 6 &&
        navGlyphs.every(g => /bn-glyph-(home|concrete|blocks|bricks|steel|earthwork)/.test(g.className || '')),

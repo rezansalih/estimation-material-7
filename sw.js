@@ -1,4 +1,4 @@
-const CACHE = 'material-estimator-v116';
+const CACHE = 'material-estimator-v117';
 const CACHE_PREFIX = 'material-estimator-';
 const APP_SHELL = [
   './index.html',

@@ -247,19 +247,34 @@ for (const asset of [
   'icons/nav-concrete.png', 'icons/nav-blocks.png', 'icons/nav-bricks.png',
   'icons/nav-steel.png', 'icons/nav-earthwork.png', 'icons/nav-home.png'
 ]) assert.ok(fs.existsSync(path.join(__dirname, '..', asset)), `deployment asset missing: ${asset}`);
-// v116: the user chose new material icons after show-first proposals (AI-generated
-// tile art per material, picked one by one). Home tiles embed the PNGs directly
-// and the bottom bar tints white glyph masks via CSS (url lives in new-style.css).
-for (const mat of ['concrete', 'blocks', 'bricks', 'steel', 'earthwork']) {
-  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').includes(`src="./icons/mat-${mat}.png"`),
-    `v116: home tile must use the new ${mat} icon`);
-  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'new-style.css'), 'utf8').includes(`url('./icons/nav-${mat}.png')`),
-    `v116: bottom bar must mask-tint the new ${mat} glyph`);
+// v116/v117: the user chose new material icons after show-first proposals (AI-
+// generated tile art per material, picked one by one). v117 MOBILE BUG FIX:
+// the user's phone showed broken "?" tiles — separate image files failed to
+// load on the mobile path, so every icon is now embedded as a data URI INSIDE
+// index.html / new-style.css and can never fail to load again.
+{
+  const ih = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'new-style.css'), 'utf8');
+  assert.equal((ih.match(/src="data:image\/png;base64,/g) || []).length, 6,
+    'v117: header logo + 5 material tile icons must be embedded data URIs in index.html');
+  assert.equal(ih.includes('src="./icons/mat-'), false,
+    'v117: index.html must not reference external material icon files (mobile bug)');
+  // each glyph rule carries -webkit-mask-image + mask-image → 12 url() data URIs
+  assert.equal((css.match(/url\(data:image\/png;base64,/g) || []).length, 12,
+    'v117: 6 nav glyph masks (×2 mask properties) must be embedded data URIs in new-style.css');
+  assert.equal(css.includes("url('./icons/nav-"), false,
+    'v117: new-style.css must not reference external nav glyph files (mobile bug)');
+  for (const g of ['home', 'concrete', 'blocks', 'bricks', 'steel', 'earthwork']) {
+    assert.ok(css.includes(`.bn-glyph-${g}`), `v117: css must keep the ${g} glyph class`);
+  }
+  // v117: installed PWAs re-fetch the new home-screen icon via cache-busted URLs
+  const man = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.webmanifest'), 'utf8'));
+  assert.ok(man.icons.every(i => /\?v=117$/.test(i.src)), 'v117: manifest icon URLs must be cache-busted');
 }
 assert.ok(fs.readFileSync(path.join(__dirname, '..', 'src', 'app-ui.src.js'), 'utf8').includes('bn-glyph-'),
   'v116: nav buttons must render material glyph masks');
 const swV116 = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-assert.ok(/material-estimator-v116/.test(swV116), 'v116: service worker cache must be bumped to v116');
+assert.ok(/material-estimator-v117/.test(swV116), 'v117: service worker cache must be bumped to v117');
 assert.ok(swV116.includes('./icons/nav-home.png'), 'v116: sw.js must precache the home nav glyph');
 for (const mat of ['concrete', 'blocks', 'bricks', 'steel', 'earthwork']) {
   assert.ok(swV116.includes(`./icons/mat-${mat}.png`) && swV116.includes(`./icons/nav-${mat}.png`),

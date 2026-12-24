@@ -1180,3 +1180,24 @@ AI-generated tile art, chosen by the user after show-first proposals:
 - Service worker cache bumped to v116 and precaches all 11 icon files
 
 No calculation logic changed. Pinned by tests (v116 source + DOM checks).
+
+## v117 — mobile icon bug fix (2026-12-24)
+
+User reported from the phone: material icons showed broken "?" placeholders in
+the app, and the home-screen shortcut still showed the OLD app icon.
+
+Root cause: on the user's mobile path, separate image FILE requests fail
+(token-gated preview / stale service-worker cache), so the newly added
+`./icons/*.png` files never arrived. Fix — no separate files at all:
+
+- Header brand logo + all 5 material tile icons are now embedded in index.html
+  as data URIs (cannot fail to load, on any path, ever)
+- All 6 bottom-bar glyph masks are embedded in new-style.css as data URIs
+- manifest.webmanifest icon URLs carry a ?v=117 cache-buster so installed
+  PWAs re-fetch the new home-screen icon when they next reach the network
+- Service worker cache bumped to v117; the one-file build already embedded
+  everything and needed no change
+- Verified by blocking EVERY icon-file request in headless Chrome: the app is
+  pixel-identical to the normal render (logo, 5 tiles, bottom-bar glyphs)
+
+No calculation logic changed. Test pins updated with stated reason (v117).
