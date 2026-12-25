@@ -69,6 +69,25 @@ for (const m of MATERIALS) {
   }
 }
 
+// ---- 2c) v123 (user report): the file-preview guard is index.html-only ---
+// The guard exists for viewers that block the EXTERNAL stylesheet. The
+// onefile inlines its CSS in <style id="onefile-styles">, so the detector can
+// never fire there — the block, its notice and its script were ~2.5 KB of
+// dead markup in the standalone file. Strip all three (index.html unchanged).
+const vgStyleStart = html.indexOf('<style id="viewer-guard">');
+if (vgStyleStart < 0) throw new Error('viewer-guard style not found');
+const vgStyleEnd = html.indexOf('</style>', vgStyleStart);
+if (vgStyleEnd < 0) throw new Error('viewer-guard style end not found');
+html = html.slice(0, vgStyleStart) + html.slice(vgStyleEnd + '</style>'.length);
+const vgNoticeStart = html.indexOf('<!-- v107: shown only when');
+if (vgNoticeStart < 0) throw new Error('viewer-guard notice comment not found');
+const vgDetStart = html.indexOf('/* v107 file-preview guard detector.');
+if (vgDetStart < 0) throw new Error('viewer-guard detector not found');
+const vgDetEnd = html.indexOf('</script>', vgDetStart);
+if (vgDetEnd < 0) throw new Error('viewer-guard detector end not found');
+html = html.slice(0, vgNoticeStart) + html.slice(vgDetEnd + '</script>'.length);
+if (html.includes('viewer-guard') || html.includes('boot-guard')) throw new Error('viewer-guard leftover in onefile');
+
 // ---- 3) scripts inlined at end of body (defer-order preserved) ----------
 const jspdf = read('vendor/jspdf.umd.min.js');
 const app = read('app.js');

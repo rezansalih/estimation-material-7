@@ -175,6 +175,23 @@ async function run() {
   await tick(300);
   t = text(d, 'steel-result');
   ok(t.includes('206.28'), 'S7 lap 50d -> 206.28 kg (cover deducted)', t.slice(0, 220));
+  // v124: identical members must scale the lap HEAD totals too (splices + added metres)
+  set(d, 'steel-member-quantity', 2);
+  d.getElementById('calculate-steel').click();
+  await tick(300);
+  t = text(d, 'steel-result');
+  ok(t.includes('412.56'), 'S7b two members -> 412.56 kg', t.slice(0, 220));
+  ok(/Total Number of Lap Splices\s*18/.test(t), 'S7b splice count scales x2 members -> 18', t.slice(0, 300));
+  ok(/10\.80 m/.test(t), 'S7b added lap length scales x2 members -> 10.80 m', t.slice(0, 300));
+  // v124: oversized cover (600 mm on a 1 m slab) must be rejected, not negative bars
+  set(d, 'slab-length', 1); set(d, 'slab-cover', 600); set(d, 'steel-member-quantity', 1);
+  d.getElementById('calculate-steel').click();
+  await tick(250);
+  ok(!d.getElementById('error-box')?.classList.contains('hidden') && /spacing inputs/i.test(text(d, 'error-box')),
+     'S7c oversized cover -> validation error, no invalid bar lengths', text(d, 'error-box').slice(0, 160));
+  set(d, 'slab-length', 15); set(d, 'slab-cover', 40);
+  d.getElementById('calculate-steel').click();
+  await tick(250);
   {
     const qb = d.querySelector('#steel-result .quote-btn');
     if (qb) {
@@ -252,6 +269,31 @@ async function run() {
   await tick(250);
   ok(!d.getElementById('error-box')?.classList.contains('hidden') || (text(d, 'blocks-result').length === 0),
      'B12 openings larger than the wall -> error, no crash');
+  // v124: an opening whose AREA fits can still be wider/taller than the wall
+  pick(d, 'block-mode', 'dims');
+  set(d, 'block-wall-length', 4); set(d, 'block-wall-height', 2.5); set(d, 'block-wall-width-input', 0.3);
+  set(d, 'block-num-windows', 1); set(d, 'block-window-width', 5); set(d, 'block-window-height', 1);
+  set(d, 'block-num-doors', 0);
+  d.getElementById('calculate-blocks').click();
+  await tick(250);
+  ok(/larger than the wall/.test(text(d, 'error-box')), 'B12b window wider than the wall -> error (area alone fits)', text(d, 'error-box').slice(0, 160));
+  set(d, 'block-window-width', 1); set(d, 'block-window-height', 3);
+  d.getElementById('calculate-blocks').click();
+  await tick(250);
+  ok(/larger than the wall/.test(text(d, 'error-box')), 'B12c window taller than the wall -> error', text(d, 'error-box').slice(0, 160));
+  set(d, 'block-num-windows', 0); set(d, 'block-num-doors', 1);
+  set(d, 'block-door-width', 0.9); set(d, 'block-door-height', 3);
+  d.getElementById('calculate-blocks').click();
+  await tick(250);
+  ok(/larger than the wall/.test(text(d, 'error-box')), 'B12d door taller than the wall -> error', text(d, 'error-box').slice(0, 160));
+  // v124: same guard on bricks
+  pick(d, 'brick-mode', 'dims');
+  set(d, 'brick-wall-length', 4); set(d, 'brick-wall-height', 2.5); set(d, 'brick-wall-width-input', 0.115);
+  set(d, 'brick-num-windows', 1); set(d, 'brick-window-width', 1); set(d, 'brick-window-height', 3);
+  set(d, 'brick-num-doors', 0);
+  d.getElementById('calculate-bricks').click();
+  await tick(250);
+  ok(/larger than the wall/.test(text(d, 'error-box')), 'B12e brick window taller than the wall -> error', text(d, 'error-box').slice(0, 160));
 
   // ============ CASE 13 — glue round-trip + remembered quote prices ========
   // Selecting glue auto-sets a 3 mm joint; switching back must restore the

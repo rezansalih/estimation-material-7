@@ -54,7 +54,8 @@ window.__calcHandlers.bricks = function (ctx) {
                     if ((numWindows > 0 && (windowWidth <= 0 || windowHeight <= 0)) || (numDoors > 0 && (doorWidth <= 0 || doorHeight <= 0))) { showError(T.errOpeningDimensions); return null; }
                     return {
                         volume: (numWindows * windowWidth * windowHeight + numDoors * doorWidth * doorHeight) * thicknessM,
-                        numWindows, windowWidth, windowHeight, numDoors, doorWidth, doorHeight
+                        numWindows, windowWidth, windowHeight, numDoors, doorWidth, doorHeight,
+                        thickness: thicknessM   // v122: shown in the deduction line
                     };
                 };
                 const describeOpenings = (op) => {
@@ -62,7 +63,10 @@ window.__calcHandlers.bricks = function (ctx) {
                     return openingsTemplate
                         .replace('{v}', op.volume.toFixed(3))
                         .replace('{nw}', op.numWindows).replace('{ww}', op.windowWidth).replace('{wh}', op.windowHeight)
-                        .replace('{nd}', op.numDoors).replace('{dw}', op.doorWidth).replace('{dh}', op.doorHeight);
+                        .replace('{nd}', op.numDoors).replace('{dw}', op.doorWidth).replace('{dh}', op.doorHeight)
+                        // v122 (user improvement): transparency — state the wall
+                        // thickness the deduction actually used.
+                        + (op.thickness > 0 ? ` (${op.thickness.toFixed(2)} m)` : '');
                 };
 
                 if (mode === 'volume') {
@@ -75,7 +79,13 @@ window.__calcHandlers.bricks = function (ctx) {
                         return;
                     }
                     length = null; height = null;
-                    const op = readOpenings(brickWidthM);
+                    // v122 (user improvement): a double-leaf wall needs the FULL
+                    // thickness — optional input, empty = one unit width (the
+                    // old behaviour, unchanged by default).
+                    const opThickRaw = document.getElementById('brick-openings-thickness')?.value.trim() ?? '';
+                    const opThick = opThickRaw === '' ? brickWidthM : Number(opThickRaw);
+                    if (!Number.isFinite(opThick) || opThick <= 0) { showError(T.errOpeningDimensions); return; }
+                    const op = readOpenings(opThick);
                     if (!op) return;
                     if (op.volume > 0) {
                         totalWallVolume -= op.volume;
@@ -100,6 +110,15 @@ window.__calcHandlers.bricks = function (ctx) {
                     dimsWallWidth = wallWidth;
                     const op = readOpenings(wallWidth);
                     if (!op) return;
+                    // v124 (user audit): an opening wider than the wall (or
+                    // taller than it) used to pass whenever its AREA was
+                    // smaller than the wall area. Each opening must fit
+                    // inside the wall's own length × height.
+                    if ((op.numWindows > 0 && (op.windowWidth > length + 1e-9 || op.windowHeight > height + 1e-9)) ||
+                        (op.numDoors > 0 && (op.doorWidth > length + 1e-9 || op.doorHeight > height + 1e-9))) {
+                        showError(T.errOpeningExceeds);
+                        return;
+                    }
                     totalWallVolume = grossWallVolume - op.volume;
                     
                     if (!Number.isFinite(totalWallVolume) || totalWallVolume <= 0) {
@@ -123,6 +142,15 @@ window.__calcHandlers.bricks = function (ctx) {
                 /* v70: the wall width the user types already says how thick
                    the wall is — layers through the thickness are derived from
                    it automatically (no separate "leaves" question). */
+                // v121 bug fix (user report): a wall THINNER than the selected
+                // brick width cannot be built — the leaf count used to clamp to
+                // 1, the bricks' volume exceeded the wall volume and the mortar
+                // went negative, showing the misleading "fill in all required
+                // fields" error for perfectly valid numbers. Say what is wrong.
+                if (mode === 'dims' && wallThicknessM < brickWidthM - 1e-9) {
+                    showError(T.errWallNarrowerBrick);
+                    return;
+                }
                 const leavesFit = Math.floor(wallThicknessM / brickWidthM); // never more leaves than physically fit
                 const leaves = mode === 'volume' ? 1 : Math.max(1, Math.min(Math.round(wallThicknessM / (brickWidthM + mortarThicknessM)), leavesFit));
                 const netWallArea = totalWallVolume / wallThicknessM;

@@ -108,8 +108,13 @@ const quiet = (win) => {
     await tick(100);
   }
   const wd = d.window;
+  // v123 (user report): the guard is index.html-only — its block, notice and
+  // detector script were dead markup in the standalone file (the onefile
+  // inlines its CSS, so the detector could never fire). Explicit user direction
+  // overrides the old "notice present but hidden" pin: now it must be ABSENT.
   assert.ok(!wd.document.documentElement.classList.contains('boot-guard'), 'onefile: guard must stay off');
-  assert.strictEqual(wd.getComputedStyle(wd.document.getElementById('viewer-guard-notice')).display, 'none', 'onefile: notice must stay hidden');
+  assert.ok(!wd.document.getElementById('viewer-guard-notice'), 'v123: onefile must not contain the viewer-guard notice (index.html-only)');
+  assert.ok(!/viewer-guard|boot-guard/.test(wd.document.documentElement.outerHTML.slice(0, 400000)), 'v123: no viewer-guard markup left in the onefile');
   assert.ok(wd.document.getElementById('app-menu') && wd.document.querySelector('.bn-item'), 'onefile: app shell + nav built from inlined scripts');
   assert.ok(typeof wd.openGrandTotal === 'function', 'onefile: app fully wired');
   const probeD = wd.document.createElement('div');
@@ -118,7 +123,7 @@ const quiet = (win) => {
   const appliedD = wd.getComputedStyle(probeD).display === 'none';
   probeD.parentNode.removeChild(probeD);
   assert.ok(appliedD, 'onefile: inlined stylesheet must apply (probe setup)');
-  console.log('PASS onefile build: guard off, notice hidden, full app works with zero network');
+  console.log('PASS onefile build: guard absent (index.html-only, v123), full app works with zero network');
 
   console.log('ALL VIEWER-GUARD CHECKS PASSED');
   process.exit(0);

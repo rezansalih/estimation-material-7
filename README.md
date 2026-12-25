@@ -19,7 +19,7 @@ Open `http://localhost:8000` on your computer. For a phone on the same Wi-Fi net
 - **Zoom is locked**: pinch, double-tap, keyboard and trackpad zoom are disabled (`user-scalable=no`, `touch-action: pan-x pan-y`, and gesture guards). The UI always stays at its designed size; one-finger scrolling still works.
 - **Project settings slimmed down**: only **General Material Wastage**, **Currency**, the **100 USD to IQD rate** and **Cement bag size** remain. The whole *Project information* block (project name, client, location, date, unit system, notes) was removed.
 - **Project settings is its own screen**: tapping *Project settings* in the header now opens a dedicated settings view (back bar + bottom navigation) exactly like the calculators; closing it returns to the tool you were using (or home).
-- Restored the missing `assets/app.css`, `manifest.webmanifest`, `icon.svg`, and `favicon.ico`. The compiled CSS and component styles are now **embedded together** in the HTML, so even if a deployed copy omits `assets/app.css`, the app layout remains intact.
+- Restored the missing `manifest.webmanifest`, `icon.svg`, and `favicon.ico`. Since v63 the app's CSS is **embedded in the HTML** from `new-style.css` (the old `assets/app.css` and `npm run embed:css` were removed), so even a single-file copy keeps the full layout.
 - Made the language selector, visible **Dark mode** switch, settings, and history controls a tidy two-column phone toolbar. The same switch works inside calculators and remembers your choice.
 - Matched the header logo to the supplied brick-wall app icons.
 - Stacked narrow dimension/input rows instead of squeezing three steppers across a phone; fixed widths, RTL positioning, and bottom-nav/action-bar space. No page-width panning is required.
@@ -30,11 +30,11 @@ Open `http://localhost:8000` on your computer. For a phone on the same Wi-Fi net
 
 ## Verification
 
-`npm ci && npm run test:all && npm run test:ui && npm run test:audit`
+`npm ci && npm run test:all && npm run test:audit`  (`test:all` includes the UI suite and the mobile-geometry browser check)
 
 Also checked actual Chromium and WebKit (Safari engine) mobile viewports at 320, 375, 390, 428, and 600 pixels. In both engines, all six form controls from the reported iPhone screenshot stayed inside the same card, including when **all external CSS requests were blocked**. All calculator tabs at 320 pixels in English, Badini, Sorani, and Arabic had no page-width overflow or page errors. Zoom in/out is disabled on purpose (the app UI must never scale); the layout fits the portrait screen without zooming or sideways scrolling.
 
-Editable JavaScript is in `src/*.src.js`; use `npm run build` to regenerate the minified root scripts and re-embed CSS. The custom mobile layout source is `new-style.css`; after editing CSS alone, run `npm run embed:css`. If you have an older installed Home Screen copy, replace the deployed files, open the site online once, and reinstall/clear the previous site's data if it still shows the old layout.
+Editable JavaScript is in `src/*.src.js`; use `npm run build` to regenerate the minified root scripts and re-embed CSS. The custom mobile layout source is `new-style.css`; after editing CSS alone, run `npm run build:css` to re-embed it (the old `npm run embed:css` and `assets/app.css` were removed in v63 — the app's CSS now lives embedded in the HTML, with `new-style.css` as its single source of record). If you have an older installed Home Screen copy, replace the deployed files, open the site online once, and reinstall/clear the previous site's data if it still shows the old layout.
 
 Result layout revision (October 2026): after **Calculate**, the answer appears as one compact card — the big answer and total cost first, then small Save/CSV/PDF buttons, then the "What to order" shopping list with its Share list button. All further numbers (cement, sand, water, blocks/bricks, cost rows) and the full calculation trail are folded into one closed **See details** section that opens on tap. The Session Results table is folded away behind a small "Session Results" bar showing how many saved rows there are; tap the bar to expand or collapse the table. This keeps the first screen short and the answer unmissable on small phones; everything is still there, just one tap away.
 
@@ -1201,6 +1201,204 @@ Root cause: on the user's mobile path, separate image FILE requests fail
   pixel-identical to the normal render (logo, 5 tiles, bottom-bar glyphs)
 
 No calculation logic changed. Test pins updated with stated reason (v117).
+
+## v125 — Badini (ku) language audit: wrong-meaning words and Sorani leftovers fixed (2026-10-14)
+
+The user's Badini audit found strings in the `ku` dictionary that meant the
+wrong thing or were Sorani forms that do not belong in Badini. All fixes are
+scoped to `ku` only — the Sorani (`ks`) dictionary is intentionally unchanged
+(identical-looking Sorani strings were left alone), pinned by tests:
+
+1. **Wrong-meaning words** — "positive" was written as سوپ (soup) in six
+   error messages; it now reads پۆزەتیڤ (زێدەتر ژ سفرێ). "Ordered" was written
+   with the mounted-vehicle word (سیارەکراو); the whole order family now uses
+   داخوازکری / داخوازکرنێ. Suspended slab هەلبژێرتیی → هەلاویستی; wet volume
+   قەبارێی بیس → قەبارێ تەڕ; dry volume شک → هشک; export-how چاڤیا شاندنێ →
+   چەوانیا شاندنێ; contractor پێکهاتەگەر → بەلێندەر; cement bag size کەسا →
+   کیسکێ چیمەنتویێ; preset button → بهایێن ئاسایی تژی بکە; intro copy updated
+   to match (کلیک ل ؟ بکە, لیستا کڕینێ).
+2. **Sorani demonstratives/plurals/suffixes purged from `ku`** — ئەم/ئەمە/ئەوەی/
+   لێرەدا → ئەڤ/ئەڤە/ئەوا/ل ڤێرە; definite plurals (هەژمارکەرەکان, تێخستنەکان,
+   درزەکان…) → Badini forms; -ەوە/-ەکە verb suffixes (سڕینەوە, کەمکردنەوە,
+   پڕکرنەوە…) → ژێبرن/کێمکرن/پڕکرن/نویکرن/زڤڕین/ئەپێ; Sorani verbs
+   (دەفرۆشن, دەگۆڕێت, ناتوانرێت, دروستکراوە لەلایەن, پڕ بکە) → Badini forms
+   (دفروشن, دهێتە گوهۆڕین, نەشێت…بهێتە کرن, هاتیە دروستکرن ژلایێ, تژی بکە).
+3. **Sorani vocabulary** — هەموو→هەمی, بەپێی/ب پێی→لدیڤ, سەرەوە→سەری,
+   دەرەوە/ناڤەوە→دەرڤە/ناڤدا, تەواوی→تەواوێ, داگرتنی→داگرتنا, ناوی→ناڤێ,
+   واژووی→ئیمزایا, کۆی گشتی→کۆیا گشتی, دانشتنێ→روونشتنێ, یێک→ئێک.
+4. **Grammar/consistency** — ل سەرا ئاخێ → ل سەر ئاخێ; masc. izafe fixes
+   (پرۆژێ→پرۆژەیێ, بەردا→بەردێ, دراڤا→دراڤێ, بلندییا ستوین→ستوینێ,
+   جورێ ئەندامێ→ئەندامی); قطر→تیرەی; مۆرتار→خەلتە; فالە→بەتاڵ;
+   هەژمارکەرێ خشت→خشتان; چیمەنت→چیمەنتۆ; کۆپی هاتە کرن→هاتە کۆپیکرن.
+5. **Duplicate key removed** — the `ku` block defined `saveBtn` twice
+   (پاشکەفتکە, then پاشکەفت); the first definition is gone.
+6. The viewer-guard Badini line now reads نە ئەڤ فایلە.
+
+Regression-pinned in `tests/calculations.test.js` (v125 block: corrected
+wordings present, banned Sorani tokens absent from `ku`, single ku saveBtn,
+and the Sorani dict verified unchanged).
+
+## v124 — misleading-estimate guards, prominent limitations, tidy tests (2026-10-14)
+
+The user's audit found edge cases where the app could produce a plausible-
+looking but wrong order. All are fixed and regression-pinned:
+
+1. **Lap-splice totals now scale with identical members** — the headline
+   "Total number of splices" and "Total lap length added" were computed for
+   ONE member even when the member quantity was > 1 (the weights and order
+   lengths already scaled). Both totals now multiply by the member quantity
+   (formula-audit S7b: 2 members -> 18 splices, 10.80 m, 412.56 kg).
+2. **Oversized concrete cover is rejected** — in footing/slab SPACING mode
+   the code never checked that cover left a positive bar run, so cover wider
+   than half the element produced zero/negative bar lengths. Both grid modes
+   and the beam/column main bars now require a positive run after deducting
+   cover from both faces (and reject negative cover). Regression: S7c +
+   full-ui D6.
+3. **Masonry openings must fit inside the wall** — previously only the total
+   opening VOLUME was checked, so a window wider (or taller) than the wall
+   passed whenever its area happened to be smaller. In dimensions mode each
+   window/door must now fit within the wall's length × height; the
+   `errOpeningExceeds` text (all four languages) says so. Direct-m³ mode
+   keeps the volume check (wall dimensions are unknown there).
+4. **Engineering limitations are prominent** — a visible amber
+   `.limit-warning` now sits beside the concrete mix selector AND on the
+   concrete result (trailAssumption was previously folded inside
+   Calculation details): the C20/C25–C30 labels are nominal loose-volume
+   ratios and do not certify strength. The steel tool likewise shows
+   `trailSteelNote` beside the element selector and on its result, reworded
+   in all four languages to state plainly: quantity estimate only — not
+   structural design or a code-compliance check.
+5. **Test workflow tidied** — `tests/mobile-geometry.playwright.cjs` is
+   restored: a real-Chromium check at 320/360/375/390/428/600 px asserting
+   no sideways overflow and every visible control inside the viewport on
+   home + all five tools (skips cleanly when no Playwright browser is
+   installed). `npm run test:all` now also runs `test:ui` and
+   `test:mobile-geometry`.
+6. **Dev dependencies updated** — `npm update` within the existing ranges
+   (tailwindcss 3.4.19, terser 5.51.4, patched transitive parse5/undici/
+   postcss-selector-parser). `npm audit` now reports **0 vulnerabilities**
+   (was 2 moderate + 2 high, all dev-only).
+sw `material-estimator-v124` + manifest `?v=124`.
+
+## v123 — six fixes from the user's polish report (2026-10-14)
+
+1. **Numeric inputs wrapped twice** — since v76 numeric fields are `type="text"
+   inputmode="decimal"`, so the v63 clear-button loop also wrapped them in
+   `.input-clear-wrap` (inside their existing `.num-field`), which broke the
+   `.num-field > .pro-input` flex rule and squeezed three buttons (✕ − +) into
+   narrow 320–360 px screens. Numeric fields are now excluded from the clear
+   wrap (they keep their −/+ steppers); plain text fields keep their clear ✕
+   exactly as before. Belt-and-suspenders: `.num-field > .input-clear-wrap`
+   also gained `flex: 1 1 auto; min-width: 0;` so the layout can never break
+   again even if a wrap lands there.
+2. **Concrete dimension labels survive language switches** — selecting Column or
+   Beam relabels the inputs (Column height/width/depth, Beam span/width/depth),
+   but switching language reset them to Length / Width / Thickness. The
+   `app:lang` listener now re-runs the concrete label update after the static
+   translator (it runs after the relabel, so Column/Beam labels survive the
+   switch, in the new language).
+3. **numberOfElements copy** — the Concrete quantity label said "(ستوین/جسر)" /
+   "(ستوون/جسر)" / "(أعمدة/جسور)" (columns/beams) even when Slab or Foundation
+   was selected. It now mirrors Earthwork's "same size" wording: "(هەمان قەبارە)"
+   (ku + ks, distinct full strings) and "(نفس المقاس)" (ar). English "Number of
+   Elements" unchanged.
+4. **Steel cover hint** — `hintCover` said "40 mm is common" while the element
+   defaults are 50 mm (footing), 20 mm (slab), 25 mm (beam/column). It now reads
+   "20–50 mm is common depending on the element" — translated in all four
+   languages (English default text in index.html updated too).
+5. **One-file build cleanup** — `material-estimator.html` no longer carries the
+   `#viewer-guard-notice` block and its detector script (~2.5 KB of unused
+   markup): the guard protects `index.html` in viewers that block the EXTERNAL
+   stylesheet, but the onefile inlines its CSS, so the detector could never
+   fire there. `index.html` keeps the full guard; the onefile boots identically.
+6. **README Quick Start** — removed the stale `npm run embed:css` and
+   `assets/app.css` mentions (both gone since v63); the docs now point at
+   `new-style.css` + `npm run build:css`.
+sw `material-estimator-v123` + manifest `?v=123`.
+
+## v122 — three improvements from the user's review (2026-12-24)
+
+1. **Openings deduction in Direct m³ mode (blocks/bricks)** — previously the
+   opening area was always multiplied by the selected unit width (one leaf),
+   so a double-leaf wall (e.g. 40 cm of 20 cm blocks) deducted only half the
+   real opening volume. The Manage Openings panel now has an OPTIONAL "Wall
+   thickness for openings (m)" input in direct-m³ mode (hidden in dimensions
+   mode, where the typed wall width is already the true thickness). Empty =
+   one unit width — exactly the old behaviour, unchanged by default. The
+   input's placeholder shows the current unit width, the live openings
+   summary now states the thickness used ("Total Opening Volume: 0.400 m³
+   (× 0.40 m)"), and the result's deduction line appends it too ("… × wall
+   thickness (0.40 m)"). Labels translated in all four languages
+   (openingsThicknessLabel / openingsThicknessHint in blockExtraLabels,
+   Badini ≠ Sorani, ks clean).
+2. **Wizard Reset** — clicking Reset restored all fields but left the user on
+   Step 2; the reset handler now sends the tool's wizard back to Step 1 via
+   the new window.__wizardGoTo bridge (works for the per-tool Reset buttons
+   and the mobile action-bar reset, which both go through the same handler).
+3. **Mobile Calculate vs. Next button** — on mobile Step 1 the wizard's Next
+   button and the fixed bottom Calculate bar competed. The bar is now hidden
+   while the active tool's wizard is not on its final step
+   (`body.wiz-not-final .mobile-actions { display: none !important }`,
+   synced from every wizard render, tab switch and language refresh) and
+   returns on the final step — an accidental tap can never calculate
+   prematurely. The in-card Calculate buttons and the wizard's own "Review &
+   calculate" are unaffected.
+sw `material-estimator-v122` + manifest `?v=122`; 496 UI pins green +
+formula/guard/deep audits green.
+
+## v121 — nine bug fixes from the user's detailed audit report (2026-12-24)
+
+The user sent a nine-point bug report; every point is fixed and pinned:
+
+1. **Steel live SVG diagram** (steel-spec-preview, footing/slab): length and
+   width are typed in METRES but the diagram divided them by the MILLIMETRE
+   spacing (3 / 150 → 0 → clamped to 1), so the grid collapsed to one
+   vertical + one horizontal line as soon as real numbers were typed. It now
+   converts m → mm first and counts bars exactly like the real calculation
+   (`ceil(L*1000 / spacing) + 1`). Number-of-Bars mode now reads number-len /
+   number-wid instead of the hidden spacing fields (labels show `8-Ø12`).
+2. **Wall thinner than the selected block/brick** (Dimensions mode, both
+   calculators): the leaf count used to clamp to 1, the unit volume exceeded
+   the wall volume, mortar went negative and the misleading "fill in all
+   required fields" error appeared for valid numbers. New translated errors
+   (errWallNarrowerBlock / errWallNarrowerBrick × 4 languages): "Wall width
+   is narrower than the selected block/brick width — choose a thinner unit
+   or a thicker wall."
+3. **Loading from History while on Home** trapped the user (calculator under
+   the home tiles, no back bar/nav/Calculate): the Load handler now calls
+   `window.openTool(item.type)` which clears view-home and hides #home-screen.
+4. **PDF export**: the non-Latin text canvas was 2× but the context was never
+   scaled, so Arabic/Kurdish lines printed at roughly HALF size — now
+   `ctx2.scale(2, 2)` (verified in real Chrome: every draw has scaleX=2 and
+   fills the canvas). RTL grand-total PDF rows: labels right-aligned at
+   x=357 with values left-aligned at x=287 could collide — RTL rows now keep
+   the label right-aligned at the margin and the value right-aligned a
+   MEASURED 18 pt gap to its left (verified: exact 18 pt gap in a real PDF).
+5. **Steel wizard Step 2 opened blank** when Next was tapped with no element
+   selected — the wizard now blocks the advance, shows the existing "Please
+   select an element first." error and focuses the selector.
+6. **Project Settings prices**: the leftover #price-brc field (BRC mesh,
+   element deleted in v114, field unmapped — typing there did nothing) is
+   removed; USD ↔ IQD conversion now also converts the VISIBLE #price-*
+   fields and their saved estimatorPrices store (previously only hidden
+   calculator inputs + quote prices were converted, so a reset/reload pulled
+   old-scale rates).
+7. **Combined Purchase Order**: "Excavation (swell)" / "Backfill (compaction)"
+   / "Steel by diameter" sub-headings are now `h4 text-sm` — one level below
+   the `h3` tool sections and "Grand total". Block/brick piece counts, truck
+   loads and bar counts now go through formatQty() in the order HTML, order
+   PDF and order WhatsApp text (2,965 instead of 2965).
+8. **Translations & accessibility**: Arabic brickWidth said "الارتفاع (مم)"
+   (Height) — now "العرض (مم)" (Width); typos fixed (الفائب→السائب،
+   والالشدة→والشدة، المعكب→المكعب، للتخلیط→للتخليط، Sorani کاتێئاو→کاتێ ئاو);
+   #history-modal no longer carries a second role="dialog" on the inner card;
+   dimension placeholders (L/W/H/T-D) are translatable via data-lang-
+   placeholder (en L/W/H/T-D, ku+ks د/پ/ب/ئ-ت in the SHARED set — single
+   letters identical in both dialects by nature, ar ط/ع/ا/س-ق).
+Dict 502 keys; sw `material-estimator-v121` + manifest `?v=121`; 484 UI pins
+green + formula/guard/deep audits green. Two old pins (steel wizard walk in
+full-ui-check + audit-deep) were updated with the stated reason above: the
+user's bug report overrides them.
 
 ## v120 — the user's own Instagram handle is now the default contact (2026-12-24)
 

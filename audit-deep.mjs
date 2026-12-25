@@ -288,6 +288,16 @@ console.log('\n================ 4. BOTTOM BUTTONS ================');
     if (!wiz) continue;
     const steps = wiz.querySelectorAll('.wizard-step').length;
     const next = wiz.querySelectorAll('.wizard-nav button')[1];
+    if (t === 'steel') {
+      // v121 (user bug report — stated reason this walk changed): steel Step 2
+      // used to open completely BLANK with no element chosen. Next without a
+      // selection must now stay on step 1 and show the select-an-element error.
+      next.click(); await tick(80);
+      ok('steel: Next without an element is blocked', wiz.querySelectorAll('.wizard-step.is-current')[0].getAttribute('data-step') === '0');
+      const sel121 = d.getElementById('steel-element-selector');
+      sel121.value = 'footing'; sel121.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+      await tick(80);
+    }
     next.click(); await tick(80);
     ok(`${t}: Next advances`, wiz.querySelectorAll('.wizard-step.is-current')[0].getAttribute('data-step') === '1');
     wiz.querySelectorAll('.wizard-nav button')[0].click(); await tick(80);

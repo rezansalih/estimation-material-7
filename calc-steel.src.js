@@ -71,8 +71,10 @@ window.__calcHandlers.steel = function (ctx) {
   };
   const lapGuard = (r) => {
     if (!Number.isFinite(r.totalLength)) { showError(T.errLapSplice); return false; }
-    results.totalLapLength += r.totalLapLength;
-    results.totalSplices += r.spliceCount;
+    // v124 (user audit): the headline lap totals must scale with the number
+    // of identical members, exactly like the weights and order lengths do.
+    results.totalLapLength += r.totalLapLength * memberQuantity;
+    results.totalSplices += r.spliceCount * memberQuantity;
     return true;
   };
 
@@ -94,7 +96,10 @@ window.__calcHandlers.steel = function (ctx) {
       const spacingWid = parseFloat(document.getElementById(`${selectedElement}-spacing-wid`).value);
       diameterWid = parseFloat(document.getElementById(`${selectedElement}-diameter-wid`).value);
 
-      if ([length, width, spacingLen, diameterLen, spacingWid, diameterWid].some(v => isNaN(v) || v <= 0)) {
+      // v124 (user audit): oversized cover used to slip through spacing
+      // mode and produce zero/negative bar lengths. Both runs must stay
+      // positive after the cover is deducted from both faces.
+      if ([length, width, spacingLen, diameterLen, spacingWid, diameterWid].some(v => isNaN(v) || v <= 0) || coverGrid < 0 || runLen <= 0 || runWid <= 0) {
         showError(T.errSpacingInputs);
         return;
       }
@@ -107,7 +112,7 @@ window.__calcHandlers.steel = function (ctx) {
       barsAlongWidth = Number(document.getElementById(`${selectedElement}-number-wid`).value);
       diameterWid = parseFloat(document.getElementById(`${selectedElement}-diameter-wid-alt`).value);
 
-      if ([length, width, barsAlongLength, diameterLen, barsAlongWidth, diameterWid].some(v => !Number.isFinite(v) || v <= 0) || !Number.isInteger(barsAlongLength) || !Number.isInteger(barsAlongWidth) || runLen <= 0 || runWid <= 0) {
+      if ([length, width, barsAlongLength, diameterLen, barsAlongWidth, diameterWid].some(v => !Number.isFinite(v) || v <= 0) || !Number.isInteger(barsAlongLength) || !Number.isInteger(barsAlongWidth) || coverGrid < 0 || runLen <= 0 || runWid <= 0) {
         showError(T.errNumberInputs);
         return;
       }
@@ -149,7 +154,7 @@ window.__calcHandlers.steel = function (ctx) {
     const numBars = Number(document.getElementById(`${selectedElement}-bars`).value);
     const diameter = parseFloat(document.getElementById(`${selectedElement}-diameter`).value);
 
-    if (!Number.isFinite(length) || !Number.isFinite(numBars) || !Number.isFinite(diameter) || length <= 0 || runLen <= 0 || numBars <= 0 || diameter <= 0 || !Number.isInteger(numBars)) {
+    if (!Number.isFinite(length) || !Number.isFinite(numBars) || !Number.isFinite(diameter) || length <= 0 || coverMain < 0 || runLen <= 0 || numBars <= 0 || diameter <= 0 || !Number.isInteger(numBars)) {
       showError(T.errMainBars);
       return;
     }
@@ -283,6 +288,7 @@ window.__calcHandlers.steel = function (ctx) {
                                 </button>
         </div>
       </div>
+      <div class="limit-warning text-start">${T.trailSteelNote}</div>
       <div class="result-content">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-start">
           ${rows.map(r => `<div class="result-item" data-kind="${r.kind}"${r.hero ? ' data-hero="1"' : ''}><span><strong class="font-semibold block">${r.label}</strong> ${r.value}</span></div>`).join('\n          ')}

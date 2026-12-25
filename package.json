@@ -12,7 +12,7 @@
     "test:ui-nav": "node tests/ui-navigation-check.js",
     "test:mobile-geometry": "node tests/mobile-geometry.playwright.cjs",
     "test:audit": "node tests/audit-deep.mjs",
-    "test:all": "npm test && node tests/viewer-guard-check.js && npm run test:bricks-audit && npm run test:smoke && npm run test:ui-nav",
+    "test:all": "npm test && node tests/viewer-guard-check.js && npm run test:bricks-audit && npm run test:smoke && npm run test:ui-nav && npm run test:ui && npm run test:mobile-geometry",
     "build": "node scripts/build.mjs",
     "build:onefile": "node tests/build-onefile.mjs"
   },

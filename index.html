@@ -289,8 +289,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                     <div><label for="price-block" class="block text-sm font-medium mb-1" data-lang="priceBlock">Block (per piece)</label><input type="text" inputmode="decimal" id="price-block" class="pro-input w-full" min="0" step="any"></div>
                     <div><label for="price-brick" class="block text-sm font-medium mb-1" data-lang="priceBrick">Brick (per piece)</label><input type="text" inputmode="decimal" id="price-brick" class="pro-input w-full" min="0" step="any"></div>
                     <div><label for="price-glue" class="block text-sm font-medium mb-1" data-lang="priceGlue">Glue (per bag)</label><input type="text" inputmode="decimal" id="price-glue" class="pro-input w-full" min="0" step="any"></div>
-                    <div><label for="price-brc" class="block text-sm font-medium mb-1" data-lang="priceBrc">BRC mesh (per piece)</label><input type="text" inputmode="decimal" id="price-brc" class="pro-input w-full" min="0" step="any"></div>
-                    <div><label for="price-formwork" class="block text-sm font-medium mb-1" data-lang="priceFormwork">Formwork (per m²)</label><input type="text" inputmode="decimal" id="price-formwork" class="pro-input w-full" min="0" step="any"></div>
+                                        <div><label for="price-formwork" class="block text-sm font-medium mb-1" data-lang="priceFormwork">Formwork (per m²)</label><input type="text" inputmode="decimal" id="price-formwork" class="pro-input w-full" min="0" step="any"></div>
                 </div>
             </div>
 
@@ -371,15 +370,15 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                         <div id="concrete-dims-inputs" class="grid grid-cols-3 gap-2">
                             <div>
                                 <label id="concrete-length-label" for="concrete-length" class="block text-xs sm:text-sm font-medium" data-lang="length">Length (m)</label>
-                                <input type="text" inputmode="decimal" id="concrete-length" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="L" data-sane="0.3:200:m">
+                                <input type="text" inputmode="decimal" id="concrete-length" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="L" data-lang-placeholder="dimPlaceholderL" data-sane="0.3:200:m">
                             </div>
                             <div>
                                 <label id="concrete-width-label" for="concrete-width" class="block text-xs sm:text-sm font-medium" data-lang="width">Width (m)</label>
-                                <input type="text" inputmode="decimal" id="concrete-width" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="W" data-sane="0.3:200:m">
+                                <input type="text" inputmode="decimal" id="concrete-width" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="W" data-lang-placeholder="dimPlaceholderW" data-sane="0.3:200:m">
                             </div>
                             <div>
                                 <label id="concrete-thickness-label" for="concrete-thickness" class="block text-xs sm:text-sm font-medium" data-lang="thickness">Thickness (m)</label>
-                                <input type="text" inputmode="decimal" id="concrete-thickness" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="T/D" data-sane="0.05:2:m">
+                                <input type="text" inputmode="decimal" id="concrete-thickness" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="T/D" data-lang-placeholder="dimPlaceholderTD" data-sane="0.05:2:m">
                             </div>
                         </div>
 
@@ -405,6 +404,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                 </div>
                                 <select id="concrete-mix-basis" class="pro-input mt-2"><option value="nominal" data-lang="mixModeNominal">Nominal ratio</option><option value="custom" data-lang="mixModeCustom">Custom nominal ratio</option></select>
                                 <div id="concrete-custom-wrap" class="hidden mt-2"><input id="concrete-custom-ratio" data-lang-placeholder="customRatioPlaceholder" class="pro-input" value="1:2:4" placeholder="Custom cement:sand:coarse aggregate ratio"><p class="text-xs opacity-70 mt-1" data-lang="customRatioNote">This is still a nominal loose-volume ratio, not an approved mix design.</p></div>
+                                <p id="concrete-nominal-warning" class="limit-warning" data-lang="trailAssumption">Assumption: the selected ratio is not a certified strength design or approved mix sheet; water and admixtures are excluded.</p>
                             </div>
                             <div id="concrete-dry-factor-wrap">
                                 <label for="concrete-dry-factor" class="block text-sm font-medium" data-lang="dryVolumeFactor">Dry-volume factor (estimate)</label>
@@ -510,15 +510,15 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                             <div class="grid grid-cols-3 gap-2">
                                 <div>
                                     <label class="block text-xs sm:text-sm font-medium" data-lang="wallLength">Length (m)</label>
-                                    <input type="text" inputmode="decimal" id="block-wall-length" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="L" data-sane="0.5:300:m">
+                                    <input type="text" inputmode="decimal" id="block-wall-length" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="L" data-lang-placeholder="dimPlaceholderL" data-sane="0.5:300:m">
                                 </div>
                                 <div>
                                     <label class="block text-xs sm:text-sm font-medium" data-lang="wallHeight">Height (m)</label>
-                                    <input type="text" inputmode="decimal" id="block-wall-height" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="H" data-sane="1:20:m">
+                                    <input type="text" inputmode="decimal" id="block-wall-height" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="H" data-lang-placeholder="dimPlaceholderH" data-sane="1:20:m">
                                 </div>
                                 <div>
                                     <label class="block text-xs sm:text-sm font-medium" data-lang="wallWidth">Width (m)</label>
-                                    <input type="text" inputmode="decimal" id="block-wall-width-input" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="W" data-sane="0.05:1.5:m">
+                                    <input type="text" inputmode="decimal" id="block-wall-width-input" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="W" data-lang-placeholder="dimPlaceholderW" data-sane="0.05:1.5:m">
                                 </div>
                             </div>
                         </div>
@@ -548,6 +548,11 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                     </div>
                                     <div><label class="block text-sm font-medium" data-lang="doorWidth">Door width (m)</label><input type="text" inputmode="decimal" id="block-door-width" min="0" step="0.01" class="pro-input" value="0" data-sane="0.2:6:m"></div>
                                     <div><label class="block text-sm font-medium" data-lang="doorHeight">Door height (m)</label><input type="text" inputmode="decimal" id="block-door-height" min="0" step="0.01" class="pro-input" value="0" data-sane="0.2:6:m"></div>
+                                </div>
+                                <div id="block-openings-thickness-row" class="hidden mb-2">
+                                    <label class="block text-sm font-medium" data-lang="openingsThicknessLabel">Wall thickness for openings (m, optional)</label>
+                                    <input type="text" inputmode="decimal" id="block-openings-thickness" class="pro-input" placeholder="0.20" data-sane="0.05:1.5:m">
+                                    <p class="text-xs text-gray-400 mt-1" data-lang="openingsThicknessHint">Direct m³ mode: openings are deducted × this thickness. Empty = one block/brick width.</p>
                                 </div>
                                 <div id="block-openings-summary" class="text-sm text-gray-400 mb-2"></div>
                             </div>
@@ -705,15 +710,15 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                             <div class="grid grid-cols-3 gap-2">
                                 <div>
                                     <label class="block text-xs sm:text-sm font-medium" data-lang="wallLength">Length (m)</label>
-                                    <input type="text" inputmode="decimal" id="brick-wall-length" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="L" data-sane="0.5:300:m">
+                                    <input type="text" inputmode="decimal" id="brick-wall-length" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="L" data-lang-placeholder="dimPlaceholderL" data-sane="0.5:300:m">
                                 </div>
                                 <div>
                                     <label class="block text-xs sm:text-sm font-medium" data-lang="wallHeight">Height (m)</label>
-                                    <input type="text" inputmode="decimal" id="brick-wall-height" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="H" data-sane="1:20:m">
+                                    <input type="text" inputmode="decimal" id="brick-wall-height" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="H" data-lang-placeholder="dimPlaceholderH" data-sane="1:20:m">
                                 </div>
                                 <div>
                                     <label class="block text-xs sm:text-sm font-medium" data-lang="wallWidth">Width (m)</label>
-                                    <input type="text" inputmode="decimal" id="brick-wall-width-input" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="W" data-sane="0.05:1.5:m">
+                                    <input type="text" inputmode="decimal" id="brick-wall-width-input" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="W" data-lang-placeholder="dimPlaceholderW" data-sane="0.05:1.5:m">
                                 </div>
                             </div>
                         </div>
@@ -743,6 +748,11 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                     </div>
                                     <div><label class="block text-sm font-medium" data-lang="doorWidth">Door width (m)</label><input type="text" inputmode="decimal" id="brick-door-width" min="0" step="0.01" class="pro-input" value="0" data-sane="0.2:6:m"></div>
                                     <div><label class="block text-sm font-medium" data-lang="doorHeight">Door height (m)</label><input type="text" inputmode="decimal" id="brick-door-height" min="0" step="0.01" class="pro-input" value="0" data-sane="0.2:6:m"></div>
+                                </div>
+                                <div id="brick-openings-thickness-row" class="hidden mb-2">
+                                    <label class="block text-sm font-medium" data-lang="openingsThicknessLabel">Wall thickness for openings (m, optional)</label>
+                                    <input type="text" inputmode="decimal" id="brick-openings-thickness" class="pro-input" placeholder="0.20" data-sane="0.05:1.5:m">
+                                    <p class="text-xs text-gray-400 mt-1" data-lang="openingsThicknessHint">Direct m³ mode: openings are deducted × this thickness. Empty = one block/brick width.</p>
                                 </div>
                                 <div id="brick-openings-summary" class="text-sm text-gray-400 mb-2"></div>
                             </div>
@@ -874,6 +884,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                 <option value="beam" data-lang="beam">Beam</option>
                                 <option value="column" data-lang="column">Column</option>
                             </select>
+                            <p id="steel-estimate-warning" class="limit-warning" data-lang="trailSteelNote">Rough quantity estimate only — not structural design or a code-compliance check. Anchorage, hooks, bends, extra zones and stock-bar cutting are not modeled.</p>
                             <!-- v114: one-way slab, staircase, BRC mesh and custom
                                  bars were deleted from "Choose element" by user
                                  request — only footing, beam, column and slab stay. -->
@@ -918,7 +929,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                              </div>
                             
                              <div class="mb-2">
-                                        <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="concreteCover">Concrete Cover (mm)</label><button type="button" class="hint-btn" data-hint="hintCover" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintCover">Concrete between the steel and the outside face — it protects the steel. 40 mm is common.</p>
+                                        <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="concreteCover">Concrete Cover (mm)</label><button type="button" class="hint-btn" data-hint="hintCover" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintCover">Concrete between the steel and the outside face — it protects the steel. 20–50 mm is common depending on the element.</p>
                                         <input type="text" inputmode="decimal" id="footing-cover" class="pro-input w-full" value="50" data-sane="15:120:mm">
                                     </div>
                             <div id="footing-spacing-inputs">
@@ -1021,7 +1032,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                             </div>
                             
                              <div class="mb-2">
-                                        <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="concreteCover">Concrete Cover (mm)</label><button type="button" class="hint-btn" data-hint="hintCover" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintCover">Concrete between the steel and the outside face — it protects the steel. 40 mm is common.</p>
+                                        <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="concreteCover">Concrete Cover (mm)</label><button type="button" class="hint-btn" data-hint="hintCover" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintCover">Concrete between the steel and the outside face — it protects the steel. 20–50 mm is common depending on the element.</p>
                                         <input type="text" inputmode="decimal" id="slab-cover" class="pro-input w-full" value="20" data-sane="15:120:mm">
                                     </div>
                             <div id="slab-spacing-inputs">
@@ -1136,7 +1147,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                              <input type="text" inputmode="decimal" id="beam-depth-dim" class="pro-input w-full" data-sane="100:2500:mm">
                                          </div>
                                          <div>
-                                             <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="concreteCover">Concrete Cover (mm)</label><button type="button" class="hint-btn" data-hint="hintCover" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintCover">Concrete between the steel and the outside face — it protects the steel. 40 mm is common.</p>
+                                             <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="concreteCover">Concrete Cover (mm)</label><button type="button" class="hint-btn" data-hint="hintCover" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintCover">Concrete between the steel and the outside face — it protects the steel. 20–50 mm is common depending on the element.</p>
                                              <input type="text" inputmode="decimal" id="beam-cover" class="pro-input w-full" value="25" data-sane="15:120:mm">
                                          </div>
                                          <div>
@@ -1193,7 +1204,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                             <input type="text" inputmode="decimal" id="column-depth-dim" class="pro-input w-full" data-sane="100:2500:mm">
                                         </div>
                                          <div>
-                                             <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="concreteCover">Concrete Cover (mm)</label><button type="button" class="hint-btn" data-hint="hintCover" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintCover">Concrete between the steel and the outside face — it protects the steel. 40 mm is common.</p>
+                                             <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="concreteCover">Concrete Cover (mm)</label><button type="button" class="hint-btn" data-hint="hintCover" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintCover">Concrete between the steel and the outside face — it protects the steel. 20–50 mm is common depending on the element.</p>
                                              <input type="text" inputmode="decimal" id="column-cover" class="pro-input w-full" value="25" data-sane="15:120:mm">
                                          </div>
                                          <div>
@@ -1306,15 +1317,15 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                 </div>
                             <div>
                                 <label for="earthwork-length" class="block text-xs sm:text-sm font-medium" data-lang="length">Length (m)</label>
-                                <input type="text" inputmode="decimal" id="earthwork-length" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="L" data-sane="0.3:300:m">
+                                <input type="text" inputmode="decimal" id="earthwork-length" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="L" data-lang-placeholder="dimPlaceholderL" data-sane="0.3:300:m">
                             </div>
                             <div>
                                 <label for="earthwork-width" class="block text-xs sm:text-sm font-medium" data-lang="width">Width (m)</label>
-                               <input type="text" inputmode="decimal" id="earthwork-width" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="W" data-sane="0.3:300:m">
+                               <input type="text" inputmode="decimal" id="earthwork-width" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="W" data-lang-placeholder="dimPlaceholderW" data-sane="0.3:300:m">
                             </div>
                             <div>
                                 <label for="earthwork-height" class="block text-xs sm:text-sm font-medium" data-lang="height">Height (m)</label>
-                                <input type="text" inputmode="decimal" id="earthwork-height" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="H" data-sane="0.2:30:m">
+                                <input type="text" inputmode="decimal" id="earthwork-height" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="H" data-lang-placeholder="dimPlaceholderH" data-sane="0.2:30:m">
                             </div>
                        </div>
                        </div>
@@ -1409,7 +1420,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
 
     <!-- Modals -->
     <div id="history-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70 p-4 hidden modal-overlay opacity-0" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
-        <div class="card rounded-lg shadow-xl w-full max-w-md modal-content transform scale-95 flex flex-col max-h-[80vh]" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
+        <div class="card rounded-lg shadow-xl w-full max-w-md modal-content transform scale-95 flex flex-col max-h-[80vh]">
             <div class="p-4 border-b border-gray-700 flex justify-between items-center shrink-0">
                 <div class="flex items-center gap-2">
                     <i data-lucide="clock" class="text-indigo-400"></i>
@@ -1868,7 +1879,7 @@ if ('serviceWorker' in navigator) {
         <p class="vg-note">⚠ <b>This screen is only the file viewer.</b> It cannot run apps, so the estimator can never open here — this is not a problem with your app.</p>
         <p class="vg-action">▶ HOW TO OPEN YOUR APP: open the file <b>material-estimator.html</b> — it carries the whole app inside it and works in any browser, even offline (download it and double-click). Or click the Live Preview panel named “Material Estimator”. Do not open index.html from this file list.</p>
         <div class="vg-lang"><b>English</b>Open material-estimator.html (works in any browser, even offline) or the Live Preview panel named “Material Estimator” to use the estimator — not this file.</div>
-        <div class="vg-lang" dir="rtl" lang="ku"><b>کوردی (بادینی)</b>بۆ بکارئینانا ئەپا هەژمارکەرێ ماددەیا بیناسازیێ، پەنڵا پێشبینینا ڕاستەوخۆ یا “Material Estimator” ڤەکە — نە ئەم فایلە.</div>
+        <div class="vg-lang" dir="rtl" lang="ku"><b>کوردی (بادینی)</b>بۆ بکارئینانا ئەپا هەژمارکەرێ ماددەیا بیناسازیێ، پەنڵا پێشبینینا ڕاستەوخۆ یا “Material Estimator” ڤەکە — نە ئەڤ فایلە.</div>
         <div class="vg-lang" dir="rtl" lang="ku"><b>کوردی (سۆرانی)</b>بۆ بەکارهێنانی ئەپی ژمیرکەری مادەی بیناسازی، پەنڵی پێشبینینی ڕاستەوخۆی “Material Estimator” بکەرەوە — نەک ئەم فایلە.</div>
         <div class="vg-lang" dir="rtl" lang="ar"><b>العربية</b>لاستخدام التطبيق، افتح لوحة المعاينة المباشرة “Material Estimator” — وليس هذا الملف.</div>
         <p class="vg-foot">The file viewer can never load the app's styles and scripts — open material-estimator.html (the whole app lives inside that one file) or use the Live Preview panel.</p>

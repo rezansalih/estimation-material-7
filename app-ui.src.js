@@ -361,6 +361,7 @@
         ? (t('reviewStep', 'Review & calculate'))
         : (t('nextStep', 'Next'));
       if (typeof window.lucide !== 'undefined') window.lucide.createIcons();
+      syncActionBar();
     }
     function go(i) {
       current = Math.max(0, Math.min(stepEls.length - 1, i));
@@ -375,12 +376,57 @@
         if (btn) btn.click();
         return;
       }
+      // v121 bug fix (user report): steel Step 2 could open COMPLETELY BLANK —
+      // #steel-step-2-card stays hidden until an element is chosen, so tapping
+      // Next with no element selected showed only "Step 2 / 2 · Element
+      // Details" and an empty card. Block the advance, show the existing
+      // "Please select an element first." message and focus the selector.
+      var nxtStep = stepEls[current + 1];
+      if (nxtStep && tabEl.id === 'steel' && nxtStep.cardEl && nxtStep.cardEl.id === 'steel-step-2-card') {
+        var sel = doc.getElementById('steel-element-selector');
+        if (sel && !sel.value) {
+          try {
+            var eb = doc.getElementById('error-box'), em = doc.getElementById('error-message');
+            if (eb && em) {
+              em.textContent = t('errSelectElement', 'Please select an element first.');
+              eb.classList.remove('hidden');
+              try { eb.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+            }
+            sel.focus();
+          } catch (e) {}
+          return;
+        }
+      }
       go(current + 1);
     });
     render();
 
-    return { el: wizard, go: go, render: render, count: stepEls.length };
+    // v122 (user improvement): the mobile Calculate bar must not compete
+    // with the wizard's Next button on early steps — syncActionBar() hides it
+    // until the FINAL step, so an accidental tap can never calculate early.
+    function isLast() { return current === stepEls.length - 1; }
+    return { el: wizard, go: go, render: render, count: stepEls.length, isLast: isLast };
   }
+  // v122: hide/show the fixed mobile action bar depending on the ACTIVE
+  // tool's wizard step (called from every wizard render, from tab switches
+  // and from language refreshes).
+  function syncActionBar() {
+    try {
+      var active = doc.querySelector('.tab-btn.tab-active');
+      var tabEl = active ? doc.getElementById(active.dataset.tab) : null;
+      var wiz = tabEl && tabEl.__wizard;
+      var notFinal = !!(wiz && wiz.isLast && !wiz.isLast());
+      body.classList.toggle('wiz-not-final', notFinal);
+    } catch (e) {}
+  }
+  // v122: let the app layer send a wizard back to Step 1 (the Reset button).
+  window.__wizardGoTo = function (tabId, i) {
+    try {
+      var tab = doc.getElementById(tabId);
+      if (tab && tab.__wizard && tab.__wizard.go) tab.__wizard.go(i || 0);
+      syncActionBar();
+    } catch (e) {}
+  };
 
   /* --------------------------------------------------- 6. result hero ---- */
   var VOLUME = /m[\u00b3\u0f33]|ft[\u00b33]|yd[\u00b33]|c\.?f|c\.?y|ltr|l\b/i;
@@ -543,7 +589,7 @@
   // export (which enumerates .result-item) keeps working exactly as before.
   var RESULT_STRINGS = {
     en: { order: 'What to order', more: 'See details', share: 'Share list', copied: 'Copied ✓', listTitle: 'Order list', edit: 'Edit inputs', hide: 'Hide inputs' },
-    ku: { order: 'لیستا کڕینێ', more: 'هویرکارییان ببینە', share: 'لیستێ هاوبەش بکە', copied: 'کۆپی هاتە کرن ✓', listTitle: 'لیستا کڕینێ', edit: 'دەستکاریا زانیارییان', hide: 'ڤەشارتن' },
+    ku: { order: 'لیستا کڕینێ', more: 'هویرکارییان ببینە', share: 'لیستێ هاوبەش بکە', copied: 'هاتە کۆپیکرن ✓', listTitle: 'لیستا کڕینێ', edit: 'دەستکاریا زانیارییان', hide: 'ڤەشارتن' },
     ks: { order: 'لیستی کڕین', more: 'وردەکاری ببینە', share: 'هاوبەشکردنی لیست', copied: 'کۆپی کرا ✓', listTitle: 'لیستی کڕین', edit: 'دەستکاری تێکردنەکان', hide: 'شاردنەوە' },
     ar: { order: 'قائمة الشراء', more: 'عرض التفاصيل', share: 'مشاركة القائمة', copied: 'تم النسخ ✓', listTitle: 'قائمة الشراء', edit: 'تعديل المدخلات', hide: 'إخفاء المدخلات' }
   };
@@ -832,8 +878,15 @@
     });
 
     // v63 micro: quick clear (x) inside text fields so gloved hands can zero them.
+    // v123 (user bug report): numeric inputs (type=text + inputmode since v76)
+    // already live inside .num-field with −/+ steppers — wrapping them again in
+    // .input-clear-wrap broke the flex sizing and squeezed 3 buttons (✕ − +)
+    // into narrow 320–360px screens. Numeric fields keep only their steppers;
+    // plain text fields keep the clear button as before.
     doc.querySelectorAll('input[type="text"], input[type="search"]').forEach(function (el) {
       if (el.readOnly || el.closest('.input-clear-wrap')) return;
+      var im = el.getAttribute('inputmode');
+      if (im === 'decimal' || im === 'numeric' || el.closest('.num-field')) return;
       var wrap = doc.createElement('span');
       wrap.className = 'input-clear-wrap';
       el.parentNode.insertBefore(wrap, el);
@@ -916,13 +969,40 @@
     }
     function gridPlanSVG() {
       var kind = (doc.getElementById('steel-element-selector') || {}).value || 'footing';
-      var L, W, spL, spW, dL, dW;
-      {
-        // v114: stair + one-way previews were deleted with their elements.
-        var pre = kind === 'slab' ? 'slab' : 'footing';
-        L = specNum(pre + '-length') || 3000; W = specNum(pre + '-width') || 2000;
-        spL = specNum(pre + '-spacing-len') || 200; spW = specNum(pre + '-spacing-wid') || 200;
-        dL = specNum(pre + '-diameter-len') || 12; dW = specNum(pre + '-diameter-wid') || 12;
+      // v121 bug fix (user report): footing/slab length + width are typed in
+      // METRES but this diagram divided them straight by the MILLIMETRE
+      // spacing (3 / 150 → 0 → clamped to 1), so the rebar grid collapsed to
+      // a single vertical + horizontal line as soon as real dimensions were
+      // typed. Convert m → mm first and count the bars exactly like the real
+      // calculation does: ceil(L*1000 / spacing) + 1. Also, in Number-of-Bars
+      // mode the diagram now reads number-len / number-wid instead of the
+      // hidden spacing fields (user report).
+      var pre = kind === 'slab' ? 'slab' : 'footing';
+      var Lm = specNum(pre + '-length') || 3, Wm = specNum(pre + '-width') || 2;
+      var L = Lm * 1000, W = Wm * 1000;          // mm, like the spacing fields
+      var dL = specNum(pre + '-diameter-len') || 12, dW = specNum(pre + '-diameter-wid') || 12;
+      var spacingMode = true;
+      try {
+        var chk = doc.querySelector('input[name="' + pre + '-mode"]:checked');
+        if (chk && chk.value === 'number') spacingMode = false;
+      } catch (e) {}
+      var nVert, nHorz, labelTop, labelBottom;
+      var i, n;
+      if (spacingMode) {
+        var spL = specNum(pre + '-spacing-len') || 150, spW = specNum(pre + '-spacing-wid') || 150;
+        // vertical lines run along the width → widthwise bars, distributed
+        // along the length at spacing-wid; horizontal lines = lengthwise
+        // bars, distributed along the width at spacing-len (same as calc).
+        nVert = Math.min(24, Math.max(1, Math.ceil(L / spW) + 1));
+        nHorz = Math.min(24, Math.max(1, Math.ceil(W / spL) + 1));
+        labelTop = '\u00d8' + dL + ' @ ' + spL + ' mm';
+        labelBottom = '\u00d8' + dW + ' @ ' + spW + ' mm';
+      } else {
+        var numL = Math.max(1, Math.round(specNum(pre + '-number-len') || 1));
+        var numW = Math.max(1, Math.round(specNum(pre + '-number-wid') || 1));
+        nVert = Math.min(24, numL); nHorz = Math.min(24, numW);
+        labelTop = numL + '-\u00d8' + dL;
+        labelBottom = numW + '-\u00d8' + dW;
       }
       var boxW = 250, boxH = 128;
       var sc = Math.min(boxW / L, boxH / W);
@@ -930,23 +1010,18 @@
       var x0 = 160 - rw / 2, y0 = 30 + (boxH - rh) / 2;
       var out = svgOpen('rebar grid');
       out += '<rect x="' + x0 + '" y="' + y0 + '" width="' + rw + '" height="' + rh + '" rx="3" class="spec-concrete"></rect>';
-      var i, n;
-      if (spL > 0) {
-        n = Math.min(24, Math.max(1, Math.round(L / spL)));
-        for (i = 1; i <= n; i++) {
-          var gx = x0 + rw * i / (n + 1);
-          out += '<line x1="' + gx + '" y1="' + (y0 + 2) + '" x2="' + gx + '" y2="' + (y0 + rh - 2) + '" class="spec-bar-line"></line>';
-        }
+      n = nVert;
+      for (i = 1; i <= n; i++) {
+        var gx = x0 + rw * i / (n + 1);
+        out += '<line x1="' + gx + '" y1="' + (y0 + 2) + '" x2="' + gx + '" y2="' + (y0 + rh - 2) + '" class="spec-bar-line"></line>';
       }
-      if (spW > 0) {
-        n = Math.min(24, Math.max(1, Math.round(W / spW)));
-        for (i = 1; i <= n; i++) {
-          var gy = y0 + rh * i / (n + 1);
-          out += '<line x1="' + (x0 + 2) + '" y1="' + gy + '" x2="' + (x0 + rw - 2) + '" y2="' + gy + '" class="spec-bar-line alt"></line>';
-        }
+      n = nHorz;
+      for (i = 1; i <= n; i++) {
+        var gy = y0 + rh * i / (n + 1);
+        out += '<line x1="' + (x0 + 2) + '" y1="' + gy + '" x2="' + (x0 + rw - 2) + '" y2="' + gy + '" class="spec-bar-line alt"></line>';
       }
-      out += specText(160, 16, '\u00d8' + dL + ' @ ' + spL + ' mm');
-      out += specText(160, 182, '\u00d8' + dW + ' @ ' + spW + ' mm');
+      out += specText(160, 16, labelTop);
+      out += specText(160, 182, labelBottom);
       out += '</svg>';
       return out;
     }
@@ -1017,7 +1092,7 @@
     }
     // Sync straight away (same tick) and once more after the app's own handler
     // has swapped the active tab, so the nav is correct either way.
-    doc.addEventListener('click', function () { syncNav(); setTimeout(syncNav, 0); });
+    doc.addEventListener('click', function () { syncNav(); setTimeout(syncNav, 0); setTimeout(syncActionBar, 0); });
     syncNav();
 
     // Re-read every string when the language changes (applyTranslations runs first).
@@ -1028,6 +1103,7 @@
       });
       WIZARDS.forEach(function (w) { w.render(); });
       syncNav();
+      syncActionBar();
     }
     doc.addEventListener('change', function (e) {
       if (e.target && e.target.id !== 'language-selector') return;

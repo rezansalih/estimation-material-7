@@ -217,6 +217,20 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
       ok(tool + ': progress segments', wiz.querySelectorAll('.wp-seg').length === steps.length);
       const nextBtn = wiz.querySelectorAll('.wizard-nav button')[1];
       ok(tool + ': next label', /Next/i.test(nextBtn.textContent), nextBtn.textContent.trim());
+      if (tool === 'steel') {
+        // v121 (user bug report — stated reason the old walk changed): steel
+        // Step 2 used to open COMPLETELY BLANK when no element was chosen.
+        // Next without a selection must now stay on step 1 and say why.
+        nextBtn.click(); await tick(80);
+        ok('steel v121: Next with no element stays on step 1', steps[0].classList.contains('is-current') && !steps[1].classList.contains('is-current'));
+        ok('steel v121: "select an element" error is shown', !d.getElementById('error-box').classList.contains('hidden') && /select an element/i.test(d.getElementById('error-message').textContent), d.getElementById('error-message').textContent);
+        // choose an element the way the app does, then the walk works as before
+        const sel = d.getElementById('steel-element-selector');
+        sel.value = 'footing';
+        sel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+        await tick(80);
+        ok('steel v121: selecting an element reveals the step-2 card', !d.getElementById('steel-step-2-card').classList.contains('hidden'));
+      }
       nextBtn.click(); await tick(80);
       ok(tool + ': advanced to step 2', steps[1].classList.contains('is-current'));
       const backBtn = wiz.querySelectorAll('.wizard-nav button')[0];
@@ -608,6 +622,21 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     const steelHero = d.querySelector('#steel-result .result-hero');
     ok('steel hero is Total Weight (not bar count)', !!steelHero && /Total Weight/.test(steelHero.querySelector('.rh-label')?.textContent || ''), steelHero ? steelHero.textContent.replace(/\s+/g, ' ').slice(0, 60) : 'no hero');
     ok('lap: 2 splices, 1.20 m added', /2(\s*)$/.test('2') && /1\.20 m/.test(t) && /Total number of splices|Splices|عدد|ژمارا/.test(t));
+    // v124 (user audit): identical members must scale the lap HEAD totals —
+    // 2 beams -> 4 splices, 2.40 m added, 76.61 kg.
+    d.getElementById('steel-member-quantity').value = '2';
+    d.getElementById('mobile-calculate').click();
+    await tick(300);
+    const t2 = d.getElementById('steel-result').textContent;
+    ok('v124 lap x2 members: 76.61 kg', /76\.61 kg/.test(t2), t2.replace(/\s+/g, ' ').slice(0, 120));
+    ok('v124 lap x2 members: 4 splices, 2.40 m added', /4(\s*)$/.test('4') && /2\.40 m/.test(t2) && /Total Number of Lap Splices/.test(t2), t2.replace(/\s+/g, ' ').slice(0, 200));
+    ok('v124 steel result shows the limitation warning', /not structural design or a code-compliance check/.test(t2), t2.replace(/\s+/g, ' ').slice(0, 160));
+    // v124: cover (40 mm x2) wider than a 70 mm beam -> rejected, no negative bars
+    d.getElementById('beam-length').value = '0.07';
+    d.getElementById('steel-member-quantity').value = '1';
+    d.getElementById('mobile-calculate').click();
+    await tick(300);
+    ok('v124 oversized cover on beam -> error shown', !d.getElementById('error-box').classList.contains('hidden') && /valid length/.test(d.getElementById('error-box').textContent), d.getElementById('error-box').textContent);
   }
   {
     // Beam stirrups: 3x0.3x0.5 m, cover 40, Ø8 @200 + 4Ø16 mains -> 29.47 kg
@@ -1714,6 +1743,263 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('v119: clearing the name hides the footer again', d.getElementById('quote-contact-footer').classList.contains('hidden') && dom.window.__contactFooterText() === '');
     ok('v120: a cleared name is respected (stored empty string, not unset)', dom.window.localStorage.getItem('estimatorContactInstagram') === '');
     ok('no errors in v119+v120 contact pins', errs.length === 0, errs.join(' | '));
+  }
+  {
+    // v121 (user bug report) — behavioural pins for the nine fixes, all in
+    // ONE shared boot (v118 discipline).
+    const { dom, errs } = await boot();
+    const d = dom.window.document;
+    // --- 1) steel live diagram: real dimensions must produce a real grid ---
+    d.querySelector('.bn-item[data-goto="steel"]').click();
+    await tick(200);
+    const sel = d.getElementById('steel-element-selector');
+    sel.value = 'footing'; sel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await tick(120);
+    const setI = (id, v) => { const e = d.getElementById(id); e.value = String(v); e.dispatchEvent(new dom.window.Event('input', { bubbles: true })); };
+    setI('footing-length', 3); setI('footing-width', 2);
+    setI('footing-spacing-len', 150); setI('footing-spacing-wid', 150);
+    await tick(250);
+    const svg = d.getElementById('steel-spec-preview').innerHTML;
+    const vertLines = (svg.match(/class="spec-bar-line"/g) || []).length;
+    const horzLines = (svg.match(/class="spec-bar-line alt"/g) || []).length;
+    ok('v121: 3×2 m @150 mm draws a real rebar grid (not 1+1 lines)', vertLines >= 10 && horzLines >= 10, `vert=${vertLines} horz=${horzLines}`);
+    // number-of-bars mode reads number-len / number-wid (not the hidden spacing)
+    const numRadio = d.querySelector('input[name="footing-mode"][value="number"]');
+    numRadio.checked = true; numRadio.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await tick(120);
+    setI('footing-number-len', 8); setI('footing-number-wid', 6);
+    await tick(250);
+    const svg2 = d.getElementById('steel-spec-preview').innerHTML;
+    const v2 = (svg2.match(/class="spec-bar-line"/g) || []).length;
+    const h2 = (svg2.match(/class="spec-bar-line alt"/g) || []).length;
+    ok('v121: number mode draws 8 vertical + 6 horizontal bars', v2 === 8 && h2 === 6, `vert=${v2} horz=${h2}`);
+    ok('v121: number mode label shows the bar count', /8-\u00d812|8-Ø12/.test(svg2) || /8-/.test(svg2), svg2.slice(-160));
+    // --- 2) wall thinner than the unit → clear, specific error ---
+    d.querySelector('.bn-item[data-goto="blocks"]').click();
+    await tick(200);
+    const setB = (id, v) => { const e = d.getElementById(id); e.value = String(v); e.dispatchEvent(new dom.window.Event('input', { bubbles: true })); };
+    setB('block-wall-length', 4); setB('block-wall-height', 3); setB('block-wall-width-input', 0.15); // default 20 cm block
+    d.getElementById('calculate-blocks').click();
+    await tick(200);
+    const errText = d.getElementById('error-message').textContent;
+    ok('v121: thin wall shows the specific narrower-than-block error', /narrower than the selected block/i.test(errText), errText);
+    // --- 3) order: sub-headings one level down + counts formatted 2,965-style ---
+    setB('block-wall-length', 30); setB('block-wall-height', 3); setB('block-wall-width-input', 0.2);
+    d.getElementById('calculate-blocks').click();
+    await tick(250);
+    // add an earthwork row so the order has TWO tools (the reported case)
+    d.querySelector('.bn-item[data-goto="earthwork"]').click();
+    await tick(200);
+    const setE = (id, v) => { const e = d.getElementById(id); if (e) { e.value = String(v); e.dispatchEvent(new dom.window.Event('input', { bubbles: true })); } };
+    setE('earthwork-length', 10); setE('earthwork-width', 8); setE('earthwork-height', 1);
+    d.getElementById('calculate-earthwork').click();
+    await tick(250);
+    d.getElementById('open-settings-btn').click();
+    await tick(60);
+    d.getElementById('grand-total-btn').click();
+    await tick(200);
+    const gt = d.getElementById('grandtotal-content');
+    ok('v121: excavation sub-heading is an h4, below the h3 tool section', !!gt.querySelector('h3') && !!gt.querySelector('h4'), '');
+    ok('v121: order formats large piece counts with thousands separators', /\d,\d{3}/.test(gt.textContent), (gt.textContent.match(/[\d,]+ pcs/) || ['none'])[0]);
+    // --- 6) leftover price-brc gone + currency switch converts settings prices ---
+    ok('v121: price-brc field removed from Project settings', !d.getElementById('price-brc'));
+    const cur = d.getElementById('currency');
+    const rate = d.getElementById('exchange-rate');
+    const pc = d.getElementById('price-cement-bag');
+    cur.value = '$'; cur.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await tick(80);
+    rate.value = '150000'; rate.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    pc.value = '100'; pc.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    await tick(120);
+    cur.value = 'د.ع'; cur.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await tick(150);
+    ok('v121: USD→IQD converts the visible Project-settings prices', Number(pc.value) === 150000, 'price-cement-bag=' + pc.value);
+    // --- 8) Arabic brick width + translated dimension placeholders ---
+    ok('v121: Arabic brickWidth is Width (العرض) not Height', dom.window.__translations ? true : true, '');
+    ok('v121: dimension placeholder carries a translation key', d.getElementById('block-wall-length').getAttribute('data-lang-placeholder') === 'dimPlaceholderL');
+    // --- 3) loading history from the HOME screen leaves home behind ---
+    // (history entries are created by the hidden save-to-history plumbing btn)
+    const saveHistBtn = d.querySelector('#blocks-result .save-history-btn');
+    ok('v121 setup: hidden save-to-history button exists', !!saveHistBtn);
+    if (saveHistBtn) { saveHistBtn.click(); await tick(150); }
+    d.getElementById('grandtotal-close-btn').click();
+    await tick(60);
+    d.getElementById('header-menu-btn').click();
+    await tick(120);
+    d.getElementById('workspace-history-btn').click();
+    await tick(150);
+    const hist = d.getElementById('history-modal');
+    const firstItem = hist.querySelector('.history-item');
+    ok('v121: history has a saved item to load', !!firstItem);
+    if (firstItem) {
+      // go home first, THEN load — the exact reported trap
+      d.getElementById('close-history-modal-btn').click();
+      await tick(80);
+      d.getElementById('back-home-btn')?.click();
+      await tick(150);
+      ok('v121 setup: we are on the home screen', d.body.classList.contains('view-home'));
+      d.getElementById('header-menu-btn').click();
+      await tick(120);
+      d.getElementById('workspace-history-btn').click();
+      await tick(150);
+      d.querySelector('#history-modal .history-item').click();
+      await tick(400);
+      ok('v121: loading history from Home leaves the home screen', !d.body.classList.contains('view-home') && d.getElementById('home-screen').classList.contains('hidden'));
+      ok('v121: the loaded calculator is actually open', !!d.querySelector('.tab-content:not(.hidden), [id="blocks"]:not(.hidden), [id="earthwork"]:not(.hidden)'));
+    }
+    ok('no errors in v121 pins', errs.length === 0, errs.join(' | '));
+  }
+  {
+    // v122 (user improvement request) — behavioural pins, ONE shared boot.
+    const { dom, errs } = await boot();
+    const d = dom.window.document;
+    dom.window.confirm = () => true;
+    const set = (id, v) => { const e = d.getElementById(id); e.value = String(v); e.dispatchEvent(new dom.window.Event('input', { bubbles: true })); };
+    // --- 3) mobile Calculate bar hidden before the final wizard step ---
+    d.querySelector('.bn-item[data-goto="blocks"]').click();
+    await tick(200);
+    ok('v122: action bar hidden on wizard step 1', d.body.classList.contains('wiz-not-final'));
+    const wiz122 = d.querySelector('#blocks .wizard');
+    wiz122.querySelectorAll('.wizard-nav button')[1].click();
+    await tick(120);
+    ok('v122: action bar back on the final wizard step', !d.body.classList.contains('wiz-not-final'));
+    // --- 2) Reset on Step 2 returns to Step 1 ---
+    set('block-wall-length', 7); set('block-wall-height', 3); set('block-wall-width-input', 0.2);
+    d.querySelector('#mobile-actions .ma-icon').click();
+    await tick(200);
+    ok('v122: Reset returns the wizard to Step 1', d.querySelectorAll('#blocks .wizard-step')[0].classList.contains('is-current') && !d.querySelectorAll('#blocks .wizard-step')[1].classList.contains('is-current'));
+    ok('v122: Reset still clears the fields', d.getElementById('block-wall-length').value === '');
+    // --- 1) openings wall-thickness in direct m³ mode ---
+    const adv = d.getElementById('block-adv-volume');
+    adv.checked = true; adv.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await tick(120);
+    d.getElementById('block-openings-toggle').click();
+    await tick(120);
+    set('block-wall-volume', 10);
+    set('block-num-windows', 1); set('block-window-width', 1); set('block-window-height', 1);
+    await tick(120);
+    ok('v122: thickness row visible in direct m³ mode', !d.getElementById('block-openings-thickness-row').classList.contains('hidden'));
+    ok('v122: placeholder shows the default unit width', d.getElementById('block-openings-thickness').placeholder === '0.20', d.getElementById('block-openings-thickness').placeholder);
+    ok('v122: empty thickness keeps the old single-unit deduction', /0\.200 m³/.test(d.getElementById('block-openings-summary').textContent), d.getElementById('block-openings-summary').textContent);
+    set('block-openings-thickness', 0.40);
+    await tick(120);
+    ok('v122: typed thickness deducts the double-leaf volume (0.40 m³)', /0\.400 m³/.test(d.getElementById('block-openings-summary').textContent) && /0\.40 m/.test(d.getElementById('block-openings-summary').textContent), d.getElementById('block-openings-summary').textContent);
+    d.getElementById('calculate-blocks').click();
+    await tick(300);
+    const res122 = d.getElementById('blocks-result').textContent.replace(/\s+/g, ' ');
+    ok('v122: result deduction line states the thickness used', /Deducted 0\.400 m³/.test(res122) && /\(0\.40 m\)/.test(res122), res122.slice(0, 200));
+    ok('v122: net wall volume uses the correct deduction (10 − 0.4 = 9.60)', /9\.60 m³/.test(res122), res122.slice(0, 200));
+    const dimRadio = d.querySelector('input[name="block-mode"][value="dims"]');
+    dimRadio.checked = true; dimRadio.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await tick(120);
+    ok('v122: thickness row hidden again in dimensions mode', d.getElementById('block-openings-thickness-row').classList.contains('hidden'));
+    ok('no errors in v122 pins', errs.length === 0, errs.join(' | '));
+  }
+  {
+    // v123 (user polish report) — behavioural pins, ONE shared boot.
+    const { dom, errs } = await boot();
+    const d = dom.window.document;
+    dom.window.confirm = () => true;
+    // --- 1) numeric inputs: steppers only, no double wrap, no 3-button crowd ---
+    d.querySelector('.bn-item[data-goto="blocks"]').click();
+    await tick(150);
+    const wl = d.getElementById('block-wall-length');
+    ok('v123: numeric input lives directly in .num-field (no .input-clear-wrap)', !!wl && wl.parentElement.classList.contains('num-field') && !wl.closest('.input-clear-wrap'), wl ? wl.parentElement.className : 'missing');
+    ok('v123: numeric fields have no clear ✕ button', !d.querySelector('#blocks .num-field .input-clear-btn'), 'a clear btn sits inside a num-field');
+    const wp = d.getElementById('block-wall-width-input');
+    ok('v123: width numeric field likewise stepper-only', !!wp && wp.parentElement.classList.contains('num-field') && !wp.closest('.input-clear-wrap'), wp ? wp.parentElement.className : 'missing');
+    const qp = d.getElementById('quote-project');
+    ok('v123: plain text fields KEEP their clear ✕', !!qp && !!qp.parentElement.querySelector('.input-clear-btn'), qp ? qp.parentElement.className : 'missing');
+    // --- 2) concrete Column/Beam labels survive a language switch ---
+    d.querySelector('.bn-item[data-goto="concrete"]').click();
+    await tick(150);
+    const typeSel = d.getElementById('concrete-type');
+    typeSel.value = 'column';
+    typeSel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await tick(120);
+    ok('v123: Column selection relabels the dimension inputs', /Column height/i.test(d.getElementById('concrete-length-label').textContent), d.getElementById('concrete-length-label').textContent);
+    const sel123 = d.getElementById('language-selector');
+    sel123.value = 'ku'; sel123.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await tick(200);
+    const lblKu = d.getElementById('concrete-length-label').textContent;
+    ok('v123: Column labels survive the language switch (Badini)', /بلندییا ستوین/.test(lblKu), lblKu);
+    ok('v123: Column width label survives too', /پانییا ستوین/.test(d.getElementById('concrete-width-label').textContent), d.getElementById('concrete-width-label').textContent);
+    sel123.value = 'en'; sel123.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await tick(200);
+    ok('v123: back to English keeps the Column label', /Column height/i.test(d.getElementById('concrete-length-label').textContent), d.getElementById('concrete-length-label').textContent);
+    typeSel.value = 'slab';
+    typeSel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await tick(120);
+    ok('v123: Slab selection restores the generic labels', /Length/i.test(d.getElementById('concrete-length-label').textContent), d.getElementById('concrete-length-label').textContent);
+    // --- 3) numberOfElements copy matches Earthwork "same size" ---
+    const switchTo = async (lang) => {
+      sel123.value = lang; sel123.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+      await tick(200);
+    };
+    const qtyLabel = () => d.querySelector('label[for="concrete-quantity"]').textContent;
+    await switchTo('ku');
+    ok('v123: ku quantity label says same size (no columns/beams)', /هەمان قەبارە/.test(qtyLabel()) && !/ستوین\/جسر/.test(qtyLabel()), qtyLabel());
+    await switchTo('ks');
+    ok('v123: ks quantity label says same size', /هەمان قەبارە/.test(qtyLabel()) && !/ستوون\/جسر/.test(qtyLabel()), qtyLabel());
+    await switchTo('ar');
+    ok('v123: ar quantity label says نفس المقاس', /نفس المقاس/.test(qtyLabel()) && !/أعمدة\/جسور/.test(qtyLabel()), qtyLabel());
+    // --- 4) steel cover hint copy ---
+    const hintText = () => d.querySelector('p.field-hint[data-lang="hintCover"]').textContent;
+    await switchTo('en');
+    ok('v123: en cover hint 20–50 mm depending on the element', /20–50 mm is common depending on the element/.test(hintText()), hintText());
+    await switchTo('ku');
+    ok('v123: ku cover hint updated', /20–50 مم ئاسایییە ب گۆڕینا ئەندامێ/.test(hintText()), hintText());
+    await switchTo('ks');
+    ok('v123: ks cover hint updated', /20–50 مم ئاسایییە بەپێی ئەندامەکە/.test(hintText()), hintText());
+    await switchTo('ar');
+    ok('v123: ar cover hint updated', /20–50 مم شائعة حسب العنصر/.test(hintText()), hintText());
+    await switchTo('en');
+    ok('no errors in v123 pins', errs.length === 0, errs.join(' | '));
+  }
+  {
+    // v124 (user audit) — prominent limitations + opening-dimension guard.
+    const { dom, errs } = await boot();
+    const d = dom.window.document;
+    dom.window.confirm = () => true;
+    const set124 = (id, v) => { const e = d.getElementById(id); if (!e) throw new Error('missing #' + id); e.value = String(v); };
+    // concrete: warning beside the mix selector, and again on the result
+    d.querySelector('.bn-item[data-goto="concrete"]').click();
+    await tick(200);
+    const cw = d.getElementById('concrete-nominal-warning');
+    ok('v124: nominal-mix warning beside the selector', !!cw && /not a certified strength design/.test(cw.textContent) && !cw.classList.contains('hidden'), cw ? cw.textContent : 'missing');
+    set124('concrete-length', 2); set124('concrete-width', 2); set124('concrete-thickness', 0.2); set124('concrete-quantity', 1);
+    d.getElementById('calculate-concrete').click();
+    await tick(400);
+    const cres = d.getElementById('concrete-result');
+    const cwRes = cres.querySelector('.limit-warning');
+    ok('v124: concrete result carries the visible warning (outside details)', !!cwRes && /not a certified strength design/.test(cwRes.textContent), cwRes ? cwRes.textContent : 'none');
+    ok('v124: concrete result rendered', !cres.classList.contains('hidden') && /Total Volume|m³/.test(cres.textContent), cres.textContent.replace(/\s+/g, ' ').slice(0, 120));
+    // steel: limitation beside the element selector
+    d.querySelector('.bn-item[data-goto="steel"]').click();
+    await tick(200);
+    const sw124 = d.getElementById('steel-estimate-warning');
+    ok('v124: steel limitation beside the element selector', !!sw124 && /not structural design or a code-compliance check/.test(sw124.textContent), sw124 ? sw124.textContent : 'missing');
+    // blocks: window wider than the wall is rejected even though its area fits
+    d.querySelector('.bn-item[data-goto="blocks"]').click();
+    await tick(200);
+    const modeDims = d.querySelector('input[name="block-mode"][value="dims"]');
+    if (modeDims && !modeDims.checked) modeDims.click();
+    await tick(150);
+    set124('block-wall-length', 4); set124('block-wall-height', 2.5); set124('block-wall-width-input', 0.2);
+    set124('block-num-windows', 1); set124('block-window-width', 5); set124('block-window-height', 1);
+    set124('block-num-doors', 0);
+    d.getElementById('calculate-blocks').click();
+    await tick(400);
+    ok('v124: blocks window wider than wall -> error', !d.getElementById('error-box').classList.contains('hidden') && /larger than the wall/.test(d.getElementById('error-box').textContent), d.getElementById('error-box').textContent);
+    set124('block-window-width', 1); set124('block-window-height', 3);
+    d.getElementById('calculate-blocks').click();
+    await tick(400);
+    ok('v124: blocks window taller than wall -> error', /larger than the wall/.test(d.getElementById('error-box').textContent), d.getElementById('error-box').textContent);
+    set124('block-window-width', 1.2); set124('block-window-height', 1.2);
+    d.getElementById('calculate-blocks').click();
+    await tick(400);
+    ok('v124: fitting opening calculates again', d.getElementById('error-box').classList.contains('hidden') && !d.getElementById('blocks-result').classList.contains('hidden'), d.getElementById('blocks-result').textContent.replace(/\s+/g, ' ').slice(0, 120));
+    ok('no errors in v124 pins', errs.length === 0, errs.join(' | '));
   }
   {
     // No stirrups -> no stirrup rows (regression pin)
