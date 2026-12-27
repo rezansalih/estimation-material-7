@@ -29,6 +29,12 @@
     if (mode === 'volume') {
       wetVolume = Number(input.totalVolume);
       if (!finitePositive(wetVolume)) return { ok: false, error: 'invalidTotalVolume' };
+    } else if (type === 'column' && input.shape === 'circular') {
+      // v143: circular column — pi * r^2 * height (diameter + height fields).
+      const diameter = Number(input.diameter);
+      const height = Number(input.height);
+      if (![diameter, height].every(finitePositive)) return { ok: false, error: 'invalidDimensions' };
+      wetVolume = Math.PI * Math.pow(diameter / 2, 2) * height * quantity;
     } else {
       const length = Number(input.length);
       const width = Number(input.width);

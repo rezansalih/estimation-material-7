@@ -139,7 +139,7 @@ ok('no page errors', errors.length === 0, errors.join(' | '));
     d.getElementById('calculate-bricks').click();
     const txt = d.getElementById('bricks-result').textContent.replace(/\s+/g, ' ');
     ok('result rendered', !d.getElementById('bricks-result').classList.contains('hidden'));
-    ok('bricks = 1,483', txt.includes('1,483'), txt.slice(0, 90));
+    ok('bricks = 1,481 (v147)', txt.includes('1,481'), txt.slice(0, 90));
     // Enter key in a field runs the calculation (v79)
     set('brick-wall-height', 4);
     d.getElementById('brick-wall-height').dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));

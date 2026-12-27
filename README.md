@@ -1202,6 +1202,79 @@ Root cause: on the user's mobile path, separate image FILE requests fail
 
 No calculation logic changed. Test pins updated with stated reason (v117).
 
+## v147 — Masonry counts reset to the standard market rates (2026-10-14)
+
+Per the user ("reset my formula app with that detail"): block and brick
+ORDER counts now use the simple market rule instead of deriving from the
+selected unit's face size:
+- Blocks: 12 per m² per leaf.
+- Bricks: 47 per m² per leaf (12 cm wall = 47/m²; 24 cm double leaf = 94/m²).
+- Net area = gross wall area − openings; then the one global wastage %
+  applies (default 5%).
+
+Examples now reproduced exactly: 4×3 m wall → 152 blocks; same wall in
+12 cm bricks → 593 bricks; 6×3 m with a 2 m² door → 202 blocks; 4×5 m
+room (height 3 m) with door + window of 2 m² each → 630 blocks; 20×2 m
+fence → 504 blocks.
+
+Mortar, cement and sand volumes are unchanged: they still come from the
+joint-based envelope calculation (wall volume − units − cavity gap) using
+the unit's own dimensions, so mortar quantities for standard units match
+the previous version, and large-face (600 mm) block types stay valid
+instead of failing. The trail note wording ×4 now states the standard
+rate. Test pins that encoded the old geometric counts were updated with
+this stated reason (1483→1481, 495→494, 122→126, 366→378, 47.06→47/m²).
+
+## v146 — By Area mode for blocks + bricks (2026-10-14)
+
+Per the user: a "By Area / Direct m²" tick beside Advanced/Direct m³ in
+both masonry tools. Tick it and the inputs are just gross wall area +
+thickness; openings deduct by area through the shared openings editor.
+Area x thickness enters the same downstream path as Dimensions mode, so
+counts match an equal dims wall. Dimensions and Direct m³ unchanged.
+
+## v145 — mixer trucks in the concrete session table (2026-10-14)
+
+Per the user: the session table gained a "Ready-mix mixer trucks"
+column showing the same load text as the result (e.g. "3 × 8 m³
+(17 m³)"; "N/A" when no truck capacity is set). Footer colspan
+adjusted. No calculation changed.
+
+## v144 — circular column fields start empty (2026-10-14)
+
+Per the user: the circular-column Diameter/Height inputs no longer come
+prefilled (0.5 / 3); they start empty like the LxWxT fields until typed.
+
+## v143 — circular columns (2026-10-14)
+
+Per the Arabic example: choosing Column now offers Rectangular /
+Circular. Circular takes Diameter (m) + Height (m) instead of
+LxWxT; wet volume = pi x r^2 x h x quantity, formwork = pi x D x h.
+Session description reads "Ø0.5 × 3 m". Rectangular unchanged.
+
+## v142 — ready-mix mixer trucks in the concrete result (2026-10-14)
+
+Per the user's Arabic ready-mix example: the concrete result now shows
+how many mixer trucks to order. Order volume = wet volume × (1 +
+wastage), rounded UP to whole m³; trucks = ceil(order / capacity), with
+an editable "Ready-mix truck capacity (m³)" field (default 8, per the
+example's 6–9 m³ range). The row appears in "What to order" and in the
+calculation trail. Site-mix quantities (bags/sand/aggregate) unchanged.
+
+## v141 — ku بان/جوری wording, RTL order-row fix, fuller session tables (2026-10-14)
+
+Per the user's screenshots: (1) Badini (ku) slab word تەختە → بان in all
+slab-sense strings (BRC mesh sheets keep تەختە); the steel selector label
+جورێ ئەندامی → جوری and placeholder ئەندام هەلبژێرە… → جوری هەلبژێرە….
+(2) "What to order" rows in RTL languages no longer jumble weight/bar
+count: the organiser's <bdi> wrap keyed on `querySelector('bdi')`, which
+found the Ø label's bdi inside <strong> and skipped wrapping the value;
+now it checks direct children and sets dir="ltr". (3) Session tables show
+all results: steel gained Bars (Ø×count per diameter + stock length) and
+Total Length columns; concrete gained a Formwork Area column ('N/A' when
+none). Blocks/bricks/earthwork already showed their quantities. No
+calculation changed.
+
 ## v140 — concrete nominal-mix warning removed (2026-10-14)
 
 Same treatment as the steel note (v139), per the user's confirmation: the

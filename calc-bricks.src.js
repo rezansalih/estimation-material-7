@@ -98,6 +98,27 @@ window.__calcHandlers.bricks = function (ctx) {
                         hasOpenings = true;
                         totalOpeningVolumeForDisplay = describeOpenings(op);
                     }
+                } else if (mode === 'area') {
+                    // v146 (user request): by-area mode — gross area x thickness,
+                    // openings deducted by area via the shared openings editor,
+                    // then the same downstream path as dimensions mode.
+                    const grossArea = Number(document.getElementById('brick-wall-area')?.value);
+                    const areaThick = Number(document.getElementById('brick-area-thickness')?.value);
+                    if (!Number.isFinite(grossArea) || grossArea <= 0 || !Number.isFinite(areaThick) || areaThick <= 0) {
+                        showError(T.errDimsWallWidth);
+                        return;
+                    }
+                    length = null; height = null;
+                    dimsWallWidth = areaThick;
+                    const op = readOpenings(areaThick);
+                    if (!op) return;
+                    totalWallVolume = grossArea * areaThick - op.volume;
+                    if (!Number.isFinite(totalWallVolume) || totalWallVolume <= 0) {
+                        showError(T.errOpeningExceeds);
+                        return;
+                    }
+                    hasOpenings = op.volume > 0;
+                    if (hasOpenings) totalOpeningVolumeForDisplay = describeOpenings(op);
                 } else if (mode === 'dims') {
                     const wallWidth = parseFloat(document.getElementById('brick-wall-width-input').value);
                     length = parseFloat(document.getElementById('brick-wall-length').value);
@@ -149,7 +170,7 @@ window.__calcHandlers.bricks = function (ctx) {
                 // 1, the bricks' volume exceeded the wall volume and the mortar
                 // went negative, showing the misleading "fill in all required
                 // fields" error for perfectly valid numbers. Say what is wrong.
-                if ((mode === 'dims' || volumeWallThicknessM) && wallThicknessM < brickWidthM - 1e-9) {
+                if ((mode === 'dims' || mode === 'area' || volumeWallThicknessM) && wallThicknessM < brickWidthM - 1e-9) {
                     showError(T.errWallNarrowerBrick);
                     return;
                 }
@@ -157,14 +178,18 @@ window.__calcHandlers.bricks = function (ctx) {
                 const leaves = (mode === 'volume' && !volumeWallThicknessM) ? 1 : Math.max(1, Math.min(Math.round(wallThicknessM / (brickWidthM + mortarThicknessM)), leavesFit)); // v130: typed volume thickness derives leaves like dims (collar joint stays mortar, not bricks)
                 const netWallArea = totalWallVolume / wallThicknessM;
                 const unitFaceArea = (brickLengthM + mortarThicknessM) * (brickHeightM + mortarThicknessM);
-                bricksNeededUnwasted = (netWallArea / unitFaceArea) * leaves;
-                // Per m2 of WALL FACE (all leaves), so bricksPerM2 x face area = bricks required.
-                const bricksPerM2 = leaves / unitFaceArea;
+                // v147 (user-directed formula reset): 47 bricks per m² per leaf
+                // (12 cm wall = 47, 24 cm double leaf = 94), plus wastage.
+                // Mortar still uses the joint-based count (see blocks caclc note).
+                bricksNeededUnwasted = netWallArea * 47 * leaves;
+                // Per m2 of WALL FACE (all leaves): the standard rate above.
+                const bricksPerM2 = 47 * leaves;
+                const mortarBricksUnwasted = (netWallArea / unitFaceArea) * leaves;
                 // v79: width not covered by the leaves (cavity/insulation) is not mortar
                 const wallGapM = Math.max(0, wallThicknessM - (leaves * brickWidthM + (leaves - 1) * mortarThicknessM)); // v129: joints only BETWEEN leaves
                 const wallGapVolume = (totalWallVolume / wallThicknessM) * wallGapM;
                 if (includeMortar) {
-                    mortarVolumeNet = totalWallVolume - (bricksNeededUnwasted * singleBrickVolume) - wallGapVolume;
+                    mortarVolumeNet = totalWallVolume - (mortarBricksUnwasted * singleBrickVolume) - wallGapVolume;
                     if (mortarVolumeNet < -1e-9) { showError(T.errRequiredFields); return; }
                     mortarVolumeNet = Math.max(0, mortarVolumeNet);
                     // Wastage is applied once, to the wet mortar, so cement and sand inherit it

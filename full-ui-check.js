@@ -256,11 +256,11 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     await tick(300);
     const res = d.getElementById('bricks-result');
     ok('result shown', !res.classList.contains('hidden'));
-    ok('bricks = 1,483', res.textContent.includes('1,483'));   // grouped item count
+    ok('bricks = 1,481 (v147: 30 m² × 47 × 1.05)', res.textContent.includes('1,481'));   // grouped item count
     ok('hero built', !!res.querySelector('.result-hero'));
     const hero = res.querySelector('.result-hero');
     if (hero) {
-      ok('hero shows quantity', /1,?483/.test(hero.textContent), hero.textContent.replace(/\s+/g, ' ').slice(0, 80));
+      ok('hero shows quantity', /1,?481/.test(hero.textContent), hero.textContent.replace(/\s+/g, ' ').slice(0, 80));
       ok('hero shows no fake cost without prices', !hero.querySelector('.rh-cost'));
     }
     ok('action buttons row', !!res.querySelector('.result-actions'));
@@ -381,6 +381,10 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('per-member note in details', /per member/.test(d.getElementById('steel-result').textContent));
     ok('session row dimensions are language-neutral', /3 \u00d7 2 m/.test(d.querySelector('#steel-table-body')?.textContent || ''),
        (d.querySelector('#steel-table-body')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80));
+    ok('v141: steel session thead has Bars + Total Length columns', !!d.querySelector('#steel-table-section thead th[data-lang="barsLabel"]') && !!d.querySelector('#steel-table-section thead th[data-lang="totalLength"]'));
+    ok('v141: steel session row shows bar count + length', /Ø\d+×\d+/.test(d.querySelector('#steel-table-body')?.textContent || '') && /\d+\.\d\d m/.test(d.querySelector('#steel-table-body')?.textContent || ''), (d.querySelector('#steel-table-body')?.textContent || '').replace(/\s+/g, ' ').slice(0, 160));
+    const obdi141 = Array.prototype.slice.call(d.querySelectorAll('#steel-result .order-row bdi')).filter(b => b.parentElement && b.parentElement.tagName === 'SPAN');
+    ok('v141: steel order value wrapped in direct-child ltr bdi', obdi141.length >= 1 && /kg/.test(obdi141.map(b => b.textContent).join(' ')), obdi141.map(b => b.textContent).join(' | ').slice(0, 120));
     // slab: member quantity must multiply too (every remaining steel mode)
     sel.value = 'slab';
     sel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
@@ -767,7 +771,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('suspended soffit formwork 40.00 m²', /40\.00 m²/.test(t));
   }
   {
-    // Blocks with mortar: 10x3x0.2 wall, solid 40x20x20, 1cm joints, 1:6 -> 366 blocks, 3 bags
+    // Blocks with mortar: 10x3x0.2 wall, solid 40x20x20, 1cm joints, 1:6 -> 378 blocks (v147: 30 m² × 12 × 1.05), 3 bags
     const { dom, errs } = await boot();
     const d = dom.window.document;
     d.querySelector('.bn-item[data-goto="blocks"]').click();
@@ -783,7 +787,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     d.getElementById('mobile-calculate').click();
     await tick(300);
     const t = d.getElementById('blocks-result').textContent;
-    ok('blocks: 366 blocks', /366/.test(t), t.replace(/\s+/g, ' ').slice(0, 110));
+    ok('blocks: 378 blocks (v147)', /\b378\b/.test(t), t.replace(/\s+/g, ' ').slice(0, 110));
     ok('blocks: 3 bags of mortar cement', /3/.test(t) && /bags|كيس|کەسک|کیسە/.test(t));
   }
 
@@ -922,14 +926,14 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('quote overlay opens', !ov.classList.contains('hidden'));
     ok('quote total says cost-not-entered before prices (never 0.00)', /Cost not entered/.test(d.getElementById('quote-total').textContent || ''), d.getElementById('quote-total').textContent);
     ok('quote lists items with quantities', ov.querySelectorAll('#quote-items tr').length >= 2 &&
-       /1,483|1483/.test(ov.querySelector('#quote-items').textContent));
+       /1,481|1481/.test(ov.querySelector('#quote-items').textContent));
     ok('quote has signature lines', /Contractor signature/.test(ov.textContent) && /Client signature/.test(ov.textContent));
     // type an agreed unit price -> amount and total compute
     const price0 = ov.querySelector('#quote-items tr input');
     price0.value = '100';
     price0.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
     await tick(80);
-    ok('quote computes amount from unit price (grouped dinars, no coins)', /148,300/.test(ov.textContent) && !/148,300\.00/.test(ov.textContent), ov.querySelector('.quote-amount')?.textContent);
+    ok('quote computes amount from unit price (grouped dinars, no coins)', /148,100/.test(ov.textContent) && !/148,100\.00/.test(ov.textContent), ov.querySelector('.quote-amount')?.textContent);
     ok('quote grand total updates', (d.getElementById('quote-total').textContent || '').length > 0);
     // meta remembered
     d.getElementById('quote-project').value = 'Test Villa';
@@ -947,7 +951,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('modal keeps whatsapp beside print', !!d.getElementById('quote-whatsapp-btn') && !!d.getElementById('quote-print-btn'));
     ok('whatsapp opens wa.me with encoded text', opened.length === 1 && /wa\.me\/\?text=/.test(opened[0] || ''), String(opened[0] || '').slice(0, 60));
     const msg = decodeURIComponent((opened[0] || '').split('text=')[1] || '');
-    ok('whatsapp message has the itemized bill', /1483|1,483/.test(msg) && /Material Summary/.test(msg) && /148,300/.test(msg),
+    ok('whatsapp message has the itemized bill', /1481|1,481/.test(msg) && /Material Summary/.test(msg) && /148,100/.test(msg),
        msg.replace(/\n/g, ' | ').slice(0, 140));
     ok('whatsapp message has names and total', /Test Villa/.test(msg) && /Mr\. Ahmed/.test(msg) && /Grand total/.test(msg));
     ok('whatsapp button flashes confirmation', /copied/i.test(d.getElementById('quote-whatsapp-btn').textContent));
@@ -961,10 +965,10 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     d.querySelector('#bricks-result .export-btn').click();
     await tick(120);
     const pa = d.getElementById('print-area');
-    ok('combined PDF contains the calculation', /1483|1,483/.test(pa.innerHTML));
+    ok('combined PDF contains the calculation', /1481|1,481/.test(pa.innerHTML));
     ok('combined PDF contains the summary sheet', pa.querySelector('.print-summary-sheet') !== null &&
        /Material Summary/.test(pa.innerHTML) && /Contractor signature/.test(pa.innerHTML) && /Client signature/.test(pa.innerHTML));
-    ok('PDF summary carries remembered prices and meta', /148,300/.test(pa.innerHTML) && /Test Villa/.test(pa.innerHTML) && /Mr\. Ahmed/.test(pa.innerHTML));
+    ok('PDF summary carries remembered prices and meta', /148,100/.test(pa.innerHTML) && /Test Villa/.test(pa.innerHTML) && /Mr\. Ahmed/.test(pa.innerHTML));
     ok('PDF summary grand total present', /Grand total/.test(pa.innerHTML));
     ok('summary button label is Summary', /Summary/.test(d.querySelector('#bricks-result .quote-btn').textContent));
     ok('no errors in combined PDF', errs.length === 0, errs.join(' | '));
@@ -1274,6 +1278,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     await tick(300);
     const cRows = d.querySelectorAll('#concrete-table-body tr');
     ok('two concrete rows exist', cRows.length === 2, String(cRows.length));
+    ok('v141: concrete session thead has Formwork Area column', !!d.querySelector('#concrete-table-section thead th[data-lang="formworkArea"]'));
     ok('concrete footer sums session totals', /1\.00 m³/.test(d.getElementById('concrete-table-footer').textContent), d.getElementById('concrete-table-footer').textContent.replace(/\s+/g, ' ').slice(0, 60));
     cRows[0].querySelector('.session-row-delete').click();
     await tick(120);
@@ -1548,7 +1553,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     set('brick-wall-length', 5); set('brick-wall-height', 3); set('brick-wall-width-input', 0.115);
     d.getElementById('mobile-calculate').click();
     await tick(250);
-    ok(`${w}px: calculates`, d.getElementById('bricks-result').textContent.includes('742'),
+    ok(`${w}px: calculates`, d.getElementById('bricks-result').textContent.includes('741'),
        d.getElementById('bricks-result').textContent.replace(/\s+/g, ' ').slice(0, 50));
     ok(`${w}px: no errors`, errs.length === 0, errs.join(' | '));
   }
@@ -1713,6 +1718,34 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     await tick(300);
     const resB = d.getElementById('bricks-result').textContent;
     ok('v118: bricks direct-volume total deducts the opening (10 − 0.230 = 9.77 m³)', /9\.77 m³/.test(resB), resB.replace(/\s+/g, ' ').slice(0, 160));
+    // --- v146 (user request): By Area mode — area x thickness feeds the same
+    // downstream path as dimensions, so counts match an equal dims wall.
+    const byAreaB146 = d.getElementById('brick-by-area');
+    byAreaB146.checked = true; byAreaB146.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await tick(80);
+    ok('v146: bricks by-area tick shows area inputs, hides dims', !d.getElementById('brick-area-input').classList.contains('hidden') && d.getElementById('brick-dims-inputs').classList.contains('hidden'));
+    d.getElementById('wastage').value = '5';
+    d.getElementById('brick-type').value = 'local_iraqi';
+    d.getElementById('brick-include-mortar').checked = true;
+    set('brick-num-doors', '0'); set('brick-num-windows', '0');
+    set('brick-wall-area', '10'); set('brick-area-thickness', '0.12'); set('brick-mortar-thickness', '1.0');
+    d.getElementById('mobile-calculate').click();
+    await tick(300);
+    const resBA146 = d.getElementById('bricks-result').textContent;
+    ok('v146: bricks by area 10 m² x 0.12 m = 494 bricks (v147)', /\b494\b/.test(resBA146), resBA146.replace(/\s+/g, ' ').slice(0, 160));
+    d.querySelector('.bn-item[data-goto="blocks"]').click();
+    await tick(150);
+    const byAreaBlk146 = d.getElementById('block-by-area');
+    byAreaBlk146.checked = true; byAreaBlk146.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await tick(80);
+    d.getElementById('block-type').value = 'solid_20';
+    d.getElementById('block-include-mortar').checked = true;
+    set('block-num-windows', '0'); set('block-num-doors', '0');
+    set('block-wall-area', '10'); set('block-area-thickness', '0.2'); set('block-mortar-thickness', '1.0');
+    d.getElementById('mobile-calculate').click();
+    await tick(300);
+    const resBlkA146 = d.getElementById('blocks-result').textContent;
+    ok('v146: blocks by area 10 m² x 0.20 m = 126 blocks (v147)', /\b126\b/.test(resBlkA146), resBlkA146.replace(/\s+/g, ' ').slice(0, 160));
     // --- user request: per-material purchase order (session now has blocks + bricks)
     d.querySelector('.bn-item[data-goto="earthwork"]').click();
     await tick(150);
@@ -2005,6 +2038,22 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     const cres = d.getElementById('concrete-result');
     const cwRes = cres.querySelector('.limit-warning');
     ok('v140: concrete result carries no nominal warning (user request)', !cwRes && !/not a certified strength design/.test(cres.textContent), cwRes ? cwRes.textContent : 'none');
+    ok('v142: concrete result shows ready-mix mixer trucks row', /Ready-mix mixer trucks/.test(cres.textContent), cres.textContent.replace(/\s+/g, ' ').slice(0, 160));
+    d.getElementById('concrete-type').value = 'column';
+    d.getElementById('concrete-type').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await tick(60);
+    const shapeSel143 = d.getElementById('concrete-column-shape');
+    ok('v143: column shape selector appears for columns', !!shapeSel143 && !d.getElementById('concrete-column-shape-wrap').classList.contains('hidden'));
+    if (shapeSel143) { shapeSel143.value = 'circular'; shapeSel143.dispatchEvent(new dom.window.Event('change', { bubbles: true })); }
+    await tick(60);
+    ok('v144: circular diameter/height start empty (no prefill)', d.getElementById('column-diameter').value === '' && d.getElementById('column-height').value === '');
+    set124('column-diameter', 0.5); set124('column-height', 3); set124('concrete-quantity', 1);
+    d.getElementById('calculate-concrete').click();
+    await tick(400);
+    const circRes143 = d.getElementById('concrete-result');
+    ok('v143: circular column Ø0.5 x 3 wet volume 0.59 m³', /0\.59 m³/.test(circRes143.textContent), circRes143.textContent.replace(/\s+/g, ' ').slice(0, 160));
+    ok('v145: concrete session thead has mixer-trucks column', !!d.querySelector('#concrete-table-section thead th[data-lang="readyMixTrucks"]'));
+    ok('v145: concrete session rows show truck loads', /× 8 m³ \(\d+ m³\)/.test(d.querySelector('#concrete-table-body')?.textContent || ''), (d.querySelector('#concrete-table-body')?.textContent || '').replace(/\s+/g, ' ').slice(0, 200));
     ok('v124: concrete result rendered', !cres.classList.contains('hidden') && /Total Volume|m³/.test(cres.textContent), cres.textContent.replace(/\s+/g, ' ').slice(0, 120));
     // steel: limitation beside the element selector
     d.querySelector('.bn-item[data-goto="steel"]').click();

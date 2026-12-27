@@ -12,7 +12,8 @@ function bricksCalc(o) {
   const totalWallVolume = wallVolume ?? (wallLen * wallH * wallT);
   const unitFace = (L + t) * (H + t);
   const netArea = totalWallVolume / wallThicknessM;
-  const unwasted = (netArea / unitFace) * leaves;
+  const unwasted = netArea * 47 * leaves; // v147 standard market rate per leaf
+  const mortarUnwasted = (netArea / unitFace) * leaves; // mortar still joint-based
   const single = L * W * H;
   // v79: width the leaves do not cover (cavity/insulation) is not mortar.
   const gapM = Math.max(0, wallThicknessM - leaves * (W + t));
@@ -20,7 +21,7 @@ function bricksCalc(o) {
 
   let net = 0, order = 0, cementBags = 0, sand = 0, cementW = 0;
   if (includeMortar) {
-    net = Math.max(0, totalWallVolume - unwasted * single - gapVol);
+    net = Math.max(0, totalWallVolume - mortarUnwasted * single - gapVol);
     order = net * (1 + waste / 100);
     if (order > 1e-6) {
       const dry = order * dryFactor, sum = ratio[0] + ratio[1];
@@ -31,7 +32,7 @@ function bricksCalc(o) {
   }
   return {
     unwasted, ordered: Math.ceil(unwasted * (1 + waste / 100)),
-    perM2: leaves / unitFace,
+    perM2: 47 * leaves,
     mortarNet: net, mortarOrder: order, mortarDry: order * dryFactor,
     cementW, cementBags, cementOrderedKg: cementBags * bagKg, sand,
     water: cementW * 0.6,
@@ -46,7 +47,7 @@ const check = (name, got, want, tol) => {
 };
 
 console.log('='.repeat(86));
-console.log('1. BRICK COUNT vs independent reference  1 / ((L+t)(H+t)) x leaves x area');
+console.log('1. BRICK COUNT vs v147 standard rate 47/m²/leaf (12 cm wall)');
 console.log('='.repeat(86));
 const presets = {
   'Local Iraqi 24x11.5x7.5': { L: .240, W: .115, H: .075 },
@@ -57,13 +58,13 @@ const presets = {
 };
 for (const [name, p] of Object.entries(presets)) {
   const r = bricksCalc({ ...p, wallLen: 10, wallH: 3, wallT: p.W, waste: 0, includeMortar: false });
-  const ref = (10 * 3) / ((p.L + .01) * (p.H + .01));
+  const ref = (10 * 3) * 47;
   check(name + ' pcs (30 m2, 1 leaf)', r.unwasted, ref, 0.01);
 }
 {
   const r = bricksCalc({ L: .240, W: .115, H: .075, wallLen: 10, wallH: 3, wallT: .24, leaves: 2, waste: 0, includeMortar: false });
-  check('two-leaf 0.24 m wall pcs', r.unwasted, 2 * 30 / (.25 * .085), 0.01);
-  check('two-leaf pcs per m2 of wall FACE', r.perM2, 2 / (.25 * .085), 1e-6);
+  check('two-leaf 0.24 m wall pcs (v147: 94/m2)', r.unwasted, 2 * 30 * 47, 0.01);
+  check('two-leaf pcs per m2 of wall FACE (v147)', r.perM2, 94, 0);
 }
 
 console.log('\n' + '='.repeat(86));
@@ -113,8 +114,8 @@ console.log('\n' + '='.repeat(86));
 console.log('5. CROSS-CHECK AGAINST THE HAND-VALUE ALREADY IN tests/calculations.test.js');
 console.log('='.repeat(86));
 const ref = bricksCalc({ L: .240, W: .115, H: .075, wallVolume: 3.45, volT: .115, waste: 5, includeMortar: false });
-check('3.45 m3 wall -> 1483 bricks ordered (test expectation)', ref.ordered, 1483, 0);
-check('brick face rate 47.06 /m2 (test expectation)', bricksCalc({ L:.240,W:.115,H:.075,wallLen:1,wallH:1,wallT:.115,waste:0,includeMortar:false }).perM2, 47.0588, 0.001);
+check('v147: 3.45 m3 wall -> 1481 bricks ordered (30 m2 x 47 x 1.05)', ref.ordered, 1481, 0);
+check('v147 brick face rate 47/m2 (standard rate)', bricksCalc({ L:.240,W:.115,H:.075,wallLen:1,wallH:1,wallT:.115,waste:0,includeMortar:false }).perM2, 47, 0);
 
 console.log('\n' + (failures ? `FAILURES: ${failures}` : 'ALL CHECKS PASSED'));
 process.exit(failures ? 1 : 0);

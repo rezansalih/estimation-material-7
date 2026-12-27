@@ -277,6 +277,9 @@ window.__calcHandlers.steel = function (ctx) {
     nums: { weightKg: results.totalWeight, byDiameter: steelNumsByDia },
     element: elementName,
     description: description,
+    // v141 (user request): session table also shows bars to buy + total length.
+    bars: Object.keys(byDiameter).map(Number).sort((a, b) => b - a).map(d => `Ø${d}×${stockBarsByDia[d]}`).join(', ') + ` (${standardBarLength} m)`,
+    length: `${(Object.values(byDiameter).reduce((s, v) => s + v, 0) * wastageFactor).toFixed(2)} m`,
     weight: `${formatQty(results.totalWeight)} kg`,
     cost: results.totalCost === null ? T.costNotEntered : `${currency}${formatMoney(results.totalCost, currency)}`,
     quoteLines: Object.keys(byDiameter).map(Number).sort((a, b) => b - a).map(d => {

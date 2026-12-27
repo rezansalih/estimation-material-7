@@ -669,8 +669,12 @@
       it.classList.add('order-row');
       // Keep number+unit together inside RTL sentences (never "m3 1.85" reorder).
       var sp = it.querySelector('span');
-      if (sp && !sp.querySelector('bdi')) {
+      // v141: a label may itself contain a <bdi> (steel Ø labels live inside
+      // <strong>) — only a DIRECT-child bdi means the value is already wrapped.
+      var hasBdi = sp ? Array.prototype.some.call(sp.childNodes, function (n) { return n.nodeName === 'BDI'; }) : false;
+      if (sp && !hasBdi) {
         var bdi = doc.createElement('bdi');
+        bdi.setAttribute('dir', 'ltr');
         Array.prototype.slice.call(sp.childNodes).forEach(function (n) {
           if (n !== sp.querySelector('strong')) bdi.appendChild(n);
         });

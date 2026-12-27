@@ -14,12 +14,13 @@ const concrete = ({ length, width, thickness, ratio = [1, 2, 4], dryFactor = 1.5
   const cementBags = Math.ceil((dry * ratio[0] / sum * density * (1 + waste / 100)) / bagKg);
   return { wet, dry, cementBags };
 };
-const masonry = ({ wallVolume, wallThickness, unitLength, unitThickness, unitHeight, leaves, mortarCm = 1, waste = 5, mortarRatio = [1, 6], density = 1440, bagKg = 50, dryFactor = 1.33 }) => {
+const masonry = ({ wallVolume, wallThickness, unitLength, unitThickness, unitHeight, leaves, rate, mortarCm = 1, waste = 5, mortarRatio = [1, 6], density = 1440, bagKg = 50, dryFactor = 1.33 }) => {
   const mortar = mortarCm / 100;
   const impliedThickness = leaves * unitThickness + Math.max(0, leaves - 1) * mortar;
   assert.ok(Math.abs(impliedThickness - wallThickness) <= 0.011, 'wall thickness must match leaves and joints');
   const unitFace = (unitLength + mortar) * (unitHeight + mortar);
   const theoretical = (wallVolume / wallThickness / unitFace) * leaves;
+  const orderedUnwasted = (wallVolume / wallThickness) * rate * leaves; // v147 standard rate per m² per leaf
   const mortarVolume = wallVolume - theoretical * (unitLength * unitThickness * unitHeight);
   // Cement/sand from dry mortar; wastage applied once to the wet mortar (bricks flow),
   // which equals the blocks flow (wet mortar -> dry -> parts, wastage on cement/sand).
@@ -30,7 +31,7 @@ const masonry = ({ wallVolume, wallThickness, unitLength, unitThickness, unitHei
   const sandVolume = dryMortar * mortarRatio[1] / sum;
   return {
     theoretical,
-    order: ceilWaste(theoretical, waste),
+    order: ceilWaste(orderedUnwasted, waste),
     mortarVolume,
     mortarOrder,
     cementWeight,
@@ -66,22 +67,22 @@ assert.equal(appCustomMode.ok, true);
 assert.equal(appCustomMode.mixMode, 'custom');
 assert.equal(calculateConcreteEstimate({ mode: 'dims', type: 'slab', length: 1e999, width: 1, thickness: 1, quantity: 1, ratio: [1, 2, 4], dryFactor: 1.54, density: 1440, bagKg: 50, wastePercent: 5 }).ok, false);
 assert.equal(calculateConcreteEstimate({ mode: 'volume', type: 'slab', totalVolume: 1, quantity: 1, ratio: [1, 2, 4], dryFactor: .9, density: 1440, bagKg: 50, wastePercent: 5 }).ok, false);
-const block = masonry({ wallVolume: 6, wallThickness: .2, unitLength: .4, unitThickness: .2, unitHeight: .2, leaves: 1 });
-assert.equal(block.order, 366);
+const block = masonry({ wallVolume: 6, wallThickness: .2, unitLength: .4, unitThickness: .2, unitHeight: .2, leaves: 1, rate: 12 });
+assert.equal(block.order, 378); // v147: 30 m² x 12 x 1.05 (supersedes geometric 366)
 assert.ok(block.mortarVolume > 0 && block.mortarVolume < 1);
 const wallGross = 5 * 3 * .2;
 const openingVolume = 2 * 1.5 * 1 * .2;
 assert.ok(Math.abs(openingVolume - 0.6) < 1e-12, 'openings must be width × height × wall thickness');
 assert.ok(Math.abs(wallGross - openingVolume - 2.4) < 1e-12, 'opening deduction must use wall thickness');
 assert.ok(Math.abs(1.1 * 1.33 - 1.463) < 1e-12, 'mortar dry factor must be explicit and applied to wet mortar');
-const brick = masonry({ wallVolume: 3.45, wallThickness: .115, unitLength: .24, unitThickness: .115, unitHeight: .075, leaves: 1 });
-assert.equal(brick.order, 1483);
+const brick = masonry({ wallVolume: 3.45, wallThickness: .115, unitLength: .24, unitThickness: .115, unitHeight: .075, leaves: 1, rate: 47 });
+assert.equal(brick.order, 1481); // v147: 30 m² x 47 x 1.05 (supersedes geometric 1483)
 assert.ok(brick.mortarVolume > 0);
 
 // --- Hand-verified masonry material vectors (wall 10 x 3 x 0.2, solid 40x20x20 block,
 // 1 cm joints, 1:6 mortar, density 1440, 50 kg bags, 5% waste) ---
-const blockMat = masonry({ wallVolume: 6, wallThickness: .2, unitLength: .4, unitThickness: .2, unitHeight: .2, leaves: 1 });
-assert.equal(blockMat.order, 366);                                    // ceil(348.432 x 1.05)
+const blockMat = masonry({ wallVolume: 6, wallThickness: .2, unitLength: .4, unitThickness: .2, unitHeight: .2, leaves: 1, rate: 12 });
+assert.equal(blockMat.order, 378); // v147 standard rate                                    // (supersedes geometric ceil(348.432 x 1.05) = 366)
 assert.ok(Math.abs(blockMat.mortarVolume - 0.425081) < 0.001, String(blockMat.mortarVolume));   // 6 - 348.432x0.016
 assert.equal(blockMat.cementBags, 3);                                  // 116.31 kg x 1.05 / 50 -> 2.44 -> 3 bags
 assert.ok(Math.abs(blockMat.sandVolume - 0.508845) < 0.001, String(blockMat.sandVolume));
@@ -132,15 +133,15 @@ assert.equal(Math.ceil((4000 - 50) / 200 - 1e-9) + 1, 21);
 assert.equal(Math.ceil((6000 - 50) / 200 - 1e-9) + 1, 31);
 assert.ok(Math.abs((21 * 5.95 + 31 * 3.95) * (144 / 162) - 219.91) < 0.02);
 assert.equal(Math.ceil(21 / 2) + Math.ceil(31 / 3), 22);
-const brickFaceRate = 1 / ((.24 + .01) * (.075 + .01));
-assert.ok(Math.abs(brickFaceRate - 47.06) < .02, 'brick face-rate sanity check');
+const brickFaceRate = 47; // v147 standard market rate per m² per leaf (supersedes geometric 47.06)
+assert.ok(Math.abs(brickFaceRate - 47) < .02, 'brick standard-rate sanity check (v147)');
 assert.ok(Math.abs(steelKg(12, 10, 4) - 37.33) < .02);
 assert.deepEqual(earthwork({ length: 5, width: 4, height: 1, sections: 1, swell: 25, truckCapacity: 4 }), { gross: 20, loose: 25, truckLoads: 7 });
 
 // Edge cases required by the specification.
 // v70: layers through the thickness are derived from the wall width — a
 // 40 cm wall of 20 cm blocks counts as 2 layers automatically.
-const doubleLeaf = masonry({ wallVolume: 12, wallThickness: .4, unitLength: .4, unitThickness: .2, unitHeight: .2, leaves: 2 });
+const doubleLeaf = masonry({ wallVolume: 12, wallThickness: .4, unitLength: .4, unitThickness: .2, unitHeight: .2, leaves: 2, rate: 12 });
 assert.ok(Math.abs(doubleLeaf.theoretical - 2 * block.theoretical) < 0.5, 'double-thick wall = double the blocks');
 assert.throws(() => {
   const gross = 2 * 2 * .2;
@@ -278,12 +279,12 @@ for (const asset of [
   }
   // v117: installed PWAs re-fetch the new home-screen icon via cache-busted URLs
   const man = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.webmanifest'), 'utf8'));
-  assert.ok(man.icons.every(i => /\?v=140$/.test(i.src)), 'v140: manifest icon URLs must be cache-busted');
+  assert.ok(man.icons.every(i => /\?v=147$/.test(i.src)), 'v147: manifest icon URLs must be cache-busted');
 }
 assert.ok(fs.readFileSync(path.join(__dirname, '..', 'src', 'app-ui.src.js'), 'utf8').includes('bn-glyph-'),
   'v116: nav buttons must render material glyph masks');
 const swV116 = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-assert.ok(/material-estimator-v140/.test(swV116), 'v140: service worker cache must be bumped to v140');
+assert.ok(/material-estimator-v147/.test(swV116), 'v147: service worker cache must be bumped to v147');
 const appSrc118 = fs.readFileSync(path.join(__dirname, '..', 'src', 'app.src.js'), 'utf8');
 assert.ok(appSrc118.includes("querySelector('svg.lucide, i[data-lucide]')"),
   'v118: openings toggle must re-query the live icon on each tap (sprite-safe)');
@@ -714,7 +715,7 @@ assert.ok(/function getFormInputValues\(root\)/.test(appSrc) && /saveToHistory\(
     throw new Error(name + ' not found');
   };
   const T105 = grabDict('translations');
-assert.equal(Object.keys(T105.en).length, 504, 'translation table keeps 504 keys (v126 adds mixBasisLabel; v136 adds slabLayers) (the 2 v122 openings-thickness labels live in blockExtraLabels like every other openings label — pinned below)');
+assert.equal(Object.keys(T105.en).length, 513, 'translation table keeps 513 keys (v126 adds mixBasisLabel; v136 adds slabLayers; v142 adds truckCapacity/readyMixTrucks; v143 adds columnShape/rectColumn/circColumn/columnDiameter; v146 adds byAreaToggle/wallAreaGross/step1WallArea) (the 2 v122 openings-thickness labels live in blockExtraLabels like every other openings label — pinned below)');
   assert.equal(T105.ks.calculateBtn, 'ژمیر بکە', 'Sorani calculate = ژمیر بکە');
   assert.equal(T105.ku.calculateBtn, 'هەژمار بکە', 'Bahdini calculate = هەژمار بکە');
   assert.equal(T105.ks.errorTitle, 'هەڵە:', 'Sorani error title');
@@ -748,7 +749,10 @@ assert.equal(Object.keys(T105.en).length, 504, 'translation table keeps 504 keys
     // v121: single-letter dimension initials (L/W/H, T/D) are the same
     // letters in Badini and Sorani by nature (user bug report: they were
     // hardcoded English — now translated, identical across the dialects).
-    'dimPlaceholderL dimPlaceholderW dimPlaceholderH dimPlaceholderTD').split(' '));
+    'dimPlaceholderL dimPlaceholderW dimPlaceholderH dimPlaceholderTD ' +
+    // v143: rectColumn/circColumn (چوارگۆشە / بازنی) are the same genuine
+    // word in Badini and Sorani.
+    'rectColumn circColumn').split(' '));
   const unlisted = Object.keys(T105.en).filter(k => T105.ku[k] === T105.ks[k] && !SHARED.has(k));
   assert.deepEqual(unlisted, [], 'ku==ks only for shared words — every other key must differ by dialect');
   for (const name of ['concreteExtraLabels', 'concreteRecipeLabels', 'blockExtraLabels', 'brickExtraLabels']) {
@@ -987,13 +991,13 @@ assert.ok(/v !== null/.test(appSrc) && /return CONTACT_DEFAULT/.test(appSrc), 'v
   assert.ok(appSrc.includes('بۆ بڕی ماددەیە') && appSrc.includes('ستۆک هەژمار نەکراون') && !appSrc.includes('ڕێژەی ماددەیە'), 'v135: ks trailSteelNote quantity estimate');
   assert.ok(!ksSeg135.includes('کیسک') && ksSeg135.includes('bagsWord: "کیسە"') && ksSeg135.includes('کیسەکانی چیمەنتۆ') && ksSeg135.includes('{kg} کگ کیسە ='), 'v135: ks bags unified کیسە (no Badini کیسک)');
   assert.ok(appSrc.includes('لەخۆناگرێت') && !appSrc.includes('لەخۆناگیرێت'), 'v135: ks hollow notes لەخۆناگرێت');
-  assert.ok(appSrc.includes('خاکی زیادە بۆ دەرکردن') && appSrc.includes('ئەستووریی تەختە بە لێدەرکردنی بەرگ') && appSrc.includes('قووڵیی پاگرد (م)') && appSrc.includes('پێشبینیکراو دەپشکنێت') && appSrc.includes('هیچ کراوەیەک نابێت'), 'v135: ks soilExport/crank/landing/face-area/opening typos');
+  assert.ok(appSrc.includes('خاکی زیادە بۆ دەرکردن') && appSrc.includes('ئەستووریی تەختە بە لێدەرکردنی بەرگ') && appSrc.includes('قووڵیی پاگرد (م)') && appSrc.includes('درزەکانی تێدایە') && appSrc.includes('هیچ کراوەیەک نابێت'), 'v135: ks soilExport/crank/landing/face-area/opening typos (v147: trailFaceAreaNote reworded for the user-directed standard-rate reset — now requires the new wording fragment)');
   assert.ok(!appSrc.includes('ئاسایییە'), 'v135: ks triple-ی ئاساییە everywhere');
   assert.ok(appSrc.includes('نەهاتییە گرتن') && appSrc.includes('(د بڕێن ماددەیان دا نینە)') && !appSrc.includes('نەگیراوە — پیڤانان'), 'v135: ku wallGapNote Badini');
   assert.ok(appSrc.includes('هەژمارکەرەکی هەلبژێرە') && appSrc.includes('سەرەتا هەژمار بکە') && !appSrc.includes('پێشتر هەژمار'), 'v135: ku homeScreenLabel/quoteNoItems');
   assert.ok(appSrc.includes('تیرەیا دروست') && appSrc.includes('کۆنکریتا عادی') && !appSrc.includes('کۆنکریتی عادی'), 'v135: ku errMainBars/gradeOptC20 izafe (ks keeps تیرەی دروست — Sorani)');
   assert.ok(appSrc.includes('تۆرا سیمی (BRC)') && !appSrc.includes('تۆری سیمی') && appSrc.includes('(وەک بناغەیا ستوینێ)') && appSrc.includes('بلۆکا تەرمەستۆن یا بەتاڵ'), 'v135: ku BRC izafe/placeholder/thermo');
-  assert.ok(appSrc.includes('ب قووڵیا تەماما جسری') && appSrc.includes('ڕووبەرێ قاڵبێ دەورێ تەختەی') && appSrc.includes('بڕێ چیمەنتۆیێ بۆ داخوازکرنێ') && appSrc.includes('گشتیێ دیواری') && appSrc.includes('ستووریا تەختەی ژ بلی بەرگێ') && appSrc.includes('چ ڤالاهیەک نابیت'), 'v135: ku beam/slab/cement-order/crank/opening grammar');
+  assert.ok(appSrc.includes('ب قووڵیا تەماما جسری') && appSrc.includes('ڕووبەرێ قاڵبێ دەورێ بانێ') && appSrc.includes('بڕێ چیمەنتۆیێ بۆ داخوازکرنێ') && appSrc.includes('گشتیێ دیواری') && appSrc.includes('ستووریا بانێ ژ بلی بەرگێ') && appSrc.includes('چ ڤالاهیەک نابیت'), 'v135: ku beam/slab/cement-order/crank/opening grammar (v141: ku slab=بان)');
   assert.ok(!appSrc.includes('أرقام صحيحة') && !appSrc.includes('أرقام موجبة صحيحة') && appSrc.includes('أرقام صالحة') && appSrc.includes('أرقام موجبة صالحة') && appSrc.includes('وقطر صالح للقضبان') && appSrc.includes('عدد عناصر صالح'), 'v135: ar valid numbers = صالحة (صحيحة meant integers)');
   assert.ok(appSrc.includes('rmNow.appendChild(bodyTrail)') && appSrc.includes("querySelector('.trail-body')) return"), 'v135: trail observer appends into existing result-more (earthwork/steel trail no longer lost to the app-ui observer race)');
   // ===== v136 (user slab example — grid counts from clear distribution
@@ -1014,6 +1018,54 @@ assert.ok(/v !== null/.test(appSrc) && /return CONTACT_DEFAULT/.test(appSrc), 'v
   const concSrc140 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-concrete.src.js'), 'utf8');
   assert.ok(!concSrc140.includes('${T.trailAssumption}') && !indexHtml.includes('concrete-nominal-warning'), 'v140: nominal-mix warning gone from concrete result + settings');
   assert.ok(!appSrc.includes('${T.trailAssumptionNominal}`'), 'v140: assumption sentence removed from concrete trail text');
+  // ===== v141 (user request — ku slab=بان, selector label/placeholder=جوری;
+  // steel order-row bdi fix; session shows bars+length / formwork area) =====
+  const kuMain141 = appSrc.slice(appSrc.indexOf('ku: {'), appSrc.indexOf('ks: {'));
+  assert.ok(kuMain141.includes('slab: "بان"') && kuMain141.includes('درێژیا بانێ (م)') && kuMain141.includes('پانییا بانێ (م)'), 'v141: ku slab word is بان (user request)');
+  assert.ok(!kuMain141.includes('slab: "تەختە"') && kuMain141.includes('پەرچە (تەختە)'), 'v141: ku slab=بان but BRC sheets keep تەختە (flat sheets, not slab)');
+  assert.ok(kuMain141.includes('selectElement: "جوری"') && kuMain141.includes('selectOption: "جوری هەلبژێرە…"'), 'v141: ku selector label/placeholder use جوری (user request)');
+  const appUiSrc141 = fs.readFileSync(path.join(__dirname, '..', 'src', 'app-ui.src.js'), 'utf8');
+  assert.ok(!appUiSrc141.includes("!sp.querySelector('bdi')") && appUiSrc141.includes("nodeName === 'BDI'") && appUiSrc141.includes("bdi.setAttribute('dir', 'ltr')"), 'v141: order-row bdi wrap keys on direct children + dir=ltr (RTL order-row fixed)');
+  const steelSrc141 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-steel.src.js'), 'utf8');
+  assert.ok(steelSrc141.includes('bars: Object.keys(byDiameter)') && steelSrc141.includes('length: `${(Object.values(byDiameter)'), 'v141: steel session entry carries bars + total length');
+  const concSrc141 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-concrete.src.js'), 'utf8');
+  assert.ok(concSrc141.includes("formwork: 'N/A'") && concSrc141.includes('lastCalcData.concrete.formwork'), 'v141: concrete session entry carries formwork area');
+  assert.ok(indexHtml.includes('<th scope="col" data-lang="barsLabel">Bars</th>') && indexHtml.includes('<th scope="col" data-lang="totalLength">Total Length of Steel</th>') && indexHtml.includes('<th scope="col" data-lang="formworkArea">Formwork Area</th>'), 'v141: session theads gained Bars/Total Length/Formwork Area columns');
+  // ===== v142 (user request — ready-mix mixer trucks in the concrete
+  // result, per the Arabic example: order = ceil(wet x wastage), trucks =
+  // ceil(order / capacity)) =====
+  const concSrc142 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-concrete.src.js'), 'utf8');
+  assert.ok(appSrc.includes('truckCapacity: "Ready-mix truck capacity (m³)"') && appSrc.includes('readyMixTrucks: "Ready-mix mixer trucks"'), 'v142: en truck keys present');
+  assert.ok(appSrc.includes('خلاطات الخرسانة الجاهزة'), 'v142: ar ready-mix label present');
+  assert.ok(indexHtml.includes('id="concrete-truck-capacity"') && indexHtml.includes('data-lang="truckCapacity"'), 'v142: truck capacity field in concrete settings');
+  assert.ok(concSrc142.includes("getElementById('concrete-truck-capacity')") && concSrc142.includes('Math.ceil(wetVolume * wastageFactor') && concSrc142.includes('data-kind="order"><i data-lucide="truck"'), 'v142: ordered volume rounded up + trucks order row');
+  // ===== v143 (user request — circular columns: volume pi*r^2*h,
+  // formwork pi*D*H; diameter+height fields swap in for LxWxT) =====
+  const circCol143 = calculateConcreteEstimate({ mode: 'dims', type: 'column', shape: 'circular', diameter: 0.5, height: 3, quantity: 1, ratio: [1, 2, 4], dryFactor: 1.54, density: 1440, bagKg: 50, wastePercent: 5 });
+  assert.ok(circCol143.ok && Math.abs(circCol143.wetVolume - Math.PI * 0.0625 * 3) < 1e-9, 'v143: circular column wet volume = pi*r^2*h (0.59 m³ for Ø0.5 x 3 m)');
+  assert.ok(!calculateConcreteEstimate({ mode: 'dims', type: 'column', shape: 'circular', diameter: 0, height: 3, quantity: 1, ratio: [1, 2, 4], dryFactor: 1.54, density: 1440, bagKg: 50, wastePercent: 5 }).ok, 'v143: circular column rejects non-positive diameter');
+  const concSrc143 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-concrete.src.js'), 'utf8');
+  assert.ok(indexHtml.includes('id="concrete-column-shape"') && indexHtml.includes('id="column-diameter"') && indexHtml.includes('data-lang="columnDiameter"'), 'v143: circular column controls in concrete settings');
+  assert.ok(concSrc143.includes('Math.PI * circDiameter * circHeight'), 'v143: circular column formwork = pi*D*H');
+  // ===== v144 (user request — circular diameter/height start empty,
+  // no prefilled values) =====
+  assert.ok(!indexHtml.includes('id="column-diameter" value="0.5"') && !indexHtml.includes('id="column-height" value="3"'), 'v144: circular column fields have no prefilled values');
+  // ===== v145 (user request — mixer trucks column in the session table) =====
+  assert.ok(indexHtml.includes('<th scope="col" data-lang="readyMixTrucks">Ready-mix mixer trucks</th>'), 'v145: concrete session thead has mixer-trucks column');
+  assert.ok(concSrc142.includes('trucks: readyMixText'), 'v145: concrete session entry carries the truck load text');
+  assert.ok(appSrc.includes('<td colspan="6"></td>'), 'v145: concrete session footer spans the new column');
+  // ===== v146 (user request — By Area mode for blocks + bricks, tick beside
+  // Advanced/Direct m³; area x thickness feeds the dims downstream path) =====
+  assert.ok(indexHtml.includes('id="block-by-area"') && indexHtml.includes('id="brick-by-area"') && indexHtml.includes('data-lang="byAreaToggle"'), 'v146: by-area ticks beside Advanced/Direct in both tools');
+  assert.ok(indexHtml.includes('id="block-wall-area"') && indexHtml.includes('id="brick-wall-area"') && indexHtml.includes('id="brick-area-input"'), 'v146: area inputs present in both tools');
+  assert.ok(appSrc.includes('function setupAreaToggle') && appSrc.includes("mode !== 'area'"), 'v146: area toggle + card visibility wired');
+  const blkSrc146 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-blocks.src.js'), 'utf8');
+  const brkSrc146 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-bricks.src.js'), 'utf8');
+  assert.ok(blkSrc146.includes("mode === 'area'") && brkSrc146.includes("mode === 'area'"), 'v146: area branches in blocks + bricks calculators');
+  // ===== v147 (user-directed formula reset — market rule: 12 blocks/m² per leaf,
+  // 47 bricks/m² per leaf; mortar keeps the joint-based count) =====
+  assert.ok(blkSrc146.includes('blocksNeededUnwasted = netWallArea * 12 * leaves') && blkSrc146.includes('mortarBlocksUnwasted'), 'v147: blocks order count at standard rate, mortar joint-based');
+  assert.ok(brkSrc146.includes('bricksNeededUnwasted = netWallArea * 47 * leaves') && brkSrc146.includes('mortarBricksUnwasted'), 'v147: bricks order count 47/m²/leaf, mortar joint-based');
   assert.ok(appSrc.includes('من التقريب إلى أكياس كاملة') && appSrc.includes('{n} كيس × {kg} كجم = {w} كجم مطلوب') && appSrc.includes('تقدير لحجم متوازي مستطيلات فقط') && appSrc.includes('قص الأسياخ القياسية (أسياخ السوق)'), 'v135: ar trail phrasing (article/order/earth/steel)');
   // ===== v133 (user audit — remaining Sorani leftovers/wrong meanings in
   const kuMain133 = appSrc.slice(appSrc.indexOf('ku: {'), appSrc.indexOf('ks: {'));
@@ -1037,10 +1089,10 @@ assert.ok(/v !== null/.test(appSrc) && /return CONTACT_DEFAULT/.test(appSrc), 'v
   assert.ok(!appSrc.includes('پێکهاتەگەر'), 'v132: ks contractor = بەڵێندەر (پێکهاتەگەر gone)');
   assert.ok(!appSrc.includes('حەجمی وشکی'), 'v132: ks mortarDryFactor uses قەبارەی (both definitions)');
   assert.ok(appSrc.includes('بۆ جسرە پێکەوەداڕێژراوەکان لەگەڵ تەختەدا'), 'v132: ks beamFormworkNote uses جسر/تەختە (v133: پێکەوەداڕێژراوەکان wording)');
-  assert.ok(!kuMain132.includes('قالب') && !kuMain132.includes('سلەب'), 'v132: ku formwork=قاڵب, slab=تەختە (main block)');
+  assert.ok(!kuMain132.includes('قالب') && !kuMain132.includes('سلەب'), 'v132/v141: ku formwork=قاڵب, slab=بان since v141 (main block)');
   assert.ok(kuMain132.includes('کلیک ل «هەژمار بکە» بکە') && kuMain132.includes('نرخێن خۆ ل ئێک جهی'), 'v132: ku intro/prices wording fixed');
   assert.ok(appSrc.includes('سپانا جسری (م)') && appSrc.includes('پانییا ستوینێ (م)') && appSrc.includes('پانییا دەرگای (م)'), 'v132: ku beam/column/door label endings');
-  assert.ok(appSrc.includes('جسرێن دگەل تەختەیێ'), 'v132: ku beamFormworkNote beam=جسر slab=تەختە');
+  assert.ok(appSrc.includes('جسرێن دگەل بانێ'), 'v132/v141: ku beamFormworkNote beam=جسر slab=بان since v141');
   assert.ok(!appSrc.includes('تدعيم') && !appSrc.includes('المدعّم'), 'v132: ar compaction shoring term التدعيم purged');
   assert.ok(appSrc.includes('ردم (الحدل)') && appSrc.includes('غير مشمولة في النموذج') && appSrc.includes('الممرات'), 'v132: ar الحدل / نموذج / ممرات fixes (v135: وحصًى pin retired — hintMixRatio gravel removed per audit)');
   // ===== v131 (user audit — steel shop-bar/cover validation, empty mortar

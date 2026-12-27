@@ -98,6 +98,27 @@ window.__calcHandlers.blocks = function (ctx) {
                         hasOpenings = true;
                         totalOpeningVolumeForDisplay = describeOpenings(op);
                     }
+                } else if (mode === 'area') {
+                    // v146 (user request): by-area mode — gross area x thickness,
+                    // openings deducted by area via the shared openings editor,
+                    // then the same downstream path as dimensions mode.
+                    const grossArea = Number(document.getElementById('block-wall-area')?.value);
+                    const areaThick = Number(document.getElementById('block-area-thickness')?.value);
+                    if (!Number.isFinite(grossArea) || grossArea <= 0 || !Number.isFinite(areaThick) || areaThick <= 0) {
+                        showError(T.errDimsWallWidth);
+                        return;
+                    }
+                    length = null; height = null;
+                    dimsWallWidth = areaThick;
+                    const op = readOpenings(areaThick);
+                    if (!op) return;
+                    totalWallVolume = grossArea * areaThick - op.volume;
+                    if (!Number.isFinite(totalWallVolume) || totalWallVolume <= 0) {
+                        showError(T.errOpeningExceeds);
+                        return;
+                    }
+                    hasOpenings = op.volume > 0;
+                    if (hasOpenings) totalOpeningVolumeForDisplay = describeOpenings(op);
                 } else if (mode === 'dims') {
                     const wallWidth = parseFloat(document.getElementById('block-wall-width-input').value);
                     length = parseFloat(document.getElementById('block-wall-length').value);
@@ -157,7 +178,7 @@ window.__calcHandlers.blocks = function (ctx) {
                 // 1, the blocks' volume exceeded the wall volume and the mortar
                 // went negative, showing the misleading "fill in all required
                 // fields" error for perfectly valid numbers. Say what is wrong.
-                if ((mode === 'dims' || volumeWallThicknessM) && wallThicknessM < blockWidthM - 1e-9) {
+                if ((mode === 'dims' || mode === 'area' || volumeWallThicknessM) && wallThicknessM < blockWidthM - 1e-9) {
                     showError(T.errWallNarrowerBlock);
                     return;
                 }
@@ -165,7 +186,12 @@ window.__calcHandlers.blocks = function (ctx) {
                 const leaves = (mode === 'volume' && !volumeWallThicknessM) ? 1 : Math.max(1, Math.min(Math.round(wallThicknessM / (blockWidthM + mortarThicknessM)), leavesFit)); // v130: typed volume thickness derives leaves like dims (collar joint stays mortar, not blocks)
                 const netWallArea = totalWallVolume / wallThicknessM;
                 const unitFaceArea = (blockLengthM + mortarThicknessM) * (blockHeightM + mortarThicknessM);
-                blocksNeededUnwasted = (netWallArea / unitFaceArea) * leaves;
+                // v147 (user-directed formula reset): order count by the simple
+                // market rule — 12 blocks per m² per leaf, plus wastage.
+                // Mortar below still uses the joint-based count so its volume
+                // stays sane for large-face (600 mm) block types.
+                blocksNeededUnwasted = netWallArea * 12 * leaves;
+                const mortarBlocksUnwasted = (netWallArea / unitFaceArea) * leaves;
                 let glueKg = 0, glueBags = 0;
                 if (glueMode) {
                     glueKg = netWallArea * leaves * glueRate * wastageFactor;
@@ -175,7 +201,7 @@ window.__calcHandlers.blocks = function (ctx) {
                 const wallGapM = Math.max(0, wallThicknessM - (leaves * blockWidthM + (leaves - 1) * mortarThicknessM)); // v129: joints only BETWEEN leaves
                 const wallGapVolume = netWallArea * wallGapM;
                 if (includeMortar && !glueMode) {
-                    mortarVolume = totalWallVolume - (blocksNeededUnwasted * singleBlockVolume) - wallGapVolume;
+                    mortarVolume = totalWallVolume - (mortarBlocksUnwasted * singleBlockVolume) - wallGapVolume;
                     if (mortarVolume < -1e-9) { showError(T.errRequiredFields); return; }
                     mortarVolume = Math.max(0, mortarVolume);
                     if (mortarVolume > 1e-6) {

@@ -360,6 +360,10 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                     <label for="concrete-slab-support" class="block text-xs sm:text-sm font-medium" data-lang="slabSupport">Slab support</label>
                                     <select id="concrete-slab-support" class="pro-input w-full"><option value="ground" data-lang="groundSupported">Ground-supported (no soffit formwork)</option><option value="suspended" data-lang="suspendedSlab">Suspended slab (include soffit formwork)</option></select>
                                 </div>
+                                <div id="concrete-column-shape-wrap" class="mt-2 hidden">
+                                    <label for="concrete-column-shape" class="block text-xs sm:text-sm font-medium" data-lang="columnShape">Column shape</label>
+                                    <select id="concrete-column-shape" class="pro-input w-full"><option value="rect" data-lang="rectColumn">Rectangular</option><option value="circular" data-lang="circColumn">Circular</option></select>
+                                </div>
                             </div>
                             <div id="concrete-quantity-wrapper" class="hidden">
                                 <label for="concrete-quantity" class="block text-sm font-medium" data-lang="numberOfElements">Number of elements</label>
@@ -382,6 +386,16 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                             </div>
                         </div>
 
+                        <div id="concrete-circular-inputs" class="grid grid-cols-2 gap-2 hidden">
+                            <div>
+                                <label for="column-diameter" class="block text-xs sm:text-sm font-medium" data-lang="columnDiameter">Diameter (m)</label>
+                                <input type="text" inputmode="decimal" id="column-diameter" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="Ø" data-sane="0.05:5:">
+                            </div>
+                            <div>
+                                <label for="column-height" class="block text-xs sm:text-sm font-medium" data-lang="columnHeight">Column Height (m)</label>
+                                <input type="text" inputmode="decimal" id="column-height" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="H" data-sane="0.1:20:">
+                            </div>
+                        </div>
                         <div id="concrete-volume-input" class="hidden">
                             <label class="block text-sm font-medium" data-lang="totalVolumeInput" for="concrete-total-volume">Total Concrete Volume (m³)</label>
                             <input type="text" inputmode="decimal" id="concrete-total-volume" min="0" step="0.01" class="pro-input" data-sane="0.1:5000:m3">
@@ -412,6 +426,10 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                             <div id="concrete-cement-density-wrap">
                                 <span class="label-with-hint"><label for="concrete-cement-density" class="block text-sm font-medium" data-lang="cementDensity">Loose cement bulk density (kg/m³)</label><button type="button" class="hint-btn" data-hint="hintCementDensity" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintCementDensity">Weight of one cubic meter of loose cement. 1440 kg/m³ is common.</p>
                                 <input type="text" inputmode="decimal" id="concrete-cement-density" value="1440" min="1" class="pro-input" data-sane="800:1600:">
+                            </div>
+                            <div id="concrete-truck-capacity-wrap">
+                                <label for="concrete-truck-capacity" class="block text-sm font-medium" data-lang="truckCapacity">Ready-mix truck capacity (m³)</label>
+                                <input type="text" inputmode="decimal" id="concrete-truck-capacity" value="8" min="1" class="pro-input" data-sane="2:15:">
                             </div>
                         </div>
                     </div>
@@ -474,6 +492,8 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                 <th scope="col" data-lang="tableHeaderCement">Cement</th>
                                 <th scope="col" data-lang="tableHeaderSand">Sand</th>
                                 <th scope="col" data-lang="tableHeaderAggregate">Aggregate</th>
+                                <th scope="col" data-lang="formworkArea">Formwork Area</th>
+                                <th scope="col" data-lang="readyMixTrucks">Ready-mix mixer trucks</th>
                                 <th scope="col" data-lang="tableHeaderCost">Cost</th>
                                 <th scope="col" aria-hidden="true"></th>
                             </tr>
@@ -496,10 +516,15 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                             <span class="text-sm font-medium" data-lang="advancedDirectM3">Advanced / Direct m³</span>
                             <button type="button" class="hint-btn" data-hint="hintAdvancedVolume" data-lang-aria="helpBtn" aria-label="Help">?</button>
                         </label>
+                        <label class="flex items-center cursor-pointer gap-2">
+                            <input type="checkbox" id="block-by-area" class="h-4 w-4">
+                            <span class="text-sm font-medium" data-lang="byAreaToggle">By Area / Direct m²</span>
+                        </label>
                         <p class="field-hint hidden" data-lang="hintAdvancedVolume">Skip the wall dimensions and type the total wall volume directly — only if you already know it.</p>
                         <div class="hidden" aria-hidden="true">
                             <label class="flex items-center"><input type="radio" name="block-mode" value="dims" class="h-4 w-4" checked></label>
                             <label class="flex items-center"><input type="radio" name="block-mode" value="volume" class="h-4 w-4"></label>
+                            <label class="flex items-center"><input type="radio" name="block-mode" value="area" class="h-4 w-4"></label>
                         </div>
                     </div>
 
@@ -526,6 +551,13 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                             <h3 class="text-base font-semibold header-title border-b border-gray-700 pb-2" data-lang="step1WallVolume">Wall Volume</h3>
                             <label class="block text-sm font-medium" data-lang="totalWallVolumeInput" for="block-wall-volume">Total Wall Volume (m³)</label>
                            <input type="text" inputmode="decimal" id="block-wall-volume" min="0" step="0.01" class="pro-input" data-sane="0.1:5000:m3">
+                        </div>
+                        <div id="block-area-input" class="hidden card p-3 rounded-lg space-y-2 text-start">
+                            <h3 class="text-base font-semibold header-title border-b border-gray-700 pb-2" data-lang="step1WallArea">Wall Area</h3>
+                            <label class="block text-sm font-medium" data-lang="wallAreaGross" for="block-wall-area">Gross wall area (m²)</label>
+                            <input type="text" inputmode="decimal" id="block-wall-area" min="0" step="0.01" class="pro-input" data-sane="0.1:5000:m2">
+                            <label class="block text-sm font-medium" data-lang="wallWidth" for="block-area-thickness">Width (m)</label>
+                            <input type="text" inputmode="decimal" id="block-area-thickness" min="0" step="0.01" class="pro-input" data-sane="0.05:1:m">
                         </div>
                         <div id="block-openings-card" class="card p-3 rounded-lg text-start">
                             <div id="block-openings-section">
@@ -696,10 +728,15 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                             <span class="text-sm font-medium" data-lang="advancedDirectM3">Advanced / Direct m³</span>
                             <button type="button" class="hint-btn" data-hint="hintAdvancedVolume" data-lang-aria="helpBtn" aria-label="Help">?</button>
                         </label>
+                        <label class="flex items-center cursor-pointer gap-2">
+                            <input type="checkbox" id="brick-by-area" class="h-4 w-4">
+                            <span class="text-sm font-medium" data-lang="byAreaToggle">By Area / Direct m²</span>
+                        </label>
                         <p class="field-hint hidden" data-lang="hintAdvancedVolume">Skip the wall dimensions and type the total wall volume directly — only if you already know it.</p>
                         <div class="hidden" aria-hidden="true">
                             <label class="flex items-center"><input type="radio" name="brick-mode" value="dims" class="h-4 w-4" checked></label>
                             <label class="flex items-center"><input type="radio" name="brick-mode" value="volume" class="h-4 w-4"></label>
+                            <label class="flex items-center"><input type="radio" name="brick-mode" value="area" class="h-4 w-4"></label>
                         </div>
                     </div>
 
@@ -726,6 +763,13 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                             <h3 class="text-base font-semibold header-title border-b border-gray-700 pb-2" data-lang="step1WallVolume">Wall Volume</h3>
                             <label class="block text-sm font-medium" data-lang="totalWallVolumeInput" for="brick-wall-volume">Total Wall Volume (m³)</label>
                             <input type="text" inputmode="decimal" id="brick-wall-volume" min="0" step="0.01" class="pro-input" data-sane="0.1:5000:m3">
+                        </div>
+                        <div id="brick-area-input" class="hidden card p-3 rounded-lg space-y-2 text-start">
+                            <h3 class="text-base font-semibold header-title border-b border-gray-700 pb-2" data-lang="step1WallArea">Wall Area</h3>
+                            <label class="block text-sm font-medium" data-lang="wallAreaGross" for="brick-wall-area">Gross wall area (m²)</label>
+                            <input type="text" inputmode="decimal" id="brick-wall-area" min="0" step="0.01" class="pro-input" data-sane="0.1:5000:m2">
+                            <label class="block text-sm font-medium" data-lang="wallWidth" for="brick-area-thickness">Width (m)</label>
+                            <input type="text" inputmode="decimal" id="brick-area-thickness" min="0" step="0.01" class="pro-input" data-sane="0.05:1:m">
                         </div>
                         <div id="brick-openings-card" class="card p-3 rounded-lg text-start">
                             <div id="brick-openings-section">
@@ -1286,6 +1330,8 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                 <tr>
                                 <th scope="col" data-lang="tableHeaderElement">Element</th>
                                 <th scope="col" data-lang="tableHeaderDims">Dimensions</th>
+                                <th scope="col" data-lang="barsLabel">Bars</th>
+                                <th scope="col" data-lang="totalLength">Total Length of Steel</th>
                                 <th scope="col" data-lang="tableHeaderWeight">Total Weight</th>
                                 <th scope="col" data-lang="tableHeaderCost">Cost</th>
                                 <th scope="col" aria-hidden="true"></th>
