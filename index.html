@@ -16,7 +16,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
     
     <title>Construction Material Estimator</title>
-    <!-- Styles are embedded so the phone cannot load only half the layout. -->
+    <!-- App styling is the external ./new-style.css below (the single-file material-estimator.html build embeds its own copy). -->
     <link rel="stylesheet" href="./new-style.css">
 <style id="viewer-guard">
 /* v107 file-preview guard. This block is NOT app styling: it only hides the
@@ -374,7 +374,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                             </div>
                             <div>
                                 <label id="concrete-width-label" for="concrete-width" class="block text-xs sm:text-sm font-medium" data-lang="width">Width (m)</label>
-                                <input type="text" inputmode="decimal" id="concrete-width" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="W" data-lang-placeholder="dimPlaceholderW" data-sane="0.3:200:m">
+                                <input type="text" inputmode="decimal" id="concrete-width" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="W" data-lang-placeholder="dimPlaceholderW" data-sane="0.1:200:m">
                             </div>
                             <div>
                                 <label id="concrete-thickness-label" for="concrete-thickness" class="block text-xs sm:text-sm font-medium" data-lang="thickness">Thickness (m)</label>
@@ -402,13 +402,12 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                     </select>
                                     <p id="concrete-grade-note" class="text-xs opacity-75 mt-1" data-lang="gradeNoteC20">Ordinary concrete for footings, walls and slabs. About 300–350 kg cement per m³.</p>
                                 </div>
-                                <select id="concrete-mix-basis" class="pro-input mt-2"><option value="nominal" data-lang="mixModeNominal">Nominal ratio</option><option value="custom" data-lang="mixModeCustom">Custom nominal ratio</option></select>
-                                <div id="concrete-custom-wrap" class="hidden mt-2"><input id="concrete-custom-ratio" data-lang-placeholder="customRatioPlaceholder" class="pro-input" value="1:2:4" placeholder="Custom cement:sand:coarse aggregate ratio"><p class="text-xs opacity-70 mt-1" data-lang="customRatioNote">This is still a nominal loose-volume ratio, not an approved mix design.</p></div>
-                                <p id="concrete-nominal-warning" class="limit-warning" data-lang="trailAssumption">Assumption: the selected ratio is not a certified strength design or approved mix sheet; water and admixtures are excluded.</p>
+                                <select id="concrete-mix-basis" class="pro-input mt-2" data-lang-aria="mixBasisLabel" aria-label="Concrete mix basis"><option value="nominal" data-lang="mixModeNominal">Nominal ratio</option><option value="custom" data-lang="mixModeCustom">Custom nominal ratio</option></select>
+                                <div id="concrete-custom-wrap" class="hidden mt-2"><input id="concrete-custom-ratio" data-lang-placeholder="customRatioPlaceholder" data-lang-aria="customRatioPlaceholder" aria-label="Custom cement:sand:coarse aggregate ratio" class="pro-input" value="1:2:4" placeholder="Custom cement:sand:coarse aggregate ratio"><p class="text-xs opacity-70 mt-1" data-lang="customRatioNote">This is still a nominal loose-volume ratio, not an approved mix design.</p></div>
                             </div>
                             <div id="concrete-dry-factor-wrap">
                                 <label for="concrete-dry-factor" class="block text-sm font-medium" data-lang="dryVolumeFactor">Dry-volume factor (estimate)</label>
-                                <input type="text" inputmode="decimal" id="concrete-dry-factor" value="1.54" min="1" step="0.01" class="pro-input" data-sane="0.5:2.5:"><p class="text-xs opacity-70 mt-1" data-lang="dryVolumeFactorNote">Estimate only; actual yield varies by materials and batching.</p>
+                                <input type="text" inputmode="decimal" id="concrete-dry-factor" value="1.54" min="1" step="0.01" class="pro-input" data-sane="1:2.5:"><p class="text-xs opacity-70 mt-1" data-lang="dryVolumeFactorNote">Estimate only; actual yield varies by materials and batching.</p>
                             </div>
                             <div id="concrete-cement-density-wrap">
                                 <span class="label-with-hint"><label for="concrete-cement-density" class="block text-sm font-medium" data-lang="cementDensity">Loose cement bulk density (kg/m³)</label><button type="button" class="hint-btn" data-hint="hintCementDensity" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintCementDensity">Weight of one cubic meter of loose cement. 1440 kg/m³ is common.</p>
@@ -532,7 +531,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                             <div id="block-openings-section">
                             <div class="openings-toggle flex items-center gap-2 mb-2" id="block-openings-toggle">
                                 <i data-lucide="chevron-down" class="w-4 h-4"></i>
-                                <span data-lang="deductOpenings" class="font-semibold">Deduct Openings (Optional)</span>
+                                <span data-lang="deductOpenings" class="font-semibold">Manage Openings</span>
                             </div>
                             <div class="openings-container hidden" id="block-openings-container">
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
@@ -575,13 +574,13 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                     <option value="custom" data-lang="customProduct">Custom site product</option>
                                 </select>
                                 <p id="block-hollow-note" class="hidden text-xs opacity-75 mt-2" data-lang="hollowBlockNote">Hollow blocks are counted by external dimensions and joint mortar only. Grouted cells are not included; add a separate grout estimate if required.</p>
-                                <div id="block-custom-profile" class="hidden grid grid-cols-3 gap-2 mt-2"><input id="block-custom-length" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customLenPlaceholder" placeholder="Length (mm)"><input id="block-custom-width" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customThickPlaceholder" placeholder="Thickness (mm)"><input id="block-custom-height" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customHeightPlaceholder" placeholder="Height (mm)"></div>
+                                <div id="block-custom-profile" class="hidden grid grid-cols-3 gap-2 mt-2"><input id="block-custom-length" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customLenPlaceholder" data-lang-aria="customLenPlaceholder" aria-label="Length (mm)" placeholder="Length (mm)"><input id="block-custom-width" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customThickPlaceholder" data-lang-aria="customThickPlaceholder" aria-label="Thickness (mm)" placeholder="Thickness (mm)"><input id="block-custom-height" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customHeightPlaceholder" data-lang-aria="customHeightPlaceholder" aria-label="Height (mm)" placeholder="Height (mm)"></div>
                             </div>
 
                            <div class="mt-3">
                                 <label class="flex items-center cursor-pointer">
                                     <input type="checkbox" id="block-include-mortar" class="h-4 w-4" checked>
-                                    <span class="ms-2" data-lang="includeMortar">Calculate with Mortar</span>
+                                    <span class="ms-2" data-lang="includeMortar">Use Mortar Thickness in Calculation</span>
                                 </label>
                            </div>
                            <div id="block-joint-type-wrap" class="mt-2">
@@ -606,7 +605,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                    <input type="text" inputmode="decimal" id="block-mortar-thickness" value="1.0" min="0" step="0.1" class="pro-input" data-sane="0.2:5:">
                                </div>
                                <div>
-                                   <span class="label-with-hint"><label for="block-mortar-ratio" class="block text-sm font-medium" data-lang="mortarMixRatio">Mortar Mix Ratio (Cement:Sand)</label><button type="button" class="hint-btn" data-hint="hintMixRatio" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintMixRatio">How much sand and gravel go with one bag of cement. 1:6 is common for mortar.</p>
+                                   <span class="label-with-hint"><label for="block-mortar-ratio" class="block text-sm font-medium" data-lang="mortarMixRatio">Mortar Mix Ratio (Cement:Sand)</label><button type="button" class="hint-btn" data-hint="hintMixRatio" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintMixRatio">How much sand goes with one part of cement. 1:3 to 1:6 is common for mortar.</p>
                                    <select id="block-mortar-ratio" class="pro-input w-full">
                                        <option value="1:3" selected>1:3</option>
                                        <option value="1:4">1:4</option>
@@ -618,7 +617,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                     <span class="label-with-hint"><label for="block-cement-density" class="block text-sm font-medium" data-lang="cementDensity">Cement Density (kg/m³)</label><button type="button" class="hint-btn" data-hint="hintCementDensity" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintCementDensity">Weight of one cubic meter of loose cement. 1440 kg/m³ is common.</p>
                                     <input type="text" inputmode="decimal" id="block-cement-density" value="1440" min="1" class="pro-input" data-sane="800:1600:">
                                 </div>
-                                <div class="sm:col-span-2"><span class="label-with-hint"><label for="block-mortar-dry-factor" class="block text-sm font-medium" data-lang="mortarDryFactor">Mortar dry-volume factor (estimate)</label><button type="button" class="hint-btn" data-hint="hintDryFactor" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintDryFactor">Dry mortar shrinks when water is added. 1.33 is the common factor.</p><input type="text" inputmode="decimal" id="block-mortar-dry-factor" value="1.33" min="1" step="0.01" class="pro-input" data-sane="0.5:2.5:"><p class="text-xs opacity-70 mt-1" data-lang="mortarDryFactorNote">Estimate only; actual mortar yield varies by materials and batching.</p></div>
+                                <div class="sm:col-span-2"><span class="label-with-hint"><label for="block-mortar-dry-factor" class="block text-sm font-medium" data-lang="mortarDryFactor">Mortar dry-volume factor (estimate)</label><button type="button" class="hint-btn" data-hint="hintDryFactor" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintDryFactor">Dry mortar shrinks when water is added. 1.33 is the common factor.</p><input type="text" inputmode="decimal" id="block-mortar-dry-factor" value="1.33" min="1" step="0.01" class="pro-input" data-sane="1:2.5:"><p class="text-xs opacity-70 mt-1" data-lang="mortarDryFactorNote">Estimate only; actual mortar yield varies by materials and batching.</p></div>
                            </div>
                         </div>
 
@@ -732,7 +731,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                             <div id="brick-openings-section">
                             <div class="openings-toggle flex items-center gap-2 mb-2" id="brick-openings-toggle">
                                 <i data-lucide="chevron-down" class="w-4 h-4"></i>
-                                <span data-lang="deductOpenings" class="font-semibold">Deduct Openings (Optional)</span>
+                                <span data-lang="deductOpenings" class="font-semibold">Manage Openings</span>
                             </div>
                             <div class="openings-container hidden" id="brick-openings-container">
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
@@ -771,13 +770,13 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                     <option value="hollow_brick" data-width="120" data-length="300" data-height="120" data-lang="hollowBrick">Hollow Brick (30x12x12cm)</option><option value="custom" data-lang="customProduct">Custom site product</option>
                                 </select>
                                 <p id="brick-hollow-note" class="hidden text-xs opacity-75 mt-2" data-lang="hollowBrickNote">Hollow bricks are counted by external dimensions and joint mortar only. Cavity filling or grout is not included.</p>
-                                <div id="brick-custom-profile" class="hidden grid grid-cols-3 gap-2 mt-2"><input id="brick-custom-length" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customLenPlaceholder" placeholder="Length (mm)"><input id="brick-custom-width" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customThickPlaceholder" placeholder="Thickness (mm)"><input id="brick-custom-height" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customHeightPlaceholder" placeholder="Height (mm)"></div>
+                                <div id="brick-custom-profile" class="hidden grid grid-cols-3 gap-2 mt-2"><input id="brick-custom-length" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customLenPlaceholder" data-lang-aria="customLenPlaceholder" aria-label="Length (mm)" placeholder="Length (mm)"><input id="brick-custom-width" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customThickPlaceholder" data-lang-aria="customThickPlaceholder" aria-label="Thickness (mm)" placeholder="Thickness (mm)"><input id="brick-custom-height" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customHeightPlaceholder" data-lang-aria="customHeightPlaceholder" aria-label="Height (mm)" placeholder="Height (mm)"></div>
                             </div>
 
                             <div class="mt-3">
                                 <label class="flex items-center cursor-pointer">
                                     <input type="checkbox" id="brick-include-mortar" class="h-4 w-4" checked>
-                                    <span class="ms-2" data-lang="includeMortarBricks">Calculate with Mortar</span>
+                                    <span class="ms-2" data-lang="includeMortarBricks">Use Mortar Thickness in Calculation</span>
                                 </label>
                             </div>
                             <div id="brick-mortar-settings" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
@@ -786,7 +785,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                     <input type="text" inputmode="decimal" id="brick-mortar-thickness" value="1.0" min="0" step="0.1" class="pro-input" data-sane="0.2:5:">
                                 </div>
                                 <div>
-                                    <span class="label-with-hint"><label for="brick-mortar-ratio" class="block text-sm font-medium" data-lang="mortarMixRatio">Mortar Mix Ratio (Cement:Sand)</label><button type="button" class="hint-btn" data-hint="hintMixRatio" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintMixRatio">How much sand and gravel go with one bag of cement. 1:6 is common for mortar.</p>
+                                    <span class="label-with-hint"><label for="brick-mortar-ratio" class="block text-sm font-medium" data-lang="mortarMixRatio">Mortar Mix Ratio (Cement:Sand)</label><button type="button" class="hint-btn" data-hint="hintMixRatio" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintMixRatio">How much sand goes with one part of cement. 1:3 to 1:6 is common for mortar.</p>
                                     <select id="brick-mortar-ratio" class="pro-input w-full">
                                         <option value="1:3" selected>1:3</option>
                                         <option value="1:4">1:4</option>
@@ -798,7 +797,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                     <span class="label-with-hint"><label for="brick-cement-density" class="block text-sm font-medium" data-lang="cementDensity">Cement Density (kg/m³)</label><button type="button" class="hint-btn" data-hint="hintCementDensity" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintCementDensity">Weight of one cubic meter of loose cement. 1440 kg/m³ is common.</p>
                                     <input type="text" inputmode="decimal" id="brick-cement-density" value="1440" min="1" class="pro-input" data-sane="800:1600:">
                                 </div>
-                                <div class="sm:col-span-2"><span class="label-with-hint"><label for="brick-mortar-dry-factor" class="block text-sm font-medium" data-lang="mortarDryFactor">Mortar dry-volume factor (estimate)</label><button type="button" class="hint-btn" data-hint="hintDryFactor" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintDryFactor">Dry mortar shrinks when water is added. 1.33 is the common factor.</p><input type="text" inputmode="decimal" id="brick-mortar-dry-factor" value="1.33" min="1" step="0.01" class="pro-input" data-sane="0.5:2.5:"><p class="text-xs opacity-70 mt-1" data-lang="mortarDryFactorNote">Estimate only; actual mortar yield varies by materials and batching.</p></div>
+                                <div class="sm:col-span-2"><span class="label-with-hint"><label for="brick-mortar-dry-factor" class="block text-sm font-medium" data-lang="mortarDryFactor">Mortar dry-volume factor (estimate)</label><button type="button" class="hint-btn" data-hint="hintDryFactor" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintDryFactor">Dry mortar shrinks when water is added. 1.33 is the common factor.</p><input type="text" inputmode="decimal" id="brick-mortar-dry-factor" value="1.33" min="1" step="0.01" class="pro-input" data-sane="1:2.5:"><p class="text-xs opacity-70 mt-1" data-lang="mortarDryFactorNote">Estimate only; actual mortar yield varies by materials and batching.</p></div>
                             </div>
                         </div>
                         
@@ -884,7 +883,6 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                 <option value="beam" data-lang="beam">Beam</option>
                                 <option value="column" data-lang="column">Column</option>
                             </select>
-                            <p id="steel-estimate-warning" class="limit-warning" data-lang="trailSteelNote">Rough quantity estimate only — not structural design or a code-compliance check. Anchorage, hooks, bends, extra zones and stock-bar cutting are not modeled.</p>
                             <!-- v114: one-way slab, staircase, BRC mesh and custom
                                  bars were deleted from "Choose element" by user
                                  request — only footing, beam, column and slab stay. -->
@@ -1035,6 +1033,10 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                         <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="concreteCover">Concrete Cover (mm)</label><button type="button" class="hint-btn" data-hint="hintCover" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintCover">Concrete between the steel and the outside face — it protects the steel. 20–50 mm is common depending on the element.</p>
                                         <input type="text" inputmode="decimal" id="slab-cover" class="pro-input w-full" value="20" data-sane="15:120:mm">
                                     </div>
+                                    <div>
+                                        <label for="slab-layers" class="block text-sm font-medium" data-lang="slabLayers">Steel layers</label>
+                                        <input type="text" inputmode="numeric" id="slab-layers" class="pro-input w-full" value="1" data-sane="1:4:">
+                                    </div>
                             <div id="slab-spacing-inputs">
                                  <div class="border-t border-gray-700 pt-2">
                                      <p class="text-sm font-medium mb-1" data-lang="lengthwiseBars">Bars parallel to Length</p>
@@ -1168,7 +1170,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                         </div>
 
                          <div id="steel-column-inputs" class="hidden mt-2 space-y-3">
-                            <p class="text-base font-semibold header-title" data-lang="mainBars">Vertical Bars</p>
+                            <p class="text-base font-semibold header-title" data-lang="mainBars">Main Bars</p>
                              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                   <div>
                                       <label class="block text-sm font-medium" data-lang="columnHeight">Column Height (m)</label>
@@ -1521,7 +1523,11 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
         const closeMenu = () => {
             if (!menu || menu.classList.contains('hidden')) return;
             menu.classList.add('hidden');
-            document.getElementById('header-menu-btn')?.focus();
+            /* v131 (user audit): don't yank focus back to the header button when
+               the tap already moved focus elsewhere (Project settings focuses
+               its own close button) — refocus only from inside the menu/body. */
+            const ae = document.activeElement;
+            if (!ae || ae === document.body || menu.contains(ae)) document.getElementById('header-menu-btn')?.focus();
         };
         document.getElementById('header-menu-btn')?.addEventListener('click', () => openMenu());
         /* The lang chip opens the language popup — wired in app.src.js with the
@@ -1740,9 +1746,9 @@ if ('serviceWorker' in navigator) {
             </div>
         </div>
         <div class="export-how">
-            <p class="export-label" id="export-how-label" data-lang="exportHowLabel">How</p>
+            <p class="export-label" id="export-how-label" data-lang="exportHowLabel">How to send it</p>
             <div class="export-types" aria-labelledby="export-how-label">
-                <button type="button" class="export-type" data-type="save"><i data-lucide="save" class="w-5 h-5 pointer-events-none"></i><span data-lang="typeSave">Save to project</span></button>
+                <button type="button" class="export-type" data-type="save"><i data-lucide="save" class="w-5 h-5 pointer-events-none"></i><span data-lang="typeSave">Save to history</span></button>
                 <button type="button" class="export-type" data-type="pdf"><i data-lucide="file-text" class="w-5 h-5 pointer-events-none"></i><span data-lang="typePdf">PDF</span></button>
                 <button type="button" class="export-type" data-type="csv"><i data-lucide="file-spreadsheet" class="w-5 h-5 pointer-events-none"></i><span data-lang="typeCsv">CSV</span></button>
                 <button type="button" class="export-type" data-type="print"><i data-lucide="printer" class="w-5 h-5 pointer-events-none"></i><span data-lang="typePrint">Print</span></button>
@@ -1817,7 +1823,7 @@ if ('serviceWorker' in navigator) {
         </div>
         <div class="quote-doc" id="quote-doc">
             <div class="quote-head">
-                <h1 id="quote-title" class="quote-title" data-lang="quoteTitle">Material Quote</h1>
+                <h1 id="quote-title" class="quote-title" data-lang="quoteTitle">Material Summary</h1>
                 <div class="quote-date-line"><span data-lang="quoteDateLabel">Date</span>: <span id="quote-date-val"></span></div>
             </div>
             <div class="quote-fields">
@@ -1879,9 +1885,9 @@ if ('serviceWorker' in navigator) {
         <p class="vg-note">⚠ <b>This screen is only the file viewer.</b> It cannot run apps, so the estimator can never open here — this is not a problem with your app.</p>
         <p class="vg-action">▶ HOW TO OPEN YOUR APP: open the file <b>material-estimator.html</b> — it carries the whole app inside it and works in any browser, even offline (download it and double-click). Or click the Live Preview panel named “Material Estimator”. Do not open index.html from this file list.</p>
         <div class="vg-lang"><b>English</b>Open material-estimator.html (works in any browser, even offline) or the Live Preview panel named “Material Estimator” to use the estimator — not this file.</div>
-        <div class="vg-lang" dir="rtl" lang="ku"><b>کوردی (بادینی)</b>بۆ بکارئینانا ئەپا هەژمارکەرێ ماددەیا بیناسازیێ، پەنڵا پێشبینینا ڕاستەوخۆ یا “Material Estimator” ڤەکە — نە ئەڤ فایلە.</div>
-        <div class="vg-lang" dir="rtl" lang="ku"><b>کوردی (سۆرانی)</b>بۆ بەکارهێنانی ئەپی ژمیرکەری مادەی بیناسازی، پەنڵی پێشبینینی ڕاستەوخۆی “Material Estimator” بکەرەوە — نەک ئەم فایلە.</div>
-        <div class="vg-lang" dir="rtl" lang="ar"><b>العربية</b>لاستخدام التطبيق، افتح لوحة المعاينة المباشرة “Material Estimator” — وليس هذا الملف.</div>
+        <div class="vg-lang" dir="rtl" lang="ku"><b>کوردی (بادینی)</b>بۆ بکارئینانا ئەپا هەژمارکەرێ کەرەستێن بیناسازی، فایلێ material-estimator.html ڤەکە یان پێشبینیا ڕاستەوخۆ یا “Material Estimator” بکاربێنە — نە ئەڤ فایلە.</div>
+        <div class="vg-lang" dir="rtl" lang="ku"><b>کوردی (سۆرانی)</b>بۆ بەکارهێنانی ئەپی ژمیرکەری مادەی بیناسازی، فایلی material-estimator.html بکەرەوە یان پانێڵی پێشبینی ڕاستەوخۆی “Material Estimator” بەکاربێنە — نەک ئەم فایلە.</div>
+        <div class="vg-lang" dir="rtl" lang="ar"><b>العربية</b>لاستخدام التطبيق، افتح ملف material-estimator.html أو لوحة المعاينة المباشرة “Material Estimator” — وليس هذا الملف.</div>
         <p class="vg-foot">The file viewer can never load the app's styles and scripts — open material-estimator.html (the whole app lives inside that one file) or use the Live Preview panel.</p>
     </div>
 </div>

@@ -65,13 +65,13 @@ const M = [
 ];
 function tiles() {
   return M.map(m => `<div class="app-tile" style="--a:${m.a}">
-    <span class="ic"><img src="./icons/mat-${m.id}.png" alt="${m.en}"></span>
+    <span class="ic"><img src="../icons/mat-${m.id}.png" alt="${m.en}"></span>
     <strong>${m.en}</strong><span class="ku">${m.ku} · ${m.desc}</span>
   </div>`).join('');
 }
 function nav(activeIdx) {
   return M.map((m, i) => `<div class="bn-item ${i === activeIdx ? 'is-active' : ''}">
-    <span class="bn-icon"><span class="glyph" style="--m:url(./icons/nav-${m.id}.png)"></span></span>
+    <span class="bn-icon"><span class="glyph" style="--m:url(../icons/nav-${m.id}.png)"></span></span>
     <span>${m.ku}</span>
   </div>`).join('');
 }

@@ -11,7 +11,7 @@ window.__calcHandlers.steel = function (ctx) {
     }
     const lapLength = lapFactor * (diameter / 1000);
     if (standardLength <= lapLength) return { totalLength: NaN, totalLapLength: NaN, spliceCount: 0 };
-    const splicesPerBar = Math.max(0, Math.ceil((singleBarLength - lapLength) / (standardLength - lapLength)) - 1);
+    const splicesPerBar = Math.max(0, Math.ceil((singleBarLength - lapLength) / (standardLength - lapLength) - 1e-9) - 1); // v129: -1e-9 so float dust just above an exact fit does not invent a splice
 
     if (splicesPerBar <= 0) {
       return { totalLength: singleBarLength * numberOfBars, totalLapLength: 0, spliceCount: 0 };
@@ -49,7 +49,14 @@ window.__calcHandlers.steel = function (ctx) {
   const standardBarLength = parseFloat(document.getElementById('steel-standard-bar-length').value);
   const lapSpliceFactor = parseFloat(document.getElementById('steel-lap-splice-factor').value);
 
-  if (includeLap && (isNaN(standardBarLength) || isNaN(lapSpliceFactor) || standardBarLength <= 0 || lapSpliceFactor <= 0)) {
+  // v131 (user audit): the shop bar length also feeds the bars-to-buy count
+  // with lap splices CLOSED — validate it unconditionally, or an empty/0/-5
+  // field silently produced NaN/Infinity/negative bar counts everywhere.
+  if (isNaN(standardBarLength) || standardBarLength <= 0) {
+    showError(includeLap ? T.errLapSplice : T.errRequiredFields);
+    return;
+  }
+  if (includeLap && (isNaN(lapSpliceFactor) || lapSpliceFactor <= 0)) {
     showError(T.errLapSplice);
     return;
   }
@@ -84,7 +91,16 @@ window.__calcHandlers.steel = function (ctx) {
     const width = parseFloat(document.getElementById(`${selectedElement}-width`).value);
     description = `${length} × ${width} m`;
     const coverMmGrid = parseFloat(document.getElementById(`${selectedElement}-cover`)?.value);
-    const coverGrid = Number.isFinite(coverMmGrid) ? coverMmGrid / 1000 : 0.04;
+    // v131 (user audit): an empty cover field is an error, not a silent 40 mm.
+    if (!Number.isFinite(coverMmGrid) || coverMmGrid < 0) { showError(T.errRequiredFields); return; }
+    const coverGrid = coverMmGrid / 1000;
+    // v136 (user slab example): identical top/bottom rebar layers for a slab
+    // (1 = one layer, 2 = the same grid again on top).
+    let layerCount = 1;
+    if (selectedElement === 'slab') {
+      layerCount = Number(document.getElementById('slab-layers')?.value || 1);
+      if (!Number.isInteger(layerCount) || layerCount < 1) { showError(T.errRequiredFields); return; }
+    }
     const runLen = length - 2 * coverGrid;
     const runWid = width - 2 * coverGrid;
 
@@ -104,8 +120,11 @@ window.__calcHandlers.steel = function (ctx) {
         return;
       }
 
-      barsAlongWidth = Math.ceil((length * 1000) / spacingWid) + 1;
-      barsAlongLength = Math.ceil((width * 1000) / spacingLen) + 1;
+      // v136 (user slab example): spaces counted over the CLEAR distribution
+      // length (dimension minus cover at both faces), rounded up, +1 last bar.
+      // e.g. clear 3950 mm @200 -> ceil(19.75) + 1 = 21 bars.
+      barsAlongWidth = Math.ceil(((length * 1000) - 2 * coverMmGrid) / spacingWid - 1e-9) + 1;
+      barsAlongLength = Math.ceil(((width * 1000) - 2 * coverMmGrid) / spacingLen - 1e-9) + 1;
     } else {
       barsAlongLength = Number(document.getElementById(`${selectedElement}-number-len`).value);
       diameterLen = parseFloat(document.getElementById(`${selectedElement}-diameter-len-alt`).value);
@@ -118,6 +137,8 @@ window.__calcHandlers.steel = function (ctx) {
       }
     }
 
+    barsAlongLength *= layerCount;
+    barsAlongWidth *= layerCount;
     const lenLapResult = calculateLengthWithLap(runLen, barsAlongLength, diameterLen, includeLap, standardBarLength, lapSpliceFactor);
     const widLapResult = calculateLengthWithLap(runWid, barsAlongWidth, diameterWid, includeLap, standardBarLength, lapSpliceFactor);
     if (!lapGuard(lenLapResult) || !lapGuard(widLapResult)) return;
@@ -148,7 +169,9 @@ window.__calcHandlers.steel = function (ctx) {
     const length = parseFloat(document.getElementById(isBeam ? 'beam-length' : 'column-height').value);
     description = `${length} m`;
     const coverMmMain = parseFloat(document.getElementById(`${selectedElement}-cover`)?.value);
-    const coverMain = Number.isFinite(coverMmMain) ? coverMmMain / 1000 : 0.04;
+    // v131 (user audit): an empty cover field is an error, not a silent 40 mm.
+    if (!Number.isFinite(coverMmMain) || coverMmMain < 0) { showError(T.errRequiredFields); return; }
+    const coverMain = coverMmMain / 1000;
     const runLen = length - 2 * coverMain;
 
     const numBars = Number(document.getElementById(`${selectedElement}-bars`).value);
@@ -211,11 +234,43 @@ window.__calcHandlers.steel = function (ctx) {
 
   const elementName = T[selectedElement] || selectedElement;
   /* purchase-order numbers: per-diameter weights and stock-bar counts */
+  /* v136 (user slab example): stock bars to buy counted by CUT-LENGTH GROUP,
+     not pooled metres — pieces of one cut length are grouped per stock bar:
+     21 x 5.95 m -> 11 stocks (2/stock), 31 x 3.95 m -> 11 stocks (3/stock),
+     total 22. (Lap-spliced runs keep the pooled-metres estimate.) */
+  const stockBarsByDia = {};
+  {
+    const pooledBars = d => Math.ceil(byDiameter[d] / standardBarLength);
+    if (includeLap && results.totalSplices > 0) {
+      Object.keys(byDiameter).forEach(d => { stockBarsByDia[d] = pooledBars(d); });
+    } else {
+      const cutGroups = {}; // dia -> cutKey -> { cut, count, total }
+      scheduleRows.forEach(r => {
+        const dia = Number(r.dia);
+        const key = r.cut.toFixed(3);
+        if (!cutGroups[dia]) cutGroups[dia] = {};
+        const g = cutGroups[dia][key] || (cutGroups[dia][key] = { cut: r.cut, count: 0, total: 0 });
+        g.count += r.count * memberQuantity;
+        g.total += r.total * memberQuantity;
+      });
+      Object.keys(byDiameter).forEach(d => {
+        const diaGroups = cutGroups[d];
+        if (!diaGroups) { stockBarsByDia[d] = pooledBars(d); return; }
+        let stocks = 0;
+        Object.keys(diaGroups).forEach(k => {
+          const g = diaGroups[k];
+          const perStock = Math.floor((standardBarLength + 1e-9) / g.cut);
+          stocks += perStock > 0 ? Math.ceil(g.count / perStock) : Math.ceil(g.total / standardBarLength);
+        });
+        stockBarsByDia[d] = stocks;
+      });
+    }
+  }
   const steelNumsByDia = {};
   Object.keys(byDiameter).forEach(d => {
     steelNumsByDia[d] = {
       weight: byDiameter[d] * weightPerMeter(Number(d)) * wastageFactor,
-      bars: Math.ceil(byDiameter[d] / standardBarLength)
+      bars: stockBarsByDia[d]
     };
   });
   lastCalcData.steel = {
@@ -227,7 +282,7 @@ window.__calcHandlers.steel = function (ctx) {
     quoteLines: Object.keys(byDiameter).map(Number).sort((a, b) => b - a).map(d => {
       const meters = byDiameter[d];
       const weight = meters * weightPerMeter(d) * wastageFactor;
-      const barsToBuy = Math.ceil(meters / standardBarLength);
+      const barsToBuy = stockBarsByDia[d];
       return {
         key: `dia-${d}`,
         item: `Ø${d} mm`,
@@ -253,11 +308,13 @@ window.__calcHandlers.steel = function (ctx) {
   Object.keys(byDiameter).map(Number).sort((a, b) => b - a).forEach(d => {
     const meters = byDiameter[d];
     const weight = meters * weightPerMeter(d) * wastageFactor;
-    const barsToBuy = Math.ceil(meters / standardBarLength);
+    const barsToBuy = stockBarsByDia[d];
     rows.push({
       kind: 'order',
       label: `<bdi dir="ltr">Ø${d} mm</bdi>`,
-      value: `${formatQty(meters)} m · ${formatQty(weight)} kg ≈ ${formatQty(barsToBuy)} ${unitOf(barsToBuy, T.barUnitOne, T.barsLabel)} (${standardBarLength} m)`
+      // v138 (user request): "What to order" shows ONLY what to buy — weight
+      // and shop bars. Placed-piece counts stay in the details schedule.
+      value: `${formatQty(weight)} kg ≈ ${formatQty(barsToBuy)} ${unitOf(barsToBuy, T.barUnitOne, T.barsLabel)} (${standardBarLength} m)`
     });
   });
 
@@ -288,7 +345,6 @@ window.__calcHandlers.steel = function (ctx) {
                                 </button>
         </div>
       </div>
-      <div class="limit-warning text-start">${T.trailSteelNote}</div>
       <div class="result-content">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-start">
           ${rows.map(r => `<div class="result-item" data-kind="${r.kind}"${r.hero ? ' data-hero="1"' : ''}><span><strong class="font-semibold block">${r.label}</strong> ${r.value}</span></div>`).join('\n          ')}

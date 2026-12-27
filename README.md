@@ -1,6 +1,6 @@
 # Construction Material Estimator — mobile-fixed app
 
-This is the **complete app folder**, not a screenshot. Open `index.html` through a local web server or host the folder on an HTTPS site. **Keep `index.html` and the root JavaScript files together.** CSS is embedded directly in `index.html` so missing CSS files or a stale stylesheet cannot stretch the form on a phone. `assets/`, `src/`, `scripts/`, and `tests/` contain build sources and checks; keep them if you want to maintain the project.
+This is the **complete app folder**, not a screenshot. Open `index.html` through a local web server or host the folder on an HTTPS site. **Keep `index.html` and the root JavaScript files together.** Styling lives in the external `new-style.css` — keep it next to `index.html` (the single-file `material-estimator.html` build embeds its own copy of the CSS). `assets/`, `src/`, `scripts/`, and `tests/` contain build sources and checks; keep them if you want to maintain the project.
 
 ## Quick start
 
@@ -34,7 +34,7 @@ Open `http://localhost:8000` on your computer. For a phone on the same Wi-Fi net
 
 Also checked actual Chromium and WebKit (Safari engine) mobile viewports at 320, 375, 390, 428, and 600 pixels. In both engines, all six form controls from the reported iPhone screenshot stayed inside the same card, including when **all external CSS requests were blocked**. All calculator tabs at 320 pixels in English, Badini, Sorani, and Arabic had no page-width overflow or page errors. Zoom in/out is disabled on purpose (the app UI must never scale); the layout fits the portrait screen without zooming or sideways scrolling.
 
-Editable JavaScript is in `src/*.src.js`; use `npm run build` to regenerate the minified root scripts and re-embed CSS. The custom mobile layout source is `new-style.css`; after editing CSS alone, run `npm run build:css` to re-embed it (the old `npm run embed:css` and `assets/app.css` were removed in v63 — the app's CSS now lives embedded in the HTML, with `new-style.css` as its single source of record). If you have an older installed Home Screen copy, replace the deployed files, open the site online once, and reinstall/clear the previous site's data if it still shows the old layout.
+Editable JavaScript is in `src/*.src.js`; use `npm run build` to regenerate the minified root scripts. The custom mobile layout source is `new-style.css`; after editing CSS alone, run `npm run build:css` to rebuild it (the app loads the external `new-style.css` since v63 — only the single-file `material-estimator.html` build embeds a copy, with `new-style.css` as its single source of record). If you have an older installed Home Screen copy, replace the deployed files, open the site online once, and reinstall/clear the previous site's data if it still shows the old layout.
 
 Result layout revision (October 2026): after **Calculate**, the answer appears as one compact card — the big answer and total cost first, then small Save/CSV/PDF buttons, then the "What to order" shopping list with its Share list button. All further numbers (cement, sand, water, blocks/bricks, cost rows) and the full calculation trail are folded into one closed **See details** section that opens on tap. The Session Results table is folded away behind a small "Session Results" bar showing how many saved rows there are; tap the bar to expand or collapse the table. This keeps the first screen short and the answer unmissable on small phones; everything is still there, just one tap away.
 
@@ -91,7 +91,7 @@ Phone-UX fixes (October 2026): the status-bar/browser-bar colour now tracks the 
 - Steel hero shows the two numbers the supplier needs: Total Weight (kg) **and** total commercial bars (12 m) — never a raw bar count as the headline.
 - Project Grand Total (Project settings → "Open combined purchase order"): one overlay aggregating cement bags, sand, aggregate, adhesive, blocks, bricks, steel (kg + tonnes) with a per-diameter breakdown and 12 m bar counts, plus excavation volume and truck loads — across all five tools' session tables. Print/Save-as-PDF uses the single print path; Esc closes; empty state included. All strings ×4.
 - Error box already smooth-scrolls into view on validation errors (`showError`) — now pinned against regression.
-- Architecture: `npm run check:sync` + `pretest` hook + test assertion fail loudly if index.html's embedded CSS drifts from new-style.css. All eight shipped root JS files start with `/* AUTO-GENERATED - DO NOT EDIT DIRECTLY... */` (written by scripts/build.mjs).
+- Architecture: `npm test` pins the shipped files against their `src/*.src.js` sources, and the viewer-guard check covers the single-file build. All eight shipped root JS files start with `/* AUTO-GENERATED - DO NOT EDIT DIRECTLY... */` (written by scripts/build.mjs).
 - New tests: D14 (grand total: empty state, cement/sand/aggregate/steel aggregation, per-Ø bars, print, Esc) and static pins for all of the above.
 
 ## v56
@@ -1201,6 +1201,357 @@ Root cause: on the user's mobile path, separate image FILE requests fail
   pixel-identical to the normal render (logo, 5 tiles, bottom-bar glyphs)
 
 No calculation logic changed. Test pins updated with stated reason (v117).
+
+## v140 — concrete nominal-mix warning removed (2026-10-14)
+
+Same treatment as the steel note (v139), per the user's confirmation: the
+"not a certified strength design…" paragraph no longer appears beside the
+concrete mix selector, at the top of the concrete result, or at the end of
+the concrete calculation trail/details. The cost-scope note, excluded-
+materials note and beam formwork note remain (scope information, not the
+nominal-mix disclaimer). No calculation changed; dictionary keys retained
+unused.
+
+## v139 — steel limitation paragraph removed from display (2026-10-14)
+
+The long "Rough quantity estimate only — not structural design…" paragraph
+was shown three times for steel (settings under the element selector, top
+of the result card, and as the whole Calculation Details trail). Per the
+user's request it is no longer displayed anywhere; the steel trail builder
+now skips empty trails so no empty Calculation Details box remains. The
+text was also partly outdated (stock-bar cutting IS modeled since v136).
+No calculation changed; the dictionary keys are retained unused.
+
+## v138 — "What to order" simplified to the buy list only (2026-10-14)
+
+The v137 result showed two bar numbers side by side (52 placed pieces and
+22 shop bars), which confused the customer. Per the user's screenshot
+feedback, the visible order row now shows **only what to buy** per diameter
+(weight ≈ shop bars, e.g. "231.39 kg ≈ 22 Bars (12 m)"), and the separate
+total-pieces row is gone. Placed-piece counts remain available in the
+details schedule (bars per direction + cutting list) for the installer.
+
+## v137 — placed-bar count visible in the steel result (2026-10-14)
+
+Per user request, the steel result now shows the **number of placed bars**
+in the main result (not only inside the collapsed details): each Ø order
+row is prefixed with its placed pieces (e.g. "52 pcs · 247.4 m · 219.91 kg
+≈ 22 Bars (12 m)"), and a visible **Bars — 52 pcs** row sits next to the
+Total Weight. Counts come from the bar schedule rows (× layers × members),
+so the example reads 21 + 31 = 52 placed bars, 22 shop bars to buy.
+
+## v136 — user example: two-way slab steel worked like the Arabic example (2026-10-14)
+
+The steel slab/footing grid now follows the worked example (6 × 4 m slab,
+Ø12 @ 200 mm both ways, cover 25 mm):
+
+- **Bar counts from the clear distribution length**: spaces = dimension minus
+  cover at both faces, rounded up, + 1 — ceil(3950/200)+1 = 21 bars running
+  the 6 m way, ceil(5950/200)+1 = 31 bars running the 4 m way (previously the
+  full dimension was used). Cut lengths stay dimension − 2×cover, so the
+  example's net weight is 219.91 kg ≈ 220 kg.
+- **Stock bars by cut-length group**: pieces of one cut length are grouped per
+  12 m shop bar (21 × 5.95 m → 11 bars, 31 × 3.95 m → 11 bars, total **22
+  bars** ≈ 235 kg of Ø12) instead of pooling total metres. Lap-spliced runs
+  keep the pooled-metres estimate.
+- **Slab layers field** (1 = one layer, 2 = top + bottom identical grid):
+  counts, weights and stock bars scale accordingly (2 layers → 42 bars,
+  439.82 kg for the example). New `slabLayers` label in all four languages
+  (504 dictionary keys).
+
+Test pins updated with stated reason (v135→v136 formula change per the user
+example): footing/slab spacing-mode weight 67.01 → 64.29 kg (counts 15→14
+across the clear 1.92 m), number-mode cross-check count 15→14.
+
+## v135 — user audit: mortar hint gravel, concrete-trail word order, ks/ku grammar sweep, ar "valid numbers" (2026-10-14)
+
+- **hintMixRatio (all languages)**: the mortar-ratio hint no longer mentions
+  gravel/aggregate (mortar is cement + sand only) — now "1:3 to 1:6 is common
+  for mortar" in en/ku/ks/ar, matching the Cement:Sand fields it labels.
+- **Concrete calculation trail word order**: the code printed the nominal/custom
+  adjective before the ratio noun, which is ungrammatical in Arabic, Badini and
+  Sorani. The ar/ku/ks dictionary entries now carry the full ordered phrase
+  (النسبة الاسمية للإسمنت… / ڕێژا ناڤلێکری یا چیمەنتۆ… / ڕێژەی ناوداری چیمەنتۆ…),
+  with the “: sand : aggregate…” tail kept in ratioLooseVolume so the builder's
+  one template serves all four languages (English keeps its prefix form).
+- **index.html English fallbacks** updated to the dictionary wording:
+  typeSave "Save to history", exportHowLabel "How to send it", quoteTitle
+  "Material Summary", deductOpenings "Manage Openings", includeMortar(Bricks)
+  "Use Mortar Thickness in Calculation", column mainBars "Main Bars" (was
+  "Vertical Bars"), plus the static hintMixRatio fallback text.
+- **ks (Sorani)**: trailEarthNote rewritten (لاکێشەییە / لێژایییەکان /
+  کۆمپاکتکردن / هەژمار نەکراون); trailAssumption زیادەکارییەکان→زیادکراوەکان
+  (admixtures); beamFormworkNote ژمارە دەکرێن→هەژمار دەکرێن and پارێزکارە→
+  خەمڵاندنێکی وریایانەیە; trailSteelNote بڕی ماددەیە + هەژمار نەکراون; bags
+  unified to کیسە/کیسەکانی (Badini کیسک removed from ks); hollow notes
+  لەخۆناگرێت; typos fixed (viewer-guard پێشبینی, soilExport خاکی زیادە بۆ
+  دەرکردن, hintCrankDepth "minus cover" phrasing, پاگرد, دەپشکنێت,
+  هیچ کراوەیەک); triple-ی ئاسایییە→ئاساییە in all 9 hints.
+- **ku (Badini)**: wallGapNote نەهاتییە گرتن + (د بڕێن ماددەیان دا نینە);
+  homeScreenLabel هەژمارکەرەکی; quoteNoItems سەرەتا; errMainBars تیرەیا دروست;
+  gradeOptC20 کۆنکریتا عادی; BRC تۆرا سیمی (×3); customNotePlaceholder
+  بناغەیا ستوینێ; thermo blocks بلۆکا تەرمەستۆن یا بەتاڵ; beamFormworkNote
+  completed (ب قووڵیا تەماما جسری, خەمڵاندنەکا وریا یە); slabFormwork double
+  izafe removed; cementOrderQuantity بڕێ چیمەنتۆیێ بۆ داخوازکرنێ;
+  trailTotalWallVolumeMode دیواری; hintCrankDepth ژ بلی بەرگێ;
+  errOpeningExceeds چ ڤالاهیەک.
+- **ar**: "أرقام صحيحة" (integers) → "أرقام صالحة" in the eight error strings
+  (plus the same-class أبعاد/قيم صالحة siblings), trailCementOrdered
+  من التقريب, trailBagsOrdered word order, trailEarthNote متوازي مستطيلات,
+  trailSteelNote قص الأسياخ القياسية (أسياخ السوق).
+- **Calculation-trail observer race fixed**: when the UI organiser built a
+  result's collapsed “See details” section first (earthwork, steel, and any
+  result with extra rows), the trail builder then skipped adding its trail
+  forever, so trailEarthNote/trailSteelNote never appeared. The builder now
+  appends the trail into the existing collapsed section in the same merged
+  shape, so those notes actually show in every language.
+- Already correct on re-check, left untouched: ks homeBricksDesc already used
+  مۆرتەر (no مۆرتار remains anywhere). The ku/ks کگ vs کگم unit mix noted in the
+  audit is cosmetic only and was left as-is.
+
+## v134 — same-class leftovers from the v133 audit sweep (2026-10-14)
+
+Re-verifying the v133 audit against the shipped build surfaced three sibling
+strings of the same word classes that the per-key list had not named:
+ku ناونراو→ناڤلێکری in trailMixRatioWord, trailAssumptionNominal and
+mixModeNominal; shareBtn هاوبەشکری→هاوبەشکرن; trailWallVolume قەبارێ دیواری
+(missing izafe, same as step1WallVolume). Everything else in the audit was
+already present in v133 (re-scan: 51/54 spot-checks clean before this patch;
+the remaining Sorani-remnant classes — کراوە/دکات/زیادکراو/بەستراو/ناوەند —
+have zero occurrences left in ku).
+
+## v133 — user audit: remaining Sorani leftovers in Badini, wrong-meaning terms, triple-ی (2026-10-14)
+
+1. **Badini (ku) Sorani leftovers purged** — costNotEntered بها نەهاتییە
+   نڤیسین; stepperIncrease زێدەکرن; trailAssumption (دڵنیاکری یە / پەسەندکری یە
+   / زێدەکری); excludedMaterialsNote پەسەندکری + پێدڤی ب; stairEndExt زێدەکرن;
+   hintCrankDepth زێدە دکەت; hintBrc (ڕێیان، گرێدای، دهێت); hintOverlap
+   تۆرا زێدەتر; "ئەگەر تو دزانی" in hintAdvancedVolume/hintCalcModeConcrete;
+   nominal/customNominal → ناڤلێکری; trailDryFactorNote فاکتەرێ;
+   costScopeNote سنوورێ; beamFormworkNote قووڵیا/قاڵبێ ئالی;
+   formworkCostBreakdown بهایێ قاڵبی; quoteTitle خولاسا ماددەیان;
+   glueJointNote درزا چەسپێ (تەنک); viewer-guard notice wording.
+2. **ku wrong meanings** — glueThinBed/hintGlue چەسپا تەخا تەنک (was "narrow
+   jaw"); crank keys → چەماندی/خوارکری; homeTip points at Project settings;
+   hintLapFactor rewritten; trailCementOrdered ژ تەمامکرنا کیسکان;
+   exportOpenBtn هاوبەشکرن; trailSteelNote quantity wording (بڕێ ماددەیێ,
+   double-negative removed, قولاپ mass noun); brcTotal تۆرا; app-ui edit
+   دەستکاریا تێخستنان.
+3. **ku typos/grammar** — دپارێزیت/دەرڤەی/لدیڤ جۆرێ (hintCover); دگریت
+   (hintTruck/errEarthworkTruck); دفرۆشیت + orderBarsNote reworded;
+   hintCalcMode verb restored; intro3Body typos; truckLoadOne gender;
+   step1WallVolume izafe دیواری; triple-ی ئاسایییە→ئاسایی یە (10 sites);
+   word-initial ڕێژا standardized (5 sites). (عێراقی was already consistent.)
+4. **Sorani (ks)** — glueThinBed/hintGlue چەسپی چینی تەنک; glueJointNote
+   (تەنک); schedCutLen درێژی بڕین; hintOverlap بڕین; crank keys → چەماوە;
+   hintSwell هەڵکەندراو; homeBricksDesc کراوەکان; homeBack ئامرازەکان;
+   مۆرتار→مۆرتەر (4 sites); brcArea ڕووبەر; quotePriceHint ڕێککەوتوو;
+   quoteWhatsappDone کۆپی; beamFormworkNote قووڵی/پێکەوەداڕێژراوەکان/
+   لاکان هەیە; hollowBlockNote دەژمێردرێت; hintMixRatio verb restored;
+   viewer-guard فایلی. (selectOption's هەڵبژێرە, barSchedule/schedNote's
+   بڕینە were verified already correct.)
+5. **Arabic (ar)** — bent-up bars مقوّس→مكسوح; hintCrankDepth البلاطة /
+   الغطاء الخرساني; beamFormworkNote الجسر/القالب (+ grandTotalHint الشدة→
+   القالب); mortarMixRatio إسمنت. (hintCementDensity's شائع was already
+   correct.)
+
+## v132 — user audit: wrong-meaning words, Sorani leftovers in Badini, ks/ar term fixes (2026-10-14)
+
+1. **Badini (ku) wrong-meaning words fixed** — intro3Body دابخە→کلیک ل
+   «هەژمار بکە» بکە; soilClay گەلا چڕ→ئاخا تەقن (گڵا چڕ) and swellPlaceholder
+   گەل→گڵ; stairFlight پلان→قادرمە; hintAdvancedVolume بەتاڵ بکە→دەرباز بکە;
+   exportWhatLabel چی هنارم بکە→چ بهێتە هنارتن; installApp ئەپێ دابەزە→
+   ئەپێ دابەزینە; removeRowBtn ژێببەین→ژێبرن; trailSteelNote بتنی→بتنێ and the
+   code-compliance phrase reworded; errOpeningExceeds گشتی یێ; schedCutLen
+   بڕینێ; hintNumberOfBars person fix (تو … ددانی); hintDryFactor/hintDistLength
+   reworded; trailEarthNote ژێوان→لێژی.
+2. **Sorani leftovers purged from ku** — introGuide, currency note
+   (پشتەڤانی دهێتە کرن), pricesHint/intro2Body suffixes, gtSourceNote/
+   grandTotalHint (نوکە، دهێنە کۆکرن), quote texts, customRatioNote,
+   gradeNoteC15 (نینە), hintSwell (کۆلای), perMember (ئەندامەکی), hintCalcMode
+   (تو), hintBarLength, hintMemberQty, hintMixRatio (کیسکەکێ), soilExport/
+   Import (دەرئینانێ/ئینانێ), custom mix labels (ناڤلێکری), advancedDirectM3
+   (پێشکەفتی), BRC terms (فرۆشتن/ڕووبەر), themeToggleLabel (تاری),
+   docProject (ب تەمامی).
+3. **ku grammar/consistency** — gender/izafe endings (docCalc, netWallArea,
+   oneWay, confirms, پرۆژەی, beam/column/door labels جسری/ستوینێ/دەرگای,
+   beamFormwork, sanityIntro, homeSteelDesc, mobileGuide, mixRatio,
+   cementDensity/looseDensity); slab standardized on تەختە (was سلەب/سڵاب/
+   بانی in 6 keys), beam on جسر (beamFormworkNote), formwork on قاڵب
+   (6 sweeps), cement on چیمەنتۆ (17 sweeps), openings on ڤالاهی
+   (errOpeningDimensions was کونەکێ).
+4. **Sorani (ks)** — سووپ ("soup") purged from all 6 error messages →
+   پۆزەتیڤ; contractor پێکهاتەگەر→بەڵێندەر; hintAdvancedVolume skip wording;
+   gtPerDiameter قطر→تیرە; mortarDryFactor حەجمی→قەبارەی (both definitions);
+   hintBrc لە جیاتی/ڕووبەر; trailSteelNote چەماندنەوە/قولاپەکان/بڕینی;
+   soil ئەلباری→چەو; beamFormworkNote جسر (was تیرە) + تەختە (was سڵاب).
+   (hintOverlap's زەواڵ and swellPlaceholderBackfill were verified already
+   correct.)
+5. **Arabic (ar)** — compaction التدعيم (shoring!) → الحدل in backfillMode,
+   compactionFactorLabel, compactedVolume (المحدول), hintCompaction and
+   errShrinkRange; trail notes غير نمذجية→غير مشمولة في النموذج and
+   والمضغوطة→والحدل; hintMixRatio حصًا→حصًى; hintBrc المناور→الممرات.
+
+## v131 — user audit: steel shop-bar validation, reset state, translation fixes (2026-10-14)
+
+1. **Steel "Bar length in shops" validated even with lap splices closed** —
+   clearing it (or 0/-5) now errors instead of producing NaN/Infinity bar
+   counts in the result card, What to order, Summary and the combined PO.
+   An empty element cover field errors too, instead of silently using 40 mm.
+2. **Start a new project / Reset leave no stale state** — mode radios now
+   fire `change` on reset (panels, labels and the .seg-on pill follow the
+   restored mode), wizards return to Step 1, and both paths clear the cached
+   calculation (`lastCalcData`) and quote lines, so Export → Summary can no
+   longer resurrect a deleted result.
+3. **Empty mortar thickness errors** in blocks/bricks instead of silently
+   calculating zero mortar (Number('') was passing as 0).
+4. **Spaced custom currencies** (e.g. "EUR €") stay whole in the result-hero
+   cost and the CSV total — the label is split at its parenthetical.
+   PDF canvas runs now use the page's bidi direction; opening Project
+   settings from the menu keeps focus on the settings close button.
+5. **Translations** — ar hintTruck grammar ("كم تحمل الشاحنة الواحدة");
+   ku bag wording aligned to کیسک (bagUnitOne, cement/glue price labels);
+   ks hintCrankDepth قووڵیی and بڕینە spellings. (ar errEarthworkTruck's
+   المكعب and ks schedNote's پێش were verified already correct.)
+6. **Hygiene** — README/index.html no longer claim the CSS is embedded in
+   index.html (it loads external new-style.css; only the one-file build
+   embeds a copy); duplicate RTL input selector removed; duplicate en
+   `saveBtn` removed.
+
+## v130 — user audit: hollow-note leak, dry sane bounds, Sorani phrasing, volume-mode thickness (2026-10-14)
+
+1. **Hollow-brick/block notes no longer leak into "What to order"** — both notes
+   now carry `data-kind="detail"`. Previously they reached "See details" only
+   via the >140-char text heuristic, which the shorter Arabic wording failed.
+   The concrete formwork-area and soffit rows (same untagged class) are tagged
+   `detail` too — in dims mode they were appearing in the order list.
+2. **Dry-factor sane bounds aligned** — `#brick-mortar-dry-factor` and
+   `#block-mortar-dry-factor` lower bounds 0.5 → 1, matching validation.
+3. **Sorani openings line corrected** — `ks.openingsDeducted` now uses Sorani
+   phrasing (کەمکراوە … م³ … ئەستووریی دیوار) instead of Badini words.
+4. **Direct m³ mode honours a typed wall thickness** — when
+   `#brick-openings-thickness` (resp. blocks) is typed, that thickness now
+   drives the leaf split exactly like dims mode (collar joint counts as
+   mortar, not bricks); left empty, the previous single-leaf behaviour is
+   unchanged. Applied to bricks as reported and to blocks for consistency.
+
+Pinned in `tests/calculations.test.js` (v130 source block) and
+`tests/full-ui-check.js` (v130 behavioural block: ar note placement, ks line,
+volume≡dims brick count at 0.24 m).
+
+## v129 — user audit: float-dust epsilons, leaf-joint geometry, dry-factor gate (2026-10-14)
+
+1. **Leaf-fit epsilon (blocks + bricks)** — `Math.floor((wallThicknessM + 1e-9) / blockWidthM)`
+   (resp. brickWidthM) so an exact fit never floors one leaf short on float dust.
+2. **Wall gap counts joints only between leaves** — `wallThicknessM - (leaves*unit +
+   (leaves-1)*joint)` (was `leaves*(unit+joint)`, one joint too many); mortar
+   volume follows the corrected gap in both tools.
+3. **Mortar dry-factor gate (blocks)** — the `< 1` validation now applies only
+   when mortar is actually used (`includeMortar && !glueMode`); glue mode no
+   longer inherits a spurious dry-factor error.
+4. **Dust-mortar thresholds (blocks)** — calc and result-HTML gates raised from
+   `mortarVolume > 0` to `> 1e-6`, and cement/sand cost rows are gated on the
+   same threshold (no phantom mortar, no $0.00 rows). The same row gate was
+   applied to bricks for consistency (its calc already used `> 1e-6`).
+5. **Steel lap-splice epsilon** — `Math.ceil(q - 1e-9) - 1` in
+   `calculateLengthWithLap`, so float dust just above an exact stock fit does
+   not invent an extra splice. The calculations lap mirror updated to match.
+
+Pinned in `tests/calculations.test.js` (v129 source block + lap mirror) and
+`tests/full-ui-check.js` (v129 behavioural block: glue-mode dry-factor gate).
+
+## v128 — user audit: sane bounds, custom-ratio digits, mixing-water consistency, beam formwork note (2026-10-14)
+
+1. **False sanity warning on Column/Beam widths fixed** — `#concrete-width`
+   `data-sane` lower bound 0.3 → 0.1 m, so normal 0.20–0.25 m columns/beams no
+   longer trigger the amber "looks unusual" banner (the bound was slab-sized).
+2. **Mixing water reconciled** — the "water excluded" disclaimers now clarify
+   that admixtures are excluded and the mixing-water figure is an estimate
+   only; concrete now bases water on cement actually batched (incl. wastage
+   allowance, same as blocks/bricks mortar) instead of net cement; and the
+   w/c factor follows the preset richness (C25–C30 1:1.5:3 → 0.50, C20 1:2:4 →
+   0.55, C15 1:3:6 → 0.65, custom → 0.55) with the printed label interpolating
+   the real factor. Mortar (blocks/bricks) keeps 0.60 L/kg.
+3. **Beam formwork simplification now noted** — the visible scope note now
+   states beam side shuttering is taken at full depth (conservative for
+   monolithic slab–beam casts), for beam dimension calculations.
+4. **Custom ratio accepts Arabic-Indic digits and decimal commas** — the
+   ratio text is digit-normalized before parsing (`١:٢:٤`, `1:1,5:3` work).
+5. **Dry-factor sane bound aligned with validation** — `data-sane` lower
+   bound 0.5 → 1, matching the `>= 1` check in the calculator.
+6. **Formwork price in Grand Total** — verified consistent with the cost-scope
+   spec (total adds formwork only when its price is entered); no change.
+
+Pinned in `tests/calculations.test.js` (v128 source block) and
+`tests/full-ui-check.js` (v128 behavioural block; the D18 water-label pin
+updated to the interpolated real factor).
+
+## v127 — user report: cramped 481–640px inputs, sheet dismissal, reset prompt, guard text, tidier repo/tests (2026-10-14)
+
+1. **3-column rows now stack up to 640px** — the stack-to-one-column breakpoint
+   moved from 480px to 640px, so large phones / foldables / small tablets no
+   longer squeeze inputs between their 40px steppers.
+2. **Tap-outside-to-close on all bottom sheets** — export, summary (quote) and
+   grand-total overlays now dismiss on a backdrop tap, matching the app menu,
+   history and language sheets.
+3. **Reset no longer prompts on untouched forms** — the dirty-check skips
+   hidden fields and inputs auto-filled from saved Local Material Prices
+   (`dataset.presetPrice`), which previously made every form look modified.
+   Radio-mode changes (e.g. earthwork Backfill) now correctly count as edits.
+4. **Viewer-guard translations completed** — the ku/ks/ar lines in
+   `#viewer-guard-notice` now mention opening `material-estimator.html` as well
+   as the Live Preview panel, like the English text.
+5. **Root cleanup** — `material-icon-proposals.html` and
+   `material-icons-final-preview.html` moved to `archive/` (preview icon paths
+   repointed to `../icons/`); the production root only ships the app.
+6. **Mobile-geometry coverage extended** — the Playwright test now taps Next
+   into Step 2 (steel Beam/Column, custom masonry), opens the Summary / Export /
+   Grand Total sheets and backdrop-taps them closed, and checks ar/ku RTL
+   widths at 360px and 600px. The extended test caught two real sheet bugs,
+   fixed in this release: the quote sheet sized to max-content and blew past
+   narrow viewports (now `width:100%` + capped height + fixed-layout table),
+   and the export sheet's close icon rendered at the 300x150 SVG default size
+   (`.icon-btn` was used but never defined — now defined and sized).
+
+Pinned in `tests/calculations.test.js` (v127 source block),
+`tests/full-ui-check.js` (v127 behavioural block: backdrop dismissal ×3,
+preset-price vs radio dirty-check) and the extended mobile-geometry suite.
+
+## v126 — user bug report: empty Summary export, dead WhatsApp pill, reset syncs, PDF RTL (2026-10-14)
+
+1. **Summary (priced) export from Project Grand Total no longer comes out
+   blank** — the quote lines were only built when the Summary sheet was opened
+   from a result card, so exporting Summary straight from the Grand Total
+   produced an empty PDF/message. `ensureQuoteState()` now populates the quote
+   state from the last calculation before any Summary export (PDF, WhatsApp,
+   copy), and the Summary PDF resolves the tool itself when needed.
+2. **WhatsApp pill for "This calculation" / Shopping list now opens WhatsApp**
+   — it used to trigger the hidden share button (native share sheet or silent
+   clipboard copy). It now builds the order text and opens
+   `api.whatsapp.com/send?text=...`, like the Summary/Project scopes.
+3. **Reset syncs three leftover states** — steel stirrup detail panels close
+   with their (now unchecked) checkboxes; earthwork returns to Excavation mode
+   (labels synced); the concrete grade note follows the ratio back to C20.
+4. **Summary PDF RTL layout fixed** — columns mirror for ar/ku/ks (Item far
+   right … Amount far left); the grand-total row no longer collides with
+   "Cost not entered" (label at the right margin, value in the amount zone).
+   Both PDF generators now word-wrap long item names/values so nothing bleeds
+   into the next column.
+5. **`data-lang-title` tooltips work** — `changeLanguage` now applies
+   `[data-lang-title]` (e.g. the New Project button tooltip in all languages).
+6. **Truck-load grammar** — exactly ≈1.0 loads now uses the singular wording
+   ("1 standard 4 m³ truck load").
+7. **0 cm mortar cost** — blocks/bricks with mortar thickness 0 no longer
+   demand cement/sand prices before showing the cost total (zero-quantity
+   materials need no prices).
+8. **Accessible names** — `concrete-mix-basis`, `concrete-custom-ratio` and the
+   block/brick custom-size inputs now carry translated `aria-label`s (new
+   `mixBasisLabel` key ×4; dictionary is 503 keys).
+
+Pinned in `tests/calculations.test.js` (v126 source block) and
+`tests/full-ui-check.js` (v126 behavioural block: truck grammar, summary PDF
+without opening the sheet, ensure-quote-state, WhatsApp pill URL, the three
+reset syncs, 0 cm mortar cost, ar tooltip/aria labels and RTL PDF anchoring).
 
 ## v125 — Badini (ku) language audit: wrong-meaning words and Sorani leftovers fixed (2026-10-14)
 

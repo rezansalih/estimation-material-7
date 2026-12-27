@@ -9,7 +9,9 @@ window.__calcHandlers.concrete = function (ctx) {
                 const truckLoadNote = (m3) => {
                     const loads = Number(m3) / 4;
                     if (!Number.isFinite(loads) || loads <= 0) return '';
-                    if (loads >= 1) return fill(T.truckLoadMany, { f: String(Math.round(loads * 10) / 10) });
+                    const disp = Math.round(loads * 10) / 10;
+                    if (disp > 1) return fill(T.truckLoadMany, { f: String(disp) });
+                    if (disp === 1) return fill(T.truckLoadOne, { f: '1' });
                     const fr = [[0.125, '\u215b'], [0.25, '\u00bc'], [1 / 3, '\u2153'], [0.375, '\u215c'], [0.5, '\u00bd'], [0.625, '\u215d'], [2 / 3, '\u2154'], [0.75, '\u00be'], [0.875, '\u215e']];
                     let best = fr[0];
                     fr.forEach(f => { if (Math.abs(f[0] - loads) < Math.abs(best[0] - loads)) best = f; });
@@ -24,7 +26,14 @@ window.__calcHandlers.concrete = function (ctx) {
                 const quantity = Number(document.getElementById('concrete-quantity').value);
                 const mixMode = document.getElementById('concrete-mix-basis')?.value || 'nominal';
                 const ratioText = mixMode === 'custom' ? document.getElementById('concrete-custom-ratio').value : document.getElementById('concrete-ratio').value;
-                const ratio = ratioText.split(':').map(Number);
+                // v128 (user report): a custom ratio typed with Arabic-Indic digits
+                // or a decimal comma (١:٢:٤ / 1:1,5:3) must not NaN - normalize the
+                // digits like the numeric-field guard does, keeping the colons.
+                const normRatioText = String(ratioText)
+                    .replace(/[\u0660-\u0669]/g, c => String(c.charCodeAt(0) - 0x660))
+                    .replace(/[\u06F0-\u06F9]/g, c => String(c.charCodeAt(0) - 0x6F0))
+                    .replace(/[\u066B,]/g, '.');
+                const ratio = normRatioText.split(':').map(Number);
                 const dryFactor = Number(document.getElementById('concrete-dry-factor').value);
                 const cementDensity = Number(document.getElementById('concrete-cement-density').value);
                 const cementCostRaw = document.getElementById('concrete-cement-cost').value.trim();
@@ -51,11 +60,18 @@ window.__calcHandlers.concrete = function (ctx) {
                 const sandVolume = core.sandVolumeOrder;
                 const aggregateVolume = core.aggregateVolumeOrder;
                 const cementWeight = core.cementWeightRequired;
+                const cementWeightWithWastage = core.cementWeightWithWastage;
+                // v128 (user report): mixing water is based on the cement actually
+                // batched (incl. wastage allowance - same basis as blocks/bricks
+                // mortar), and the w/c factor follows the preset richness so the
+                // printed label always matches the calculation.
+                const wcFactor = ratio.join(':') === '1:1.5:3' ? 0.5 : ratio.join(':') === '1:3:6' ? 0.65 : 0.55;
+                const mixingWaterLitres = cementWeightWithWastage * wcFactor;
                 const cementWastageAllowance = core.cementWastageAllowance;
                 const cementOrderWeight = core.cementOrderWeight;
                 const cementBags = core.cementBags;
                 const dryVolumeText = `${dryVolume.toFixed(3)} m³ (${dryFactor} ${T.trailDryFactorNote})`;
-                const mixDetailsText = `${mixMode === 'custom' ? T.customNominalWord : T.nominalWord} ${T.ratioLooseVolume}: <bdi dir="ltr">${ratio.join(':')}</bdi>; ${T.looseDensity}: ${cementDensity} kg/m³`;
+                const mixDetailsText = `${mixMode === 'custom' ? T.customNominalWord : T.nominalWord}${T.ratioLooseVolume ? ` ${T.ratioLooseVolume}` : ''}: <bdi dir="ltr">${ratio.join(':')}</bdi>; ${T.looseDensity}: ${cementDensity} kg/m³`; // v135: in ar/ku/ks the adjective follows the noun, so nominalWord/customNominalWord carry the ordered head phrase (e.g. النسبة الاسمية للإسمنت) and ratioLooseVolume carries the ': sand : aggregate…' tail (English keeps prefix + ratio).
                 const costsValid = [cementCost, sandCost, aggregateCost, formworkCostPerM2].filter(v => v !== null).every(v => Number.isFinite(v) && v >= 0);
                 if (!costsValid) { showError(T.errRequiredFields); return; }
                 const materialCostsComplete = cementCost !== null && sandCost !== null && aggregateCost !== null;
@@ -106,7 +122,7 @@ window.__calcHandlers.concrete = function (ctx) {
                     
                     if(formworkArea > 0){
                         additionalResultsHTML += `
-                            <div class="result-item flex items-center gap-2 sm:col-span-2 text-start">
+                            <div class="result-item flex items-center gap-2 sm:col-span-2 text-start" data-kind="detail">
                                 <i data-lucide="square"></i>
                                 <span><strong class="font-semibold block">${formworkLabel}</strong> ${formworkArea.toFixed(2)} m²</span>
                             </div>`;
@@ -116,7 +132,7 @@ window.__calcHandlers.concrete = function (ctx) {
                         const soffitArea = length * width * currentQuantity;
                         formworkArea += soffitArea;
                         additionalResultsHTML += `
-                            <div class="result-item flex items-center gap-2 sm:col-span-2 text-start">
+                            <div class="result-item flex items-center gap-2 sm:col-span-2 text-start" data-kind="detail">
                                 <i data-lucide="layers"></i>
                                 <span><strong class="font-semibold block">${T.soffitFormwork}</strong> ${soffitArea.toFixed(2)} m²</span>
                             </div>`;
@@ -137,10 +153,10 @@ window.__calcHandlers.concrete = function (ctx) {
                 if (!window.__langRecalc) sessionResults.concrete.push(lastCalcData.concrete);
                 renderSessionTable('concrete');
 
-                const calculationTrailHTML = `<details class="calculation-trail card p-3 mt-3 text-sm text-start"><summary class="font-semibold">${T.calculationDetails}</summary><div class="mt-2 space-y-1"><div>${T.trailInputs}: ${mode === 'volume' ? `${T.trailTotalVolumeWord} ${wetVolume.toFixed(3)} m³` : `${length} × ${width} × ${thickness} m × ${quantity} ${T.trailElements}`}</div><div>${T.trailWetVolume}: ${wetVolume.toFixed(3)} m³; ${T.trailDryVolume}: ${dryVolumeText}</div><div>${mixDetailsText}</div><div>${T.trailCementBeforeWaste}: ${cementWeight.toFixed(1)} kg</div><div>${T.trailCementWasteAllowance}: ${cementWastageAllowance.toFixed(1)} kg; ${T.trailOrderQuantity}: ${fill(T.trailBagsOrdered, { n: cementBags, kg: getCementBagMass(), w: cementOrderWeight.toFixed(1) })}</div><div>${fill(T.trailMaterialLine, { name: T.sand, a: sandVolumeBeforeWaste.toFixed(3), u: materialUnit, b: (sandVolume - sandVolumeBeforeWaste).toFixed(3), c: sandVolume.toFixed(3) })}</div><div>${fill(T.trailMaterialLine, { name: T.aggregate, a: aggregateVolumeBeforeWaste.toFixed(3), u: materialUnit, b: (aggregateVolume - aggregateVolumeBeforeWaste).toFixed(3), c: aggregateVolume.toFixed(3) })}</div><div>${T.excludedMaterialsNote}</div><div>${materialCostsComplete ? `<div>${T.trailPrice}: ${cementBags} ${unitOf(cementBags, T.bagUnitOne, T.bagsWord)} × ${currency}${formatMoney(cementCost, currency)} + ${sandVolume.toFixed(3)} ${materialUnit} × ${currency}${formatMoney(sandCost, currency)} + ${aggregateVolume.toFixed(3)} ${materialUnit} × ${currency}${formatMoney(aggregateCost, currency)}${formworkCostPerM2 ? ` + ${T.formworkWord} ${currency}${formatMoney(formworkCostPerM2, currency)}` : ''} = ${currency}${formatMoney(totalCost, currency)}</div>` : T.costNotEntered}</div><div>${T.trailAssumption}</div></div></details>`;
-                // v124 (user audit): the nominal-ratio limitation must be
-                // visible ON the result, not folded inside Calculation details.
-                const visibleScopeNoteHTML = `<div class="limit-warning text-start">${T.trailAssumption}</div><div class="text-xs opacity-75 mb-3 text-start">${T.costScopeNote}${mode === 'volume' ? ` ${T.formworkNotIncludedVolume}` : ''}</div>`;
+                const calculationTrailHTML = `<details class="calculation-trail card p-3 mt-3 text-sm text-start"><summary class="font-semibold">${T.calculationDetails}</summary><div class="mt-2 space-y-1"><div>${T.trailInputs}: ${mode === 'volume' ? `${T.trailTotalVolumeWord} ${wetVolume.toFixed(3)} m³` : `${length} × ${width} × ${thickness} m × ${quantity} ${T.trailElements}`}</div><div>${T.trailWetVolume}: ${wetVolume.toFixed(3)} m³; ${T.trailDryVolume}: ${dryVolumeText}</div><div>${mixDetailsText}</div><div>${T.trailCementBeforeWaste}: ${cementWeight.toFixed(1)} kg</div><div>${T.trailCementWasteAllowance}: ${cementWastageAllowance.toFixed(1)} kg; ${T.trailOrderQuantity}: ${fill(T.trailBagsOrdered, { n: cementBags, kg: getCementBagMass(), w: cementOrderWeight.toFixed(1) })}</div><div>${fill(T.trailMaterialLine, { name: T.sand, a: sandVolumeBeforeWaste.toFixed(3), u: materialUnit, b: (sandVolume - sandVolumeBeforeWaste).toFixed(3), c: sandVolume.toFixed(3) })}</div><div>${fill(T.trailMaterialLine, { name: T.aggregate, a: aggregateVolumeBeforeWaste.toFixed(3), u: materialUnit, b: (aggregateVolume - aggregateVolumeBeforeWaste).toFixed(3), c: aggregateVolume.toFixed(3) })}</div><div>${T.excludedMaterialsNote}</div><div>${materialCostsComplete ? `<div>${T.trailPrice}: ${cementBags} ${unitOf(cementBags, T.bagUnitOne, T.bagsWord)} × ${currency}${formatMoney(cementCost, currency)} + ${sandVolume.toFixed(3)} ${materialUnit} × ${currency}${formatMoney(sandCost, currency)} + ${aggregateVolume.toFixed(3)} ${materialUnit} × ${currency}${formatMoney(aggregateCost, currency)}${formworkCostPerM2 ? ` + ${T.formworkWord} ${currency}${formatMoney(formworkCostPerM2, currency)}` : ''} = ${currency}${formatMoney(totalCost, currency)}</div>` : T.costNotEntered}</div></div></details>`;
+                // v140 (user request): nominal-ratio limitation paragraph removed
+                // from the result (v124 had made it visible; user asked to delete).
+                const visibleScopeNoteHTML = `<div class="text-xs opacity-75 mb-3 text-start">${T.costScopeNote}${mode === 'volume' ? ` ${T.formworkNotIncludedVolume}` : ''}</div>${(mode === 'dims' && type === 'beam') ? `<div class="text-xs opacity-75 mb-3 text-start">${T.beamFormworkNote}</div>` : ''}`;
                 const resultDiv = document.getElementById('concrete-result');
                 resultDiv.innerHTML = `
                     <div class="result-card">
@@ -170,7 +186,7 @@ window.__calcHandlers.concrete = function (ctx) {
                             ${calculationTrailHTML}
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-start">
                                 <div class="result-item flex items-center gap-2" data-kind="detail"><i data-lucide="cuboid"></i><span><strong class="font-semibold block">${T.totalVolume}</strong> ${wetVolume.toFixed(2)} m³</span></div>
-                                <div class="result-item flex items-center gap-2" data-kind="detail"><i data-lucide="scale"></i><span><strong class="font-semibold block">${T.cementRequiredWeight}</strong> ${cementWeight.toFixed(1)} kg</span></div><div class="result-item flex items-center gap-2" data-kind="order"><i data-lucide="shopping-bag"></i><span><strong class="font-semibold block">${T.cementOrderQuantity}</strong> ${formatQty(cementBags)} × ${getCementBagMass()} kg = ${formatQty(cementOrderWeight)} kg</span></div><div class="result-item flex items-center gap-2" data-kind="detail"><i data-lucide="droplets"></i><span><strong class="font-semibold block">${T.mixingWaterEstimate}</strong> ${fill(T.trailWaterPerKg, { v: (cementWeight * 0.6).toFixed(1) })}</span></div>
+                                <div class="result-item flex items-center gap-2" data-kind="detail"><i data-lucide="scale"></i><span><strong class="font-semibold block">${T.cementRequiredWeight}</strong> ${cementWeight.toFixed(1)} kg</span></div><div class="result-item flex items-center gap-2" data-kind="order"><i data-lucide="shopping-bag"></i><span><strong class="font-semibold block">${T.cementOrderQuantity}</strong> ${formatQty(cementBags)} × ${getCementBagMass()} kg = ${formatQty(cementOrderWeight)} kg</span></div><div class="result-item flex items-center gap-2" data-kind="detail"><i data-lucide="droplets"></i><span><strong class="font-semibold block">${fill(T.mixingWaterEstimate, { r: wcFactor.toFixed(2) })}</strong> ${fill(T.trailWaterPerKg, { v: mixingWaterLitres.toFixed(1), r: wcFactor })}</span></div>
                                 <div class="result-item flex items-center gap-2" data-kind="order"><i data-lucide="waves"></i><span><strong class="font-semibold block">${T.sand}</strong> ${sandVolumeBeforeWaste.toFixed(2)} ${materialUnit} + ${(sandVolume - sandVolumeBeforeWaste).toFixed(2)} ${materialUnit} ${T.wasteWord} = ${sandVolume.toFixed(2)} ${materialUnit} ${T.orderedWord} ${truckLoadNote(sandVolume)}</span></div>
                                 <div class="result-item flex items-center gap-2" data-kind="order"><i data-lucide="mountain-snow"></i><span><strong class="font-semibold block">${T.aggregate}</strong> ${aggregateVolumeBeforeWaste.toFixed(2)} ${materialUnit} + ${(aggregateVolume - aggregateVolumeBeforeWaste).toFixed(2)} ${materialUnit} ${T.wasteWord} = ${aggregateVolume.toFixed(2)} ${materialUnit} ${T.orderedWord} ${truckLoadNote(aggregateVolume)}</span></div>
                                 

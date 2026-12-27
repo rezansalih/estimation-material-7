@@ -8,7 +8,10 @@
    than the phone) and the v123 double-wrapped numeric fields, which jsdom
    cannot see because it has no layout engine.
    Run standalone:  npm run test:mobile-geometry
-   (needs the Playwright browser once:  npx playwright install chromium) */
+   (needs the Playwright browser once:  npx playwright install chromium)
+   v127 extensions: wizard Step 2 (steel Beam, custom masonry), the Summary /
+   Grand Total / Export sheets with backdrop-tap dismissal, and ar/ku RTL
+   widths. checkSurface now scans the whole document so modal controls count. */
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -44,8 +47,7 @@ const ok = (label, cond, extra = '') => {
 async function checkSurface(page, label) {
   const d = await page.evaluate(() => {
     const width = window.innerWidth;
-    const panel = document.querySelector('.tab-content:not(.hidden)');
-    const scope = panel || document;
+    const scope = document; // visible controls anywhere (panels, wizard steps, sheets)
     const bad = [...scope.querySelectorAll('input, select, button')]
       .filter(el => {
         const rects = el.getClientRects();
@@ -136,9 +138,89 @@ async function checkSurface(page, label) {
              nf.found && nf.parentIsNumField && !nf.doubleWrapped && nf.right <= w + 1 && nf.width > 120,
              JSON.stringify(nf));
         }
+        /* v127: wizard Step 2 — tap Next into the widest second-step forms */
+        if (tool === 'steel') {
+          await page.evaluate(() => { const sel = document.getElementById('steel-element-selector'); sel.value = 'beam'; sel.dispatchEvent(new Event('change', { bubbles: true })); });
+          await page.waitForTimeout(150);
+          await page.click('.tab-content:not(.hidden) .wizard-nav .btn-primary');
+          await page.waitForTimeout(300);
+          const s2vis = await page.evaluate(() => { const c = document.getElementById('steel-step-2-card'); return !!(c && c.offsetParent !== null); });
+          ok(`${w}px steel beam: Step 2 visible after Next`, s2vis);
+          await checkSurface(page, `${w}px steel beam step2`);
+          await page.evaluate(() => { const sel = document.getElementById('steel-element-selector'); sel.value = 'column'; sel.dispatchEvent(new Event('change', { bubbles: true })); });
+          await page.waitForTimeout(200);
+          await checkSurface(page, `${w}px steel column step2`);
+        }
+        if (tool === 'blocks' || tool === 'bricks') {
+          await page.evaluate((id) => { const sel = document.getElementById(id); sel.value = 'custom'; sel.dispatchEvent(new Event('change', { bubbles: true })); }, tool === 'blocks' ? 'block-type' : 'brick-type');
+          await page.waitForTimeout(150);
+          await page.click('.tab-content:not(.hidden) .wizard-nav .btn-primary');
+          await page.waitForTimeout(300);
+          await checkSurface(page, `${w}px ${tool} custom step2`);
+        }
       }
+      /* v127: result sheets — Summary, Export, Grand Total — open, fit, and
+         dismiss on a backdrop tap */
+      await page.click('.bn-item[data-goto="concrete"]');
+      await page.waitForTimeout(300);
+      await page.evaluate(() => {
+        const vol = document.querySelector('input[name="concrete-mode"][value="volume"]');
+        if (vol) { vol.checked = true; vol.dispatchEvent(new Event('change', { bubbles: true })); }
+        const tv = document.getElementById('concrete-total-volume'); if (tv) tv.value = '2';
+        document.getElementById('mobile-calculate')?.click();
+      });
+      await page.waitForSelector('#concrete-result:not(.hidden)', { timeout: 10000 });
+      await page.waitForTimeout(350);
+      await page.evaluate(() => { const b = document.querySelector('#concrete-result .quote-btn'); if (b) { b.scrollIntoView({ block: 'center' }); b.click(); } });
+      await page.waitForTimeout(450);
+      await checkSurface(page, `${w}px summary sheet`);
+      await page.mouse.click(Math.round(w / 2), 24);
+      await page.waitForTimeout(350);
+      ok(`${w}px summary sheet: backdrop tap closes`, await page.evaluate(() => document.getElementById('quote-overlay').classList.contains('hidden')));
+      await page.evaluate(() => { if (typeof window.openExport === 'function') window.openExport({ doc: 'calc', tool: 'concrete' }); });
+      await page.waitForTimeout(450);
+      ok(`${w}px export sheet: opens`, await page.evaluate(() => !document.getElementById('export-overlay').classList.contains('hidden')));
+      await checkSurface(page, `${w}px export sheet`);
+      await page.mouse.click(Math.round(w / 2), 24);
+      await page.waitForTimeout(350);
+      ok(`${w}px export sheet: backdrop tap closes`, await page.evaluate(() => document.getElementById('export-overlay').classList.contains('hidden')));
+      await page.click('#header-menu-btn');
+      await page.waitForTimeout(400);
+      await page.click('#grand-total-btn');
+      await page.waitForTimeout(450);
+      await checkSurface(page, `${w}px grand total sheet`);
+      await page.mouse.click(Math.round(w / 2), 24);
+      await page.waitForTimeout(350);
+      ok(`${w}px grand total sheet: backdrop tap closes`, await page.evaluate(() => document.getElementById('grandtotal-overlay').classList.contains('hidden')));
+
       ok(`${w}px: no page errors`, errors.length === 0, errors.join(' | '));
       await ctx.close();
+    }
+    /* v127: RTL widths (ar + ku) — home, steel, and Beam Step 2 */
+    for (const lang of ['ar', 'ku']) {
+      for (const w of [360, 600]) {
+        const ctx = await browser.newContext({ viewport: { width: w, height: 780 } });
+        const page = await ctx.newPage();
+        const errors = [];
+        page.on('pageerror', e => errors.push(e.message));
+        await page.addInitScript((lg) => { try { localStorage.setItem('introSeen', '1'); localStorage.setItem('language', lg); } catch (e) {} }, lang);
+        await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+        await page.waitForSelector('.app-tile', { state: 'attached', timeout: 15000 });
+        await page.waitForTimeout(300);
+        const dir = await page.evaluate(() => document.documentElement.dir);
+        ok(`${w}px ${lang}: RTL active`, dir === 'rtl', dir);
+        await checkSurface(page, `${w}px ${lang} home`);
+        await page.click('.app-tile[data-goto="steel"]');
+        await page.waitForTimeout(300);
+        await checkSurface(page, `${w}px ${lang} steel`);
+        await page.evaluate(() => { const sel = document.getElementById('steel-element-selector'); sel.value = 'beam'; sel.dispatchEvent(new Event('change', { bubbles: true })); });
+        await page.waitForTimeout(150);
+        await page.click('.tab-content:not(.hidden) .wizard-nav .btn-primary');
+        await page.waitForTimeout(300);
+        await checkSurface(page, `${w}px ${lang} steel beam step2`);
+        ok(`${w}px ${lang}: no page errors`, errors.length === 0, errors.join(' | '));
+        await ctx.close();
+      }
     }
   } finally {
     if (browser) await browser.close().catch(() => {});

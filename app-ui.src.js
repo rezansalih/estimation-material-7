@@ -467,7 +467,7 @@
     var totalEl = card.querySelector('.total-cost-print strong');
     var totalTxt = totalEl ? totalEl.textContent.trim() : '';
     // "Grand Total (Estimated) $12.34"  ->  label / currency / amount
-    var tm = /^(.*?)\s*([^\s\d]+?)\s*([\d][\d,\.]*)\s*$/.exec(totalTxt);
+    var tm = /^(.*?\))\s*([^\s\d]+(?:\s[^\s\d]+)*?)\s*([\d][\d,\.]*)\s*$/.exec(totalTxt) || /^(.*?)\s*([^\s\d]+?)\s*([\d][\d,\.]*)\s*$/.exec(totalTxt); // v131: the cost label ends at its parenthetical in all 4 languages, so a spaced custom currency ("EUR €") stays in the currency slot
     var money = tm ? tm[2] + ' ' + tm[3] : '';
     var costLabel = tm ? tm[1].replace(/\s*\([^)]*\)/g, '').trim() : '';
 
@@ -507,11 +507,28 @@
 
     // Cost: prefer the printed grand total; steel renders it as a result row.
     if (!money && isMoneyItem && lastItem !== head) {
-      var lm = /^(.*?)\s*([^\s\d]+?)\s*([\d][\d,\.]*)\s*$/.exec(rawValue(lastItem));
+      var rawLast = rawValue(lastItem);
+      var lmStrong = lastItem.querySelector('strong') ? lastItem.querySelector('strong').textContent.trim() : '';
+      var lm = /^(.*?\))\s*([^\s\d]+(?:\s[^\s\d]+)*?)\s*([\d][\d,\.]*)\s*$/.exec(rawLast); // v131: label-with-parenthetical first (see tm above)
       if (lm) {
         money = lm[2] + ' ' + lm[3];
-        var lmLabel = lm[1] || (lastItem.querySelector('strong') ? lastItem.querySelector('strong').textContent : '');
-        costLabel = lmLabel.replace(/\s*\([^)]*\)/g, '').trim();
+        costLabel = (lm[1] || lmStrong).replace(/\s*\([^)]*\)/g, '').trim();
+      } else if (lmStrong && rawLast.indexOf(lmStrong) !== 0) {
+        // v131: rawValue stripped the label, so everything before the
+        // trailing amount is the currency — spaces included ("EUR €").
+        var lmAmt = /([\d][\d,\.]*)\s*$/.exec(rawLast);
+        var lmCur = lmAmt ? rawLast.slice(0, lmAmt.index).trim() : '';
+        if (lmAmt && lmCur) {
+          money = lmCur + ' ' + lmAmt[1];
+          costLabel = lmStrong.replace(/\s*\([^)]*\)/g, '').trim();
+        }
+      }
+      if (!money) {
+        var lmLegacy = /^(.*?)\s*([^\s\d]+?)\s*([\d][\d,\.]*)\s*$/.exec(rawLast);
+        if (lmLegacy) {
+          money = lmLegacy[2] + ' ' + lmLegacy[3];
+          costLabel = (lmLegacy[1] || lmStrong).replace(/\s*\([^)]*\)/g, '').trim();
+        }
       }
     }
 
@@ -589,7 +606,7 @@
   // export (which enumerates .result-item) keeps working exactly as before.
   var RESULT_STRINGS = {
     en: { order: 'What to order', more: 'See details', share: 'Share list', copied: 'Copied ✓', listTitle: 'Order list', edit: 'Edit inputs', hide: 'Hide inputs' },
-    ku: { order: 'لیستا کڕینێ', more: 'هویرکارییان ببینە', share: 'لیستێ هاوبەش بکە', copied: 'هاتە کۆپیکرن ✓', listTitle: 'لیستا کڕینێ', edit: 'دەستکاریا زانیارییان', hide: 'ڤەشارتن' },
+    ku: { order: 'لیستا کڕینێ', more: 'هویرکارییان ببینە', share: 'لیستێ هاوبەش بکە', copied: 'هاتە کۆپیکرن ✓', listTitle: 'لیستا کڕینێ', edit: 'دەستکاریا تێخستنان', hide: 'ڤەشارتن' },
     ks: { order: 'لیستی کڕین', more: 'وردەکاری ببینە', share: 'هاوبەشکردنی لیست', copied: 'کۆپی کرا ✓', listTitle: 'لیستی کڕین', edit: 'دەستکاری تێکردنەکان', hide: 'شاردنەوە' },
     ar: { order: 'قائمة الشراء', more: 'عرض التفاصيل', share: 'مشاركة القائمة', copied: 'تم النسخ ✓', listTitle: 'قائمة الشراء', edit: 'تعديل المدخلات', hide: 'إخفاء المدخلات' }
   };
@@ -671,7 +688,7 @@
     shareBtn.textContent = strings.share;
     // v71: hidden plumbing — the ONE export sheet dispatches to it.
     shareBtn.hidden = true; shareBtn.setAttribute('aria-hidden', 'true'); shareBtn.setAttribute('tabindex', '-1');
-    shareBtn.addEventListener('click', function () {
+    function buildOrderText() {
       var lines = [strings.listTitle];
       var hv = card.querySelector('.rh-value'), hl = card.querySelector('.rh-label');
       if (hl && hv) lines.push(hl.textContent.trim() + ': ' + hv.textContent.trim());
@@ -682,7 +699,11 @@
       // of every shared document — same source as the Summary / order / PDFs.
       var cf = (window.__contactFooterText && window.__contactFooterText()) || '';
       if (cf) lines.push(cf);
-      var text = lines.join('\n');
+      return lines.join('\n');
+    }
+    shareBtn.__buildOrderText = buildOrderText;
+    shareBtn.addEventListener('click', function () {
+      var text = buildOrderText();
       var done = function () { shareBtn.textContent = strings.copied; setTimeout(function () { shareBtn.textContent = strings.share; }, 1600); };
       if (navigator.share) navigator.share({ text: text }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(text).then(done).catch(function () {});

@@ -384,11 +384,11 @@ console.log('\n================ 7. CALCULATION REGRESSION ================');
 
 console.log('\n================ 8. DIALECT DISTINCTNESS + LIVE LANGUAGE SWITCH ================');
 {
-  const banned = /ئەژمار|هەژمار|بەفیڕۆچوون|باوەڕییە/;
+  const banned = /ئەژمار|بەفیڕۆچوون|باوەڕییە/; // v135: هەژمار allowed in ks — user audit directs هەژمار دەکرێن/هەژمار نەکراون (supersedes v105-era ban, same change as calculations.test.js)
   const ksBad = Object.keys(T.ks).filter(k => banned.test(String(T.ks[k])));
   ok('ks (Sorani) free of Bahdini/broken words', ksBad.length === 0, ksBad.join(','));
   ok('calculate verbs differ (ks ژمیر / ku هەژمار)', T.ks.calculateBtn === 'ژمیر بکە' && T.ku.calculateBtn === 'هەژمار بکە');
-  ok('bag rule کیسە one / کیسک many in both dialects', T.ks.bagsWord === 'کیسک' && T.ku.bagsWord === 'کیسک' && T.ks.bagUnitOne === 'کیسە' && T.ku.bagUnitOne === 'کیسە');
+  ok('bag rule: ks کیسە one+both (v135 user audit — Badini کیسک removed from ks); ku کیسک both (v131 user audit)', T.ks.bagsWord === 'کیسە' && T.ku.bagsWord === 'کیسک' && T.ks.bagUnitOne === 'کیسە' && T.ku.bagUnitOne === 'کیسک');
   const spot = ['calculateBtn', 'resetBtn', 'errorTitle', 'quoteBtn', 'wastageLabel', 'mortarMixRatio', 'sand', 'deleteTitle', 'homeBack', 'height'];
   const same = spot.filter(k => T.ku[k] === T.ks[k]);
   ok('dialect-divergent keys differ in merged table', same.length === 0, same.join(','));

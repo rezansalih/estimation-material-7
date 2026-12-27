@@ -85,8 +85,8 @@ async function run() {
   // wall 7.3x2.2x0.3, custom 390x190x190 mm, joint 1.2 cm, waste 8%, 1:4
   // openings 2 windows 1.4x1.2 + 1 door 0.9x2.1 -> net 3.243 m3, face 10.81 m²
   // face module (0.402x0.202)=0.081204 -> 133.1215 blocks -> ceil(x1.08)=144
-  // wall gap = 30 - 1x(19+1.2) = 9.8 cm is NOT mortar (v79) -> mortar 0.3094
-  // dry 1.33 -> cement 118.51 kg x1.08 -> 3 bags; sand 0.36
+  // wall gap = 30 - (1x19 + 0x1.2) = 11.0 cm is NOT mortar (v79; v129 joints only between leaves) -> mortar 0.1797
+  // order x1.08 = 0.194, dry 1.33 -> cement 74.33 kg -> 2 bags; sand 0.21
   pick(d, 'block-mode', 'dims');
   set(d, 'block-wall-length', 7.3); set(d, 'block-wall-height', 2.2); set(d, 'block-wall-width-input', 0.3);
   set(d, 'block-num-windows', 2); set(d, 'block-window-width', 1.4); set(d, 'block-window-height', 1.2);
@@ -103,9 +103,9 @@ async function run() {
   await tick(300);
   t = text(d, 'blocks-result');
   ok(/Blocks Required\s*144/.test(t), 'B3 blocks 144', t.slice(0, 160));
-  ok(/3\s*bags/.test(t), 'B3 mortar cement 3 bags (gap excluded)');
-  ok(/0\.36/.test(t), 'B3 mortar sand 0.36 m³ (gap excluded)');
-  ok(/not covered/.test(t), 'B3 shows the wall-gap note (9.8 cm)');
+  ok(/2\s*bags/.test(t), 'B3 mortar cement 2 bags (gap excluded)');
+  ok(/0\.21/.test(t), 'B3 mortar sand 0.21 m³ (gap excluded)');
+  ok(/not covered/.test(t), 'B3 shows the wall-gap note (11.0 cm)');
 
   // ============ CASE 4 — glue mode on the same wall ======================
   // glue auto-sets a 3 mm thin-bed joint; leaves capped by fit:
@@ -142,9 +142,10 @@ async function run() {
 
   // ============ CASE 6 — steel two-way slab, 2 members ==================
   // cover 40 mm -> run 6.12 m x 4.32 m (default slab-cover)
-  // bars along width = ceil(6200/180)+1 = 36 x 4.32 m of Ø10 (0.617284 kg/m)
-  // bars along length = ceil(4400/150)+1 = 31 x 6.12 m of Ø12 (0.888889 kg/m)
-  // per member 264.6378 kg; x2 members x1.05 waste = 555.74 kg
+  // v136 (user slab example): counts from CLEAR lengths (minus 2x40mm cover):
+  // bars along width = ceil(6120/180)+1 = 35 x 4.32 m of Ø10 (0.617284 kg/m)
+  // bars along length = ceil(4320/150)+1 = 30 x 6.12 m of Ø12 (0.888889 kg/m)
+  // per member 256.53 kg; x2 members x1.05 waste = 538.72 kg
   selectVal(d, 'steel-element-selector', 'slab');
   await tick(120);
   pick(d, 'slab-mode', 'spacing');
@@ -157,7 +158,7 @@ async function run() {
   d.getElementById('calculate-steel').click();
   await tick(300);
   t = text(d, 'steel-result');
-  ok(t.includes('555.74'), 'S6 two-way 555.74 kg (cover deducted)', t.slice(0, 220));
+  ok(t.includes('538.72'), 'S6 two-way 538.72 kg (v136 clear-length counts)', t.slice(0, 220));
 
   // ============ CASE 7 — laps (15 m bars, 12 m shop bars, 50d Ø12) ======
   // cover 40 mm -> run 14.92 m x 1.92 m
@@ -235,11 +236,11 @@ async function run() {
   ok(/\b10\b/.test(t), 'E10 10 truck loads');
 
   // ============ CASE 11 — Project Total aggregation =====================
-  // session rows: C1 19 bags + C2 (9.25 m3 volume) 62 bags + B3 3 + K5 3 = 87
+  // session rows: C1 19 bags + C2 (9.25 m3 volume) 62 bags + B3 2 + K5 3 = 86
   if (typeof dom.window.openGrandTotal === 'function') dom.window.openGrandTotal();
   await tick(300);
   const gt = text(d, 'grandtotal-content');
-  ok(/87\s*bags/i.test(gt), 'GT aggregates cement = 87 bags (19+62+3+3)', gt.slice(0, 200));
+  ok(/86\s*bags/i.test(gt), 'GT aggregates cement = 86 bags (19+62+2+3)', gt.slice(0, 200));
   ok(/3\.23/.test(gt), 'GT includes formwork 3.23 m2 (C1 slab 7.3x2.2x0.17 edges)', gt.slice(0, 240));
   // ---- bag size change must not rewrite already-ordered mass ----
   // Rows ordered as 50 kg bags stay at their mass even if the setting moves on.
@@ -256,10 +257,10 @@ async function run() {
   if (typeof dom.window.openGrandTotal === 'function') dom.window.openGrandTotal();
   await tick(200);
   const gt2 = text(d, 'grandtotal-content');
-  const expectedKg = 87 * 50 + newBags * 25;
+  const expectedKg = 86 * 50 + newBags * 25;
   ok(newBags > 0 && gt2.includes((expectedKg / 1000).toFixed(2)),
-     `GT mass ${(expectedKg / 1000).toFixed(2)} t (${87 * 50} + ${newBags * 25} kg) survives bag-size switch`, tinyTxt.slice(0, 700));
-  ok(!/87\s*bags/.test(gt2), 'mixed bag sizes show mass, not a summed count', gt2.slice(0, 240));
+     `GT mass ${(expectedKg / 1000).toFixed(2)} t (${86 * 50} + ${newBags * 25} kg) survives bag-size switch`, tinyTxt.slice(0, 700));
+  ok(!/\b86\s*bags/.test(gt2), 'mixed bag sizes show mass, not a summed count', gt2.slice(0, 240));
   set(d, 'cement-bag-mass', 50);
 
   // ============ CASE 12 — guards ========================================
@@ -320,7 +321,7 @@ async function run() {
      'switching back to mortar restores the joint thickness', d.getElementById('block-mortar-thickness').value);
   d.getElementById('calculate-blocks').click(); await tick(300);
   t = text(d, 'blocks-result');
-  ok(/144/.test(t) && /3\s*bags/.test(t), 'mortar re-run after glue uses the restored 1.2 cm joint', t.slice(0, 160));
+  ok(/144/.test(t) && /2\s*bags/.test(t), 'mortar re-run after glue uses the restored 1.2 cm joint', t.slice(0, 160));
   d.querySelector('#blocks-result .quote-btn').click(); await tick(200);
   qpins = d.querySelectorAll('#quote-items .quote-price');
   ok(qpins.length === 3, 'mortar summary has 3 priced lines', String(qpins.length));
@@ -364,7 +365,7 @@ async function run() {
   ok(!d.querySelector('#steel-element-selector option[value="stair"]'), 'v114: staircase option deleted by user request');
   ok(!d.querySelector('#steel-element-selector option[value="one_way"]'), 'v114: one-way option deleted by user request');
   ok(!d.getElementById('steel-stair-inputs') && !d.getElementById('steel-one-way-inputs'), 'v114: stair + one-way inputs deleted');
-  // the four remaining elements still calculate (footing hand-math 67.01 kg)
+  // the four remaining elements still calculate (footing hand-math 64.29 kg — v136 clear-length counts)
   selectVal(d, 'steel-element-selector', 'footing');
   await tick(80);
   set(d, 'footing-length', 3); set(d, 'footing-width', 2); set(d, 'footing-cover', 40);
@@ -375,7 +376,7 @@ async function run() {
   d.getElementById('calculate-steel').click();
   await tick(300);
   t = text(d, 'steel-result');
-  ok(/67\.01/.test(t), 'v114: footing still hand-maths 67.01 kg', t.slice(0, 160));
+  ok(/64\.29/.test(t), 'v114/v136: footing hand-maths 64.29 kg', t.slice(0, 160));
 
   // ============ CASE 16 — backfill mode, GT split + soil balance =========
   // 3×2×1.5 = 9 m³ fill; shrink 15% → order 10.59 m³; ÷6 → 2 loads.
@@ -553,8 +554,8 @@ async function run() {
   d.getElementById('calculate-blocks').click();
   await tick(300);
   t = text(d, 'blocks-result');
-  ok(/127\.99/.test(t), 'B7 cement weight includes the 8% mortar wastage', t.slice(0, 220));
-  ok(/0\.334/.test(t) && /0\.309/.test(t), 'B7 mortar row shows 0.334 to batch (0.309 net + waste)', t.slice(0, 220));
+  ok(/74\.33/.test(t), 'B7 cement weight includes the 8% mortar wastage', t.slice(0, 220));
+  ok(/0\.194/.test(t) && /0\.180/.test(t), 'B7 mortar row shows 0.194 to batch (0.180 net + waste)', t.slice(0, 220));
 
   // ============ C3 (v93) — session description carries the element count ====
   pick(d, 'concrete-mode', 'dims');
