@@ -20,6 +20,7 @@ async function boot() {
       window.localStorage.setItem('introSeen', '1');
       window.matchMedia = window.matchMedia || (() => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }));
       window.HTMLElement.prototype.scrollIntoView = () => {};
+      window.confirm = () => true; // v151: currency-switch warning confirmed
       window.navigator.vibrate = () => {};
     },
   });
@@ -58,7 +59,7 @@ async function run() {
   pick(d, 'concrete-mode', 'dims');
   set(d, 'concrete-length', 7.3); set(d, 'concrete-width', 2.2); set(d, 'concrete-thickness', 0.17);
   set(d, 'concrete-quantity', 1);
-  selectVal(d, 'concrete-mix-basis', 'custom');
+  selectVal(d, 'concrete-ratio', 'custom');
   set(d, 'concrete-custom-ratio', '1:2:4');
   set(d, 'concrete-dry-factor', 1.54);
   set(d, 'concrete-cement-density', 1440);
@@ -84,7 +85,7 @@ async function run() {
   // ============ CASE 3 — blocks, custom size + openings ==================
   // wall 7.3x2.2x0.3, custom 390x190x190 mm, joint 1.2 cm, waste 8%, 1:4
   // openings 2 windows 1.4x1.2 + 1 door 0.9x2.1 -> net 3.243 m3, face 10.81 m²
-  // v147: 10.81 m2 x 12 = 129.72 -> ceil(x1.08) = 141 blocks
+  // v151: custom 390x190 face counts from the unit face incl. 1.2 cm joint: 10.81 / (0.402 x 0.202) = 133.12 -> ceil(x1.08) = 144 blocks (was v147 flat 12/m2 = 141)
   // wall gap = 30 - (1x19 + 0x1.2) = 11.0 cm is NOT mortar (v79; v129 joints only between leaves) -> mortar 0.1797
   // order x1.08 = 0.194, dry 1.33 -> cement 74.33 kg -> 2 bags; sand 0.21
   pick(d, 'block-mode', 'dims');
@@ -92,7 +93,7 @@ async function run() {
   set(d, 'block-num-windows', 2); set(d, 'block-window-width', 1.4); set(d, 'block-window-height', 1.2);
   set(d, 'block-num-doors', 1); set(d, 'block-door-width', 0.9); set(d, 'block-door-height', 2.1);
   selectVal(d, 'block-type', 'custom');
-  set(d, 'block-custom-length', 390); set(d, 'block-custom-width', 190); set(d, 'block-custom-height', 190);
+  set(d, 'block-custom-length', 39); set(d, 'block-custom-width', 19); set(d, 'block-custom-height', 19); // v153: custom sizes typed in cm (was mm)
   selectVal(d, 'block-joint-type', 'mortar');
   set(d, 'block-mortar-thickness', 1.2);
   set(d, 'block-mortar-dry-factor', 1.33);
@@ -102,7 +103,7 @@ async function run() {
   d.getElementById('calculate-blocks').click();
   await tick(300);
   t = text(d, 'blocks-result');
-  ok(/Blocks Required\s*141/.test(t), 'B3 blocks 141 (v147)', t.slice(0, 160));
+  ok(/Blocks Required\s*144/.test(t), 'B3 blocks 144 (v151 custom face)', t.slice(0, 160));
   ok(/2\s*bags/.test(t), 'B3 mortar cement 2 bags (gap excluded)');
   ok(/0\.21/.test(t), 'B3 mortar sand 0.21 m³ (gap excluded)');
   ok(/not covered/.test(t), 'B3 shows the wall-gap note (11.0 cm)');
@@ -122,13 +123,13 @@ async function run() {
 
   // ============ CASE 5 — bricks custom + openings-free ===================
   // wall 6.4x2.6x0.115, custom 240x115x75 mm, joint 1 cm, waste 5%, 1:4
-  // v147: 16.64 x 47 = 782.08 -> ceil(x1.05) = 822 bricks
+  // v154: 16.64 x 47.0588 (240x75 face incl. 1cm joints) x1.05 -> ceil = 823 bricks (was 822 @ fixed 47/m²)
   // mortar 0.2927 -> dry -> cement 112.10 kg x1.05 -> 3 bags; sand 0.33
   set(d, 'wastage', 5);
   pick(d, 'brick-mode', 'dims');
   set(d, 'brick-wall-length', 6.4); set(d, 'brick-wall-height', 2.6); set(d, 'brick-wall-width-input', 0.115);
   selectVal(d, 'brick-type', 'custom');
-  set(d, 'brick-custom-length', 240); set(d, 'brick-custom-width', 115); set(d, 'brick-custom-height', 75);
+  set(d, 'brick-custom-length', 24); set(d, 'brick-custom-width', 11.5); set(d, 'brick-custom-height', 7.5); // v153: cm
   set(d, 'brick-mortar-thickness', 1.0);
   set(d, 'brick-mortar-dry-factor', 1.33);
   set(d, 'brick-mortar-ratio', '1:4');
@@ -136,7 +137,7 @@ async function run() {
   d.getElementById('calculate-bricks').click();
   await tick(300);
   t = text(d, 'bricks-result');
-  ok(t.includes('822'), 'K5 bricks 822 (v147)', t.slice(0, 160));
+  ok(t.includes('823'), 'K5 bricks 823 (v154 joint-responsive 47.06/m²)', t.slice(0, 160));
   ok(/3\s*bags/.test(t), 'K5 mortar cement 3 bags');
   ok(/0\.33/.test(t), 'K5 mortar sand 0.33 m³ (2 decimals)');
 
@@ -168,8 +169,8 @@ async function run() {
   set(d, 'slab-length', 15); set(d, 'slab-width', 2);
   set(d, 'slab-spacing-len', 250); set(d, 'slab-spacing-wid', 250);
   set(d, 'steel-member-quantity', 1);
-  const lapDetails = d.getElementById('steel-lap-details');
-  if (lapDetails) lapDetails.open = true;
+  const lapBox = d.getElementById('steel-include-lap');
+  if (lapBox) { lapBox.checked = true; lapBox.dispatchEvent(new dom.window.Event('change', { bubbles: true })); }
   set(d, 'steel-standard-bar-length', 12);
   set(d, 'steel-lap-splice-factor', 50);
   d.getElementById('calculate-steel').click();
@@ -304,7 +305,7 @@ async function run() {
   set(d, 'block-num-windows', 2); set(d, 'block-window-width', 1.4); set(d, 'block-window-height', 1.2);
   set(d, 'block-num-doors', 1); set(d, 'block-door-width', 0.9); set(d, 'block-door-height', 2.1);
   selectVal(d, 'block-type', 'custom');
-  set(d, 'block-custom-length', 390); set(d, 'block-custom-width', 190); set(d, 'block-custom-height', 190);
+  set(d, 'block-custom-length', 39); set(d, 'block-custom-width', 19); set(d, 'block-custom-height', 19); // v153: custom sizes typed in cm (was mm)
   set(d, 'block-mortar-thickness', 1.2); set(d, 'block-mortar-dry-factor', 1.33); set(d, 'block-mortar-ratio', '1:4');
   set(d, 'block-cement-density', 1440); set(d, 'wastage', 8);
   selectVal(d, 'block-joint-type', 'glue');
@@ -321,7 +322,7 @@ async function run() {
      'switching back to mortar restores the joint thickness', d.getElementById('block-mortar-thickness').value);
   d.getElementById('calculate-blocks').click(); await tick(300);
   t = text(d, 'blocks-result');
-  ok(/141/.test(t) && /2\s*bags/.test(t), 'mortar re-run after glue uses the restored 1.2 cm joint (v147 count 141)', t.slice(0, 160));
+  ok(/144/.test(t) && /2\s*bags/.test(t), 'mortar re-run after glue uses the restored 1.2 cm joint (v151 count 144)', t.slice(0, 160));
   d.querySelector('#blocks-result .quote-btn').click(); await tick(200);
   qpins = d.querySelectorAll('#quote-items .quote-price');
   ok(qpins.length === 3, 'mortar summary has 3 priced lines', String(qpins.length));
@@ -330,7 +331,7 @@ async function run() {
 
   // ============ CASE 14 — price commas, currency conversion, custom =======
   // "2,5" must parse like every other numeric field (decimal comma, not NaN);
-  // remembered prices must convert with the currency switch; and the custom
+  // remembered prices must NOT convert on currency switch (v149 audit A10); and the custom
   // currency option must actually be selectable.
   d.querySelector('#blocks-result .quote-btn').click(); await tick(200);
   let pins2 = d.querySelectorAll('#quote-items .quote-price');
@@ -341,7 +342,6 @@ async function run() {
   const amt1 = d.getElementById('quote-amount-1')?.textContent || '';
   ok(amt1 !== '' && amt1 !== '—', 'comma price computes an amount', amt1);
   d.getElementById('quote-close-btn')?.click();
-  set(d, 'exchange-rate', 200);
   const curSel = d.getElementById('currency');
   curSel.value = '$';
   curSel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
@@ -349,7 +349,7 @@ async function run() {
   ok(curSel.value === '$', 'currency switches to USD', curSel.value);
   d.querySelector('#blocks-result .quote-btn').click(); await tick(200);
   pins2 = d.querySelectorAll('#quote-items .quote-price');
-  ok(Math.abs(Number(pins2[1].value) - 1.25) < 0.001, 'remembered price converts IQD -> USD (2.5 -> 1.25)', pins2[1].value);
+  ok(Math.abs(Number(pins2[1].value) - 2.5) < 0.001, 'v149: remembered price NOT converted on currency switch (audit A10)', pins2[1].value);
   d.getElementById('quote-close-btn')?.click();
   curSel.value = 'other';
   curSel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
@@ -475,8 +475,8 @@ async function run() {
   await tick(300);
   t = text(d, 'bricks-result');
   // net 3.45 - (2*1.5*1.2 + 0.9*2.1)*0.115 = 2.81865 m3 -> 24.51 m2 face
-  // v147: 24.51 x 47 = 1151.97 -> ceil(x1.05) = 1210 bricks
-  ok(/1,210/.test(t), 'K6 openings wall = 1,210 bricks (v147)', t.slice(0, 200));
+  // v154: 24.51 x 47.0588 x1.05 -> ceil = 1212 bricks (was 1210 @ fixed 47/m²)
+  ok(/1,212/.test(t), 'K6 openings wall = 1,212 bricks (v154 joint-responsive)', t.slice(0, 200));
   ok(/Deducted 0\.631/.test(t), 'K6 openings line shows the deducted 0.631 m3', t.slice(0, 200));
   ok(/5\s*bags/.test(t), 'K6 mortar cement 5 bags');
   ok(/0\.45/.test(t), 'K6 mortar sand 0.45 m3');
@@ -496,20 +496,19 @@ async function run() {
   d.getElementById('calculate-bricks').click();
   await tick(300);
   t = text(d, 'bricks-result');
-  // v147: two leaves in 0.28 m: 30 m2 x 47 x 2 = 2820 -> ceil(x1.05) = 2961
-  ok(/2,961/.test(t), 'K6 cavity wall, mortar off = 2,961 bricks (v147)', t.slice(0, 200));
-  ok(/740/.test(t) && !/Cost not entered/.test(t), 'K6 brick price alone completes the total cost (2961 x 0.25 = 740)', t.slice(0, 200));
+  // v153: mortar OFF counts from the bare unit face: 30 m2 x 2 leaves / (0.24x0.075) = 3333.3 -> x1.05 = 3500 exactly (v156 epsilon: float gives 3500.0000000000005, old ceil ordered a phantom 3501)
+  ok(/3,500/.test(t), 'K6 cavity wall, mortar off = 3,500 bricks (v153 dry face count; v156 epsilon removes float-dust phantom)', t.slice(0, 200));
+  ok(/875/.test(t) && !/Cost not entered/.test(t), 'K6 brick price alone completes the total cost (3500 x 0.25 = 875)', t.slice(0, 200));
   ok(!/Cement Cost/.test(t) && !/Sand Cost/.test(t), 'K6 no phantom mortar cost rows when mortar is off');
   ok(/not covered by the chosen unit size/.test(t), 'K6 wall-gap note shows even with mortar off', t.slice(0, 220));
   set(d, 'brick-cement-density', 'abc');
   d.getElementById('calculate-bricks').click();
   await tick(300);
-  ok(/2,961/.test(text(d, 'bricks-result')), 'K6 mortar-off ignores garbage mortar settings');
+  ok(/3,500/.test(text(d, 'bricks-result')), 'K6 mortar-off ignores garbage mortar settings');
   ok(d.getElementById('error-box').classList.contains('hidden'), 'K6 no error from unused mortar fields');
 
   // volume mode: a bad total volume gets the total-volume message, not "wall width"
-  d.getElementById('brick-adv-volume').checked = true;
-  d.getElementById('brick-adv-volume').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  pick(d, 'brick-mode', 'volume');
   await tick(30);
   set(d, 'brick-wall-volume', 0);
   d.getElementById('calculate-bricks').click();
@@ -522,14 +521,13 @@ async function run() {
   set(d, 'block-wall-length', 10); set(d, 'block-wall-height', 3); set(d, 'block-wall-width-input', 0.2);
   set(d, 'block-num-windows', 0); set(d, 'block-window-width', 0); set(d, 'block-window-height', 0);
   set(d, 'block-num-doors', 0); set(d, 'block-door-width', 0); set(d, 'block-door-height', 0);
-  d.getElementById('block-include-mortar').checked = false;
-  d.getElementById('block-include-mortar').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  selectVal(d, 'block-joint-type', 'none');
   set(d, 'wastage', 5);
   d.getElementById('calculate-blocks').click();
   await tick(300);
   t = text(d, 'blocks-result');
-  // v147: 30 m2 x 12 = 360 -> ceil(x1.05) = 378 blocks
-  ok(/378/.test(t), 'B7 preset solid_20 -> 378 blocks (v147)', t.slice(0, 160));
+  // v153: dry joint counts from the bare unit face: 30 m2 / (0.4x0.2) = 375 -> ceil(x1.05) = 394 blocks (was v147 jointed rate 12/m2 = 378 even when dry)
+  ok(/394/.test(t), 'B7 preset solid_20 dry-joint -> 394 blocks (v153)', t.slice(0, 160));
   const bnote = d.getElementById('block-hollow-note');
   selectVal(d, 'block-type', 'thermo_20');
   ok(!bnote.classList.contains('hidden'), 'B7 thermo-stone shows the grout note under the picker');
@@ -539,12 +537,11 @@ async function run() {
   // wastage is applied once to the wet mortar: the displayed cement weight and
   // the to-batch figure now reconcile exactly like the bricks tool.
   selectVal(d, 'block-type', 'custom');
-  set(d, 'block-custom-length', 390); set(d, 'block-custom-width', 190); set(d, 'block-custom-height', 190);
+  set(d, 'block-custom-length', 39); set(d, 'block-custom-width', 19); set(d, 'block-custom-height', 19); // v153: custom sizes typed in cm (was mm)
   set(d, 'block-wall-length', 7.3); set(d, 'block-wall-height', 2.2); set(d, 'block-wall-width-input', 0.3);
   set(d, 'block-num-windows', 2); set(d, 'block-window-width', 1.4); set(d, 'block-window-height', 1.2);
   set(d, 'block-num-doors', 1); set(d, 'block-door-width', 0.9); set(d, 'block-door-height', 2.1);
-  d.getElementById('block-include-mortar').checked = true;
-  d.getElementById('block-include-mortar').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  selectVal(d, 'block-joint-type', 'mortar');
   selectVal(d, 'block-joint-type', 'mortar');
   set(d, 'block-mortar-thickness', 1.2);
   set(d, 'block-mortar-dry-factor', 1.33);
@@ -562,7 +559,7 @@ async function run() {
   selectVal(d, 'concrete-type', 'slab');
   set(d, 'concrete-length', 7.3); set(d, 'concrete-width', 2.2); set(d, 'concrete-thickness', 0.17);
   set(d, 'concrete-quantity', 2);
-  selectVal(d, 'concrete-mix-basis', 'custom');
+  selectVal(d, 'concrete-ratio', 'custom');
   set(d, 'concrete-custom-ratio', '1:2:4');
   set(d, 'concrete-dry-factor', 1.54);
   set(d, 'concrete-cement-density', 1440);
@@ -599,7 +596,7 @@ async function run() {
   selectVal(d, 'concrete-type', 'slab');
   set(d, 'concrete-length', 7.3); set(d, 'concrete-width', 2.2); set(d, 'concrete-thickness', 0.17);
   set(d, 'concrete-quantity', 1);
-  selectVal(d, 'concrete-mix-basis', 'custom');
+  selectVal(d, 'concrete-ratio', 'custom');
   set(d, 'concrete-custom-ratio', '1:2:4');
   set(d, 'concrete-dry-factor', 1.54);
   set(d, 'concrete-cement-density', 1440);

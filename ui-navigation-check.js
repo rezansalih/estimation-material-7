@@ -65,7 +65,7 @@ const vis = (d, sel) => {
     ok('no duplicate settings tile', !d.querySelector('.app-tile[data-goto="settings"]'));
     ok('back bar hidden', !vis(d, '#calc-back'));
     ok('tab bar hidden on home', !vis(d, '.calculator-nav'));
-    ok('metric grid hidden on home', !vis(d, '.metric-grid'));
+    ok('v150: drawer metric grid removed', !d.querySelector('.metric-grid'));
     ok('sticky action bar hidden on home', !vis(d, '.mobile-actions'));
     ok('no calculator panel open', d.querySelectorAll('.tab-content:not(.hidden)').length === 0);
 
@@ -139,7 +139,7 @@ ok('no page errors', errors.length === 0, errors.join(' | '));
     d.getElementById('calculate-bricks').click();
     const txt = d.getElementById('bricks-result').textContent.replace(/\s+/g, ' ');
     ok('result rendered', !d.getElementById('bricks-result').classList.contains('hidden'));
-    ok('bricks = 1,481 (v147)', txt.includes('1,481'), txt.slice(0, 90));
+    ok('bricks = 1,483 (v154: 30 m² × 47.06 × 1.05)', txt.includes('1,483'), txt.slice(0, 90));
     // Enter key in a field runs the calculation (v79)
     set('brick-wall-height', 4);
     d.getElementById('brick-wall-height').dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
@@ -192,7 +192,7 @@ ok('no page errors', errors.length === 0, errors.join(' | '));
        ['project-name', 'client-name', 'project-location', 'project-date', 'project-notes', 'input-unit-system']
          .every(id => !d.getElementById(id)));
     ok('wastage + currency + rate + bag size kept',
-       ['wastage', 'currency', 'exchange-rate', 'cement-bag-mass'].every(id => d.getElementById(id)));
+       ['wastage', 'currency', 'cement-bag-mass'].every(id => d.getElementById(id)));
     // Total-volume mode asks for the volume only — thickness/leaves were confusing
     // (total volume already contains the thickness).
     ok('volume-mode thickness/leaves fields removed',
@@ -205,9 +205,9 @@ ok('no page errors', errors.length === 0, errors.join(' | '));
   {
     const htmlSrc = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8');
     const css = fs.readFileSync(path.join(DIR, 'new-style.css'), 'utf8');
-    ok('viewport disables user scaling', /maximum-scale=1/.test(htmlSrc) && /user-scalable=no/.test(htmlSrc));
-    ok('touch-action pan-x pan-y in CSS', /touch-action: pan-x pan-y/.test(css));
-    ok('gesture / keyboard zoom guards present', /gesturestart/.test(htmlSrc) && /touchmove/.test(htmlSrc) && /ctrlKey/.test(htmlSrc));
+    ok('v152: viewport allows pinch zoom (no scaling lock)', !/maximum-scale/.test(htmlSrc) && !/user-scalable=no/.test(htmlSrc));
+    ok('v152: touch-action allows pinch (manipulation only)', /touch-action: manipulation/.test(css) && !/pan-x pan-y/.test(css));
+    ok('v152: zoom guards removed (gesture/touch/wheel/keys free)', !/gesturestart/.test(htmlSrc) && !/ZOOM LOCK/.test(htmlSrc));
     ok('steppers sit beside the input (v73: flex, never over the typed value)',
        /\.num-field \{[^}]*display: flex/.test(css) && /\.num-stepper \{[^}]*position: static/.test(css));
     ok('field padding is !important (beats compact !p-2 padding)',
@@ -226,7 +226,7 @@ ok('no page errors', errors.length === 0, errors.join(' | '));
     ok('session tables collapsed behind details bars', (htmlSrc.match(/class="session-details"/g) || []).length === 5);
     ok('steel session column renamed to Dimensions', (htmlSrc.match(/data-lang="tableHeaderDims"/g) || []).length === 2);
     ok('steel: member quantity label has translations', /data-lang="memberQuantity">/.test(htmlSrc));
-    ok('steel: lap splices collapsed in advanced details', /id="steel-lap-details"/.test(htmlSrc) && !/id="steel-include-lap-splice"/.test(htmlSrc));
+    ok('v151: steel lap needs the explicit checkbox (factor hidden inside details)', /id="steel-lap-details"/.test(htmlSrc) && /id="steel-include-lap"/.test(htmlSrc) && /id="steel-lap-factor-wrap" class="hidden"/.test(htmlSrc));
     ok('v114: steel elements deleted by user request (no custom bars element)', !/id="steel-custom-inputs"/.test(htmlSrc) && !/id="steel-one-way-inputs"/.test(htmlSrc) && !/id="steel-stair-inputs"/.test(htmlSrc) && !/id="steel-brc-inputs"/.test(htmlSrc));
     ok('steel: diameter lists include 8 and 32 (with kg/m)', /value="8">8 \(/.test(htmlSrc) && /value="32">32 \(/.test(htmlSrc));
     ok('steel: shop bar length field present', /id="steel-standard-bar-length"/.test(htmlSrc) && /data-lang="standardBarLength">/.test(htmlSrc));

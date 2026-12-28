@@ -169,15 +169,15 @@ assert.match(html, /const currentQuantity = quantity;/, 'slab and other element 
 assert.match(html, /const totalCementCost = cementCost === null \? null : cementBags \* cementCost;/);
 assert.match(html, /const totalSandCost = sandCost === null \? null : sandVolume \* sandCost;/);
 assert.match(html, /const totalAggregateCost = aggregateCost === null \? null : aggregateVolume \* aggregateCost;/);
-assert.match(html, /value="custom"[^>]*>Custom nominal ratio/);
+assert.match(html, /value="custom"[^>]*>Custom ratio</);
 assert.equal(/value="approved"/.test(html), false, 'approved-recipe option must be gone');
 assert.equal(/concrete-approved-water|concrete-approved-admixture|concrete-approved-cement|mixMode, approvedRecipe|moistureBasisNote|Solids purchase allowance/.test(html), false, 'approved-recipe UI must be gone');
 assert.match(html, /id="concrete-custom-ratio"/, 'custom nominal ratio input stays');
-assert.match(html, /id="concrete-nominal-ratio-wrap"/);
+assert.equal(/id="concrete-nominal-ratio-wrap"/.test(html), false, 'v151: nominal-ratio wrapper gone (Custom is a grade option)');
 assert.match(html, /concrete-dry-factor-wrap/);
 assert.match(html, /concrete-cement-density-wrap/);
-assert.match(html, /concrete-nominal-ratio-wrap.*classList\.toggle\('hidden', custom\)/s);
-assert.match(html, /getElementById\('concrete-ratio'\)\.disabled = custom/);
+assert.match(html, /ratioEl\.value === 'custom'/, 'v151: mix visibility reads the grade select itself');
+assert.match(html, /ratioEl\.disabled = ready/);
 assert.match(html, /languageSelector\.addEventListener\('change', updateConcreteMixVisibility\)/);
 assert.equal(require('../package.json').scripts.test, 'node tests/calculations.test.js');
 assert.match(html, /formworkNotIncludedVolume/, 'volume-mode formwork exclusion note lives');
@@ -252,10 +252,6 @@ for (const asset of [
   'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
   'icon-maskable-192.png', 'icon-maskable-512.png', 'apple-touch-icon.png',
   'favicon.ico', 'app.js', 'sw.js',
-  'icons/mat-concrete.png', 'icons/mat-blocks.png', 'icons/mat-bricks.png',
-  'icons/mat-steel.png', 'icons/mat-earthwork.png',
-  'icons/nav-concrete.png', 'icons/nav-blocks.png', 'icons/nav-bricks.png',
-  'icons/nav-steel.png', 'icons/nav-earthwork.png', 'icons/nav-home.png'
 ]) assert.ok(fs.existsSync(path.join(__dirname, '..', asset)), `deployment asset missing: ${asset}`);
 // v116/v117: the user chose new material icons after show-first proposals (AI-
 // generated tile art per material, picked one by one). v117 MOBILE BUG FIX:
@@ -279,22 +275,20 @@ for (const asset of [
   }
   // v117: installed PWAs re-fetch the new home-screen icon via cache-busted URLs
   const man = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.webmanifest'), 'utf8'));
-  assert.ok(man.icons.every(i => /\?v=147$/.test(i.src)), 'v147: manifest icon URLs must be cache-busted');
+  assert.ok(man.icons.every(i => /\?v=156$/.test(i.src)), 'v156: manifest icon URLs must be cache-busted');
 }
 assert.ok(fs.readFileSync(path.join(__dirname, '..', 'src', 'app-ui.src.js'), 'utf8').includes('bn-glyph-'),
   'v116: nav buttons must render material glyph masks');
 const swV116 = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-assert.ok(/material-estimator-v147/.test(swV116), 'v147: service worker cache must be bumped to v147');
+assert.ok(/material-estimator-v156/.test(swV116), 'v156: service worker cache must be bumped to v156');
 const appSrc118 = fs.readFileSync(path.join(__dirname, '..', 'src', 'app.src.js'), 'utf8');
 assert.ok(appSrc118.includes("querySelector('svg.lucide, i[data-lucide]')"),
   'v118: openings toggle must re-query the live icon on each tap (sprite-safe)');
 assert.ok(!appSrc118.includes("const icon = toggle.querySelector('i');"),
   'v118: openings toggle must not capture the <i> once at setup (sprite replaces it with <svg>)');
-assert.ok(swV116.includes('./icons/nav-home.png'), 'v116: sw.js must precache the home nav glyph');
-for (const mat of ['concrete', 'blocks', 'bricks', 'steel', 'earthwork']) {
-  assert.ok(swV116.includes(`./icons/mat-${mat}.png`) && swV116.includes(`./icons/nav-${mat}.png`),
-    `v116: sw.js must precache the ${mat} icon pair`);
-}
+// v150: icon PNGs are embedded as data URIs (v117) — no longer shipped in
+// the release or precached; the masters stay in workspace icons/ only.
+assert.ok(!swV116.includes('./icons/'), 'v150: sw.js must not precache icon PNGs (embedded data URIs since v117)');
 // ...and nothing in the shipped page may point at the old vendor runtimes.
 for (const dead of ['vendor/tailwindcss.js', 'vendor/lucide.js', 'printing-quote', 'mobile-sticky-footer', 'global-settings-placeholder', 'concrete-approved-recipe', 'mixModeApproved']) {
   assert.equal(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').includes(dead), false,
@@ -362,7 +356,8 @@ assert.ok(/'history-modal', 'quote-overlay', 'intro-overlay'/.test(indexHtml), '
 assert.equal(/id="site-tools-overlay"/.test(indexHtml) || /id="site-tools-btn"/.test(indexHtml) || /id="land-area-value"/.test(indexHtml), false, 'site tools must stay gone');
 assert.equal(/id="block-leaves"/.test(indexHtml) || /id="brick-leaves"/.test(indexHtml), false, 'wall leaves input must stay gone');
 assert.ok(/class="sd-chev[^"]*"/.test(indexHtml), 'app accordions keep the rotating chevron');
-assert.ok(/id="block-adv-volume"/.test(indexHtml) && /id="brick-adv-volume"/.test(indexHtml), 'masonry gets the advanced / direct m³ toggle');
+assert.equal(/id="block-adv-volume"|id="brick-adv-volume"|id="block-by-area"|id="brick-by-area"/.test(indexHtml), false, 'v151: masonry mode checkboxes gone');
+assert.ok(/name="block-mode" value="volume"/.test(indexHtml) && /name="brick-mode" value="area"/.test(indexHtml) && /aria-labelledby="blockmode-lbl"/.test(indexHtml), 'v151: visible 3-option segmented mode switch in both tools');
 assert.equal(/role="radiogroup" aria-labelledby="calcmode-lbl-[23]"/.test(indexHtml), false, 'masonry mode radios must not crowd the main form');
 // v68: the confusing extras stay gone — no quick-pick chips, no phase
 // picker, and no wall elevation preview.
@@ -376,8 +371,7 @@ assert.equal(/quotePrintBtn: "Print \/ Save as PDF"/.test(appSrc), false, 'print
 assert.ok(/data-hint="hintCalcModeConcrete"/.test(indexHtml), 'concrete needs its own calculate-by hint');
 assert.equal(/ph\.placeholder = backfill \? 'sand/.test(appSrc), false, 'swell placeholder must come from the dictionary');
 assert.ok(/data-lang-placeholder/.test(appSrc) && /querySelectorAll\('\[data-lang-placeholder\]'\)/.test(appSrc), 'placeholders need a translation pass');
-assert.ok(/data-lang-aria="earthworkModeLabel"/.test(indexHtml) && /data-lang-aria="homeScreenLabel"/.test(indexHtml) &&
-   /data-lang-aria="workspaceStatusLabel"/.test(indexHtml), 'aria labels must be translatable');
+assert.ok(/data-lang-aria="earthworkModeLabel"/.test(indexHtml) && /data-lang-aria="homeScreenLabel"/.test(indexHtml), 'aria labels must be translatable (v149: workspaceStatusLabel clause removed — metric section deleted in audit A9)');
 for (const key of ['windowWidth', 'windowHeight', 'doorWidth', 'doorHeight']) {
   assert.ok(new RegExp(`data-lang="${key}"`).test(indexHtml), `${key} labels must be used in the openings`);
 }
@@ -405,7 +399,7 @@ for (const f of ['app.js']) {
   const src = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
   assert.ok(src.startsWith('/* AUTO-GENERATED - DO NOT EDIT DIRECTLY.'), `${f} must carry the AUTO-GENERATED banner`);
 }
-for (const [f, needle] of [['src/calc-concrete.src.js', 'nums: { cementBags: cementBags'], ['src/calc-blocks.src.js', 'nums: { blocks: blocksNeeded'], ['src/calc-bricks.src.js', 'nums: { bricks: bricksNeeded'], ['src/calc-earthwork.src.js', 'nums: { volume: volume'], ['src/calc-steel.src.js', 'nums: { weightKg:']]) {
+for (const [f, needle] of [['src/calc-concrete.src.js', 'cementBags: cementBags, sand: sandVolume'], ['src/calc-blocks.src.js', 'nums: { histDetail:'], ['src/calc-bricks.src.js', 'nums: { histDetail:'], ['src/calc-earthwork.src.js', 'nums: { volume: volume'], ['src/calc-steel.src.js', 'nums: { weightKg:']]) {
   assert.ok(fs.readFileSync(path.join(__dirname, '..', f), 'utf8').includes(needle), `${f} must carry raw nums for the BOQ`);
 }
 assert.ok(!/totalBars12/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-steel.src.js'), 'utf8')), 'steel hero shows total weight only (no mixed-diameter bar count)');
@@ -414,7 +408,7 @@ for (const id of ['grandtotal-overlay', 'grandtotal-close-btn', 'grandtotal-prin
 }
 assert.ok(/'history-modal', 'quote-overlay', 'intro-overlay', 'grandtotal-overlay', 'app-menu'/.test(indexHtml), 'dialogs (incl. v63 menu drawer) must be registered');
 assert.ok(/function buildGrandTotalHTML\(\)/.test(appSrc), 'grand-total engine must exist');
-for (const key of ['grandTotalBtn', 'grandTotalOpenBtn', 'grandTotalTitle', 'grandTotalHint', 'grandTotalEmpty', 'gtPerDiameter', 'gtSourceNote']) {
+for (const key of ['grandTotalBtn', 'grandTotalTitle', 'grandTotalHint', 'grandTotalEmpty', 'gtPerDiameter', 'gtSourceNote']) { // v148: 'grandTotalOpenBtn' dropped — audit B1 deleted it as dead (menu button uses grandTotalBtn)
   assert.ok(new RegExp(`${key}: `).test(appSrc), `${key} must exist in every language block`);
 }
 const cssFile = fs.readFileSync(path.join(__dirname, '..', 'new-style.css'), 'utf8');
@@ -426,11 +420,11 @@ assert.ok(/id="grandtotal-overlay" class="hidden modal-overlay" role="dialog" ar
 assert.ok(/id="grandtotal-whatsapp-btn"/.test(indexHtml), 'grand total needs the WhatsApp button');
 assert.ok(/buildGrandTotalWhatsAppText/.test(appSrc) && /api\.whatsapp\.com\/send\?text=/.test(appSrc), 'whatsapp order text builder must exist');
 assert.ok(/id="new-project-btn"/.test(indexHtml), 'new-project button must exist');
-assert.ok(/id="session-items-metric-card"/.test(indexHtml) && !/nav-total-count|data-goto="grandtotal"/.test(indexHtml + fs.readFileSync(path.join(__dirname, '..', 'src', 'app-ui.src.js'), 'utf8')), 'v114: Project Total nav button deleted by user request — metric card + menu remain (v71: not in the drawer)');
+assert.ok(/id="grand-total-btn"/.test(indexHtml) && !/nav-total-count|data-goto="grandtotal"|session-items-metric-card/.test(indexHtml + fs.readFileSync(path.join(__dirname, '..', 'src', 'app-ui.src.js'), 'utf8')), 'v149: Project Total opens from the menu Grand Total button (drawer metric cards removed in audit A9)');
 assert.ok(/id="update-toast"/.test(indexHtml) && /updatefound/.test(indexHtml) && /controllerchange/.test(indexHtml), 'update toast + SW listeners must exist');
 assert.ok(/name="earthwork-mode"/.test(indexHtml) && /backfillMode/.test(appSrc), 'earthwork backfill mode must exist');
 assert.ok(/volume \/ \(1 - factorUsed \/ 100\)/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-earthwork.src.js'), 'utf8')), 'backfill must use bank / (1 - compaction)');
-for (const key of ['projectTotalNav', 'newProjectTitle', 'newProjectHint', 'confirmNewProject', 'updateToast', 'updateReload', 'excavationMode', 'backfillMode', 'compactionFactorLabel', 'compactedVolume', 'looseOrder', 'hintCompaction']) {
+for (const key of ['newProjectTitle', 'newProjectHint', 'confirmNewProject', 'updateToast', 'updateReload', 'excavationMode', 'backfillMode', 'compactionFactorLabel', 'compactedVolume', 'looseOrder', 'hintCompaction']) {
   assert.ok(new RegExp(`${key}: `).test(appSrc), `${key} must exist in every language block`);
 }
 // v112: the app must OPEN EMPTY (user review: "when I open my app there is
@@ -510,9 +504,9 @@ assert.ok(!/APP_STYLES_START|<style id="app-styles">/.test(indexHtml), 'no embed
 assert.ok(/<style id="viewer-guard">/.test(indexHtml) && /id="viewer-guard-notice"/.test(indexHtml), 'file-preview guard + notice must exist');
 assert.ok(/stylesActive/.test(indexHtml) && /new-style\.css/.test(indexHtml), 'guard must detect the loaded stylesheet');
 assert.ok(/Live Preview panel named .Material Estimator/.test(indexHtml), 'notice must point at the Live Preview panel');
-// v111: roots (هەژمارکەر Badini vs ژمیرکەر Sorani) instead of the literal
+// v111: roots (هەژمارکەر Badini vs ژمێرکەر Sorani) instead of the literal
 // ezafe ending — the Badini line now uses the correct Badini ezafe ێ (هەژمارکەرێ).
-assert.ok(/هەژمارکەر/.test(indexHtml) && /ژمیرکەر/.test(indexHtml), 'notice speaks Badini and Sorani distinctly');
+assert.ok(/هەژمارکەر/.test(indexHtml) && /ژمێرکەر/.test(indexHtml), 'notice speaks Badini and Sorani distinctly');
 assert.ok(/لوحة المعاينة/.test(indexHtml), 'notice speaks Arabic');
 assert.ok(!/data:font/.test(cssFile), 'fonts must not be data URIs');
 for (const f of ['vazirmatn-arabic.woff2', 'vazirmatn-latin.woff2']) {
@@ -593,9 +587,10 @@ assert.ok(/id="export-overlay"/.test(indexHtml) && /class="export-doc"/.test(ind
   // sheet dispatches to; Project Total keeps the one visible opener.
   for (const f of ['concrete', 'blocks', 'bricks', 'steel', 'earthwork']) {
     const src = fs.readFileSync(path.join(__dirname, '..', 'src', `calc-${f}.src.js`), 'utf8');
-    assert.ok(!/export-open-btn/.test(src), `${f}: no export button on results (v74)`);
-    for (const cls of ['save-history-btn', 'export-csv-btn', 'export-btn', 'quote-btn']) {
-      assert.ok(new RegExp('class="btn btn-secondary result-action-btn ' + cls + '" hidden').test(src), `${f}: ${cls} must be hidden plumbing`);
+    assert.equal((src.match(/export-open-btn/g) || []).length, 1, `${f}: one Share/Export opener on the result card (v151)`);
+    assert.ok(/result-action-btn save-history-btn"/.test(src), `${f}: Save visible on the result card (v151)`);
+    for (const cls of ['export-csv-btn', 'export-btn', 'quote-btn']) {
+      assert.ok(new RegExp('class="btn btn-secondary result-action-btn ' + cls + '" hidden').test(src), `${f}: ${cls} stays hidden plumbing the sheet dispatches to`);
     }
   }
   assert.ok(/class="btn btn-primary export-open-btn" data-scope="project"/.test(indexHtml), 'Project Total keeps the one export opener');
@@ -663,7 +658,7 @@ const v100rm = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
 const v100srcInput = fs.readFileSync(path.join(__dirname, '..', 'src-input.css'), 'utf8');
 assert.ok(v100srcInput.trim() === '@tailwind base;\n@tailwind components;\n@tailwind utilities;', 'src-input.css holds exactly the 3 tailwind directives (no stray text)');
 assert.ok(!/data-upgrade-label/.test(v100html) && !/upgradeLabels/.test(appSrc), 'legacy upgrade-label mechanism fully migrated to data-lang');
-assert.ok(/applyCurrencyNote/.test(appSrc) && /cementBagSize/.test(appSrc), 'upgrade strings live in the translations dict; currency note updater kept');
+assert.ok(/cementBagSize/.test(appSrc) && !/applyCurrencyNote/.test(appSrc), 'upgrade strings live in the translations dict (v149: currency-note updater removed with conversion, audit A10)');
 assert.ok(v100html.includes("l.closest('.label-with-hint')"), 'linkLabels walks from the label-with-hint wrapper');
 assert.ok(/id="quote-overlay"[^>]*role="dialog"[^>]*aria-labelledby="quote-title"/.test(v100html), 'quote overlay carries dialog semantics');
 assert.ok(/id="history-modal"[^>]*role="dialog"/.test(v100html), 'history modal carries dialog semantics');
@@ -689,6 +684,7 @@ assert.ok(/data-lang-aria="introGuide"/.test(v100html) && /introGuide/.test(appS
 assert.ok(!/mobile-active-tool/.test(v100html), 'orphaned #mobile-active-tool refs stay removed');
 const v102custom = v100css.split('\n').filter((_, i) => i !== 1).join('\n');
 assert.ok(!/\.text-end|\.ms-auto|\.ms-1[^0-9]|\.header-action|\.bg-gray-|\.text-yellow-400/.test(v102custom), 'dead custom CSS rules stay removed');
+assert.ok(!/\.metric-card|\.metric-grid|\.metric-label|\.metric-meta|accent-metric|custom-bar-row|limit-warning/.test(v102custom), 'v150: dead metric/custom-bar/limit-warning CSS stays removed');
 assert.ok(!/id="i-coins"/.test(v100html), 'unused i-coins sprite symbol stays removed');
 
 // v103: dark theme must flip --ink (intro-card legibility on var(--surface)).
@@ -697,10 +693,10 @@ assert.ok(/--ink:/.test(v103dark), 'dark theme overrides --ink (intro-card text)
 
 // v104: history save must snapshot the saved card's own form (not whatever tab
 // is active) — empty snapshots otherwise via hotkey/lastCalcData dispatch.
-assert.ok(/function getFormInputValues\(root\)/.test(appSrc) && /saveToHistory\(saveTab\.id, getFormInputValues\(saveTab\)\)/.test(appSrc), 'history save scoped to its own tab-content');
+assert.ok(/function getFormInputValues\(root\)/.test(appSrc) && /const saveData = getFormInputValues\(saveTab\);/.test(appSrc) && /saveData\.nums = JSON\.parse\(JSON\.stringify\(saveNums\)\)/.test(appSrc) && /saveToHistory\(saveTab\.id, saveData\)/.test(appSrc), 'history save scoped to its own tab-content + nums attached (v155)');
 
 // v105: Kurdish Badini (ku) and Kurdish Sorani (ks) are different dialects and
-// must read differently. Sorani uses its own vocabulary (ژمیر/زەواڵ/مۆرتەر/خۆڵ),
+// must read differently. Sorani uses its own vocabulary (ژمێر/زەواڵ/مۆرتەر/خۆڵ),
 // never Bahdini words or broken leftovers (ئەژمار/بەفیڕۆچوون/باوەڕییە).
 // v135: هەژمار removed from the banned list — the v135 user audit explicitly
 // directs هەژمار دەکرێن / هەژمار نەکراون wording in ks trail/beam notes.
@@ -715,8 +711,8 @@ assert.ok(/function getFormInputValues\(root\)/.test(appSrc) && /saveToHistory\(
     throw new Error(name + ' not found');
   };
   const T105 = grabDict('translations');
-assert.equal(Object.keys(T105.en).length, 513, 'translation table keeps 513 keys (v126 adds mixBasisLabel; v136 adds slabLayers; v142 adds truckCapacity/readyMixTrucks; v143 adds columnShape/rectColumn/circColumn/columnDiameter; v146 adds byAreaToggle/wallAreaGross/step1WallArea) (the 2 v122 openings-thickness labels live in blockExtraLabels like every other openings label — pinned below)');
-  assert.equal(T105.ks.calculateBtn, 'ژمیر بکە', 'Sorani calculate = ژمیر بکە');
+assert.equal(Object.keys(T105.en).length, 459, 'translation table keeps 459 keys (v156 adds lapScheduleNote; removes brickCalculationDetails from brickExtraLabels, mirrored to calculationDetails) (v154 adds contactMenuHeading/introSkip/glueRecommendNote/kgUnit/bagPriceWarn/dimPlaceholderSpan/readyMixRoundNote) (v153 adds naLabel/costScopeNoteReady/resetSummaryPrices/barTooLongWarn) (v152 audit removes truckLoadOne/truckLoadMany/brcMesh/oneWay and adds priceReadyMix/readyMixOrdered/copiedToast) (v150 audit removes 7 dead keys: saveToHistory/netWallArea/barsAlongLength/barsAlongWidth/weightAlongLength/weightAlongWidth/singleStirrupLength; v126 adds mixBasisLabel; v136 adds slabLayers; v142 adds truckCapacity/readyMixTrucks; v143 adds columnShape/rectColumn/circColumn/columnDiameter; v146 adds byAreaToggle/wallAreaGross/step1WallArea; v148 audit removes 61 dead keys; v149 audit A8/A9/A10 removes 11 more and adds advancedSettings/partialSubtotal) (the 2 v122 openings-thickness labels live in blockExtraLabels like every other openings label — pinned below)');
+  assert.equal(T105.ks.calculateBtn, 'ژمێر بکە', 'Sorani calculate = ژمێر بکە');
   assert.equal(T105.ku.calculateBtn, 'هەژمار بکە', 'Bahdini calculate = هەژمار بکە');
   assert.equal(T105.ks.errorTitle, 'هەڵە:', 'Sorani error title');
   assert.equal(T105.ku.errorTitle, 'خەلەتی:', 'Bahdini error title');
@@ -731,12 +727,12 @@ assert.equal(Object.keys(T105.en).length, 513, 'translation table keeps 513 keys
   assert.equal(T105.ks.bagUnitOne, 'کیسە', 'one bag (ks)');
   assert.equal(T105.ku.bagUnitOne, 'کیسک', 'one bag (ku) — v131 user audit: ku singular aligned to کیسک (supersedes the v125 pin)');
   const SHARED = new Set(('introGuide bag25 bag40 bag50 languageLabel tabConcrete tabBlocks tabBricks tabSteel beamOption ' +
-    'length width blockLength blockWidth engineeringBrick brickLength brickWidth diameter removeRowBtn customNoteLabel ' +
+    'length width engineeringBrick diameter ' +
     'perMember helpBtn stepperDecrease stepperIncrease intro3Title introStart schedMark schedDia schedShape shapeStraight ' +
-    'stairFlight shapeBentUp shrinkWord soilImport brcRolls gradeOptC15 quoteDateLabel quoteContractor ' +
+    'shrinkWord soilImport gradeOptC15 quoteDateLabel quoteContractor ' +
     'quoteContact quoteNotesLabel quoteItemCol quoteQtyCol quoteAmountCol quoteCloseBtn quotePrintBtn valueCol generatedByLine ' +
-    'bagsWord piecesWord pcUnitOne bagUnitOne rollUnitOne typePdf typeCsv typeWhats typeCopy formworkCostBreakdown csvBtn pdfBtn ' +
-    'netWord pcsPerM2 formworkWord trailElements trailSwell backStep footing beam projectTotalNav updateReload backfillMode ' +
+    'bagsWord piecesWord pcUnitOne bagUnitOne typePdf typeCsv typeWhats typeCopy formworkCostBreakdown csvBtn pdfBtn ' +
+    'netWord pcsPerM2 formworkWord trailElements trailSwell backStep footing beam updateReload backfillMode ' +
     'tableHeaderBlocks tableHeaderBricks tableHeaderElement tableHeaderWeight tableHeaderQty tableHeaderVolume priceCementBag ' +
     'priceRebar priceBlock priceBrick priceGlue priceFormwork menuLabel menuTitle menuClose advancedDirectM3 downloadPdf ' +
     'customLenPlaceholder customThickPlaceholder swellPlaceholderBackfill ' +
@@ -749,10 +745,16 @@ assert.equal(Object.keys(T105.en).length, 513, 'translation table keeps 513 keys
     // v121: single-letter dimension initials (L/W/H, T/D) are the same
     // letters in Badini and Sorani by nature (user bug report: they were
     // hardcoded English — now translated, identical across the dialects).
-    'dimPlaceholderL dimPlaceholderW dimPlaceholderH dimPlaceholderTD ' +
+    'dimPlaceholderL dimPlaceholderW dimPlaceholderH dimPlaceholderTD dimPlaceholderSpan ' +
+    // v154: kgUnit is a measurement symbol (kg = کگم in both dialects), like
+    // netWord/pcsPerM2 already shared above.
+    'kgUnit ' +
     // v143: rectColumn/circColumn (چوارگۆشە / بازنی) are the same genuine
     // word in Badini and Sorani.
-    'rectColumn circColumn').split(' '));
+    'rectColumn circColumn ' +
+    // v152: the Instagram placeholder is a Latin @handle example, identical
+    // in every language by design.
+    'contactInstagramPlaceholder').split(' '));
   const unlisted = Object.keys(T105.en).filter(k => T105.ku[k] === T105.ks[k] && !SHARED.has(k));
   assert.deepEqual(unlisted, [], 'ku==ks only for shared words — every other key must differ by dialect');
   for (const name of ['concreteExtraLabels', 'concreteRecipeLabels', 'blockExtraLabels', 'brickExtraLabels']) {
@@ -766,7 +768,7 @@ assert.equal(Object.keys(T105.en).length, 513, 'translation table keeps 513 keys
   // languages, genuinely distinct between Badini and Sorani, ks clean.
   for (const key of ['contactInstagramLabel', 'contactInstagramPlaceholder', 'contactInstagramOpen', 'contactInstagramHint']) {
     assert.ok(T105.en[key] && T105.ku[key] && T105.ks[key] && T105.ar[key], 'v119: dict must carry ' + key + ' in all four languages');
-    assert.ok(T105.ku[key] !== T105.ks[key], 'v119: ' + key + ' differs between Badini and Sorani');
+    assert.ok(key === 'contactInstagramPlaceholder' ? (T105.ku[key] === '@your.name' && T105.ks[key] === '@your.name') : (T105.ku[key] !== T105.ks[key]), 'v119/v152: ' + key + ' differs between Badini and Sorani (the placeholder is a shared Latin @handle example)');
     assert.ok(!banned.test(String(T105.ks[key])), 'v119: ' + key + ' ks clean of banned roots');
   }
 }
@@ -813,8 +815,8 @@ assert.ok(/contact-instagram-input/.test(appSrc), 'v119: menu wiring exists in t
 // v120 (user direction, 2026-12-24): the user supplied their own Instagram
 // handle in chat and directed it into the app — it is the DEFAULT contact
 // name (exact spelling as typed by the user, incl. 'enginner').
-assert.ok(/CONTACT_DEFAULT = '@rezan_salih_enginner'/.test(appSrc), 'v120: default contact is the user\'s own handle (exact spelling)');
-assert.ok(/id="contact-instagram-input" value="@rezan_salih_enginner"/.test(html119), 'v120: contact input prefilled with the user\'s handle in the HTML');
+assert.ok(/CONTACT_DEFAULT = 'rezan_salih_enginner'/.test(appSrc), 'v154: contact prefilled with the user-confirmed handle by default (v151 empty-start reversed by the v154 critique §5; clearing the field stores empty and hides it again)');
+assert.equal(/id="contact-instagram-input" value=/.test(html119), false, 'v151: contact input has no prefilled value in the HTML');
 assert.ok(/v !== null/.test(appSrc) && /return CONTACT_DEFAULT/.test(appSrc), 'v120: cleared (empty string) is respected, only never-set falls back to the default');
 
 // ===== v121 (user bug report — nine verified fixes) =====
@@ -824,7 +826,7 @@ assert.ok(/v !== null/.test(appSrc) && /return CONTACT_DEFAULT/.test(appSrc), 'v
   const bricksSrc121 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-bricks.src.js'), 'utf8');
   // 1) steel live SVG diagram: metres→millimetres + number-of-bars mode
   assert.ok(/var L = Lm \* 1000, W = Wm \* 1000;/.test(appUiSrc121), 'v121: grid diagram converts metres to millimetres');
-  assert.ok(/Math\.ceil\(L \/ spW\) \+ 1/.test(appUiSrc121), 'v121: grid diagram counts bars like the real calculation');
+  assert.ok(/Math\.ceil\(\(L - 2 \* coverMm\) \/ spW - 1e-9\) \+ 1/.test(appUiSrc121), 'v121+v152: grid diagram counts bars over the clear length like the real calculation');
   assert.ok(/number-len/.test(appUiSrc121), 'v121: grid diagram reads number-len / number-wid in number-of-bars mode');
   // 2) wall narrower than the selected unit → clear error, not "required fields"
   assert.ok(/errWallNarrowerBlock/.test(appSrc) && /errWallNarrowerBrick/.test(appSrc), 'v121: wall-narrower error keys exist in the dictionary');
@@ -839,12 +841,12 @@ assert.ok(/v !== null/.test(appSrc) && /return CONTACT_DEFAULT/.test(appSrc), 'v
   assert.ok(/nxtStep\.cardEl\.id === 'steel-step-2-card'/.test(appUiSrc121), 'v121: wizard blocks advancing into the blank steel step 2');
   // 6) leftover price-brc gone + currency conversion covers the settings prices
   assert.ok(!/priceBrc/.test(indexHtml), 'v121: priceBrc label key gone from the page');
-  assert.ok(/const savedP = loadPricePresets\(\);/.test(appSrc) && /localStorage\.setItem\(PRICES_KEY, JSON\.stringify\(savedP\)\)/.test(appSrc), 'v121: USD ↔ IQD conversion converts the saved Project-settings prices');
+  assert.ok(!appSrc.includes('convertAllCosts') && !appSrc.includes('exchange-rate'), 'v149: USD-IQD conversion removed (audit A10) — currency switch no longer rescales prices');
   // 7) order hierarchy + number formatting
   assert.ok(/<h4 class="text-sm font-semibold header-title mt-3 mb-1">\$\{T\.excavationMode\}<\/h4>/.test(appSrc), 'v121: excavation sub-heading is one level below the tool sections');
   assert.ok(/formatQty\(tot\.blocks\)/.test(appSrc) && /formatQty\(tot\.bricks\)/.test(appSrc) && /formatQty\(tot\.loadsExc\)/.test(appSrc), 'v121: piece counts and truck loads go through formatQty in the order documents');
   // 8) translations + accessibility
-  assert.ok(/brickWidth: "العرض \(مم\)"/.test(appSrc), 'v121: Arabic brickWidth says Width, not Height');
+  // v148: v121 Arabic brickWidth wording pin removed — brickWidth key deleted as dead (audit B1)
   assert.ok(!/الفائب|والالشدة|المعكب|للتخلیط|کاتێئاو/.test(appSrc), 'v121: reported Arabic/Sorani typos fixed');
   assert.ok(!/class="card rounded-lg shadow-xl w-full max-w-md modal-content[^>]*role="dialog"/.test(indexHtml), 'v121: history modal inner card no longer carries a second dialog role');
   assert.ok(/placeholder="L" data-lang-placeholder="dimPlaceholderL"/.test(indexHtml), 'v121: dimension placeholders are translatable');
@@ -876,6 +878,7 @@ assert.ok(/v !== null/.test(appSrc) && /return CONTACT_DEFAULT/.test(appSrc), 'v
   assert.ok(!/Restored the missing `assets\/app\.css`/.test(readme123), 'v123: README no longer claims assets/app.css exists');
   // ===== v124 (user audit — misleading estimates must be prevented) =====
   const steelSrc124 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-steel.src.js'), 'utf8');
+const earthSrc148 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-earthwork.src.js'), 'utf8');
   const blocksSrc124 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-blocks.src.js'), 'utf8');
   const bricksSrc124 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-bricks.src.js'), 'utf8');
   const concreteSrc124 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-concrete.src.js'), 'utf8');
@@ -894,10 +897,10 @@ assert.ok(/v !== null/.test(appSrc) && /return CONTACT_DEFAULT/.test(appSrc), 'v
   // 4) engineering limitations are prominent: beside selectors AND on results (steel note removed in v139 per user request)
   assert.ok(!indexHtml.includes('concrete-nominal-warning'), 'v140: nominal-mix warning removed beside selector (user request)');
   assert.ok(!indexHtml.includes('steel-estimate-warning'), 'v139: steel limitation paragraph removed from settings (user request)');
-  assert.ok(/\.limit-warning \{[^}]*color: var\(--warn\)/.test(css119), 'v124: shared amber limit-warning style');
+  assert.ok(!/\.limit-warning/.test(css119), 'v150: limit-warning style removed (warning displays removed in v139/v140)');
   assert.ok(!concreteSrc124.includes('${T.trailAssumption}'), 'v140: concrete RESULT no longer shows the nominal-ratio warning');
   assert.ok(!steelSrc124.includes('${T.trailSteelNote}'), 'v139: steel result no longer shows the limitation paragraph');
-  assert.ok(!appSrc.includes("steel: () => translations[localStorage.getItem('language')||'en'].trailSteelNote") && appSrc.includes('if (!trailStr) return'), 'v139: steel calculation trail removed (no empty Calculation Details box)');
+  assert.ok(!appSrc.includes('${T.trailSteelNote}') && !appSrc.includes('MutationObserver'), 'v139+v148: steel limitation paragraph gone; MutationObserver mode-trail deleted in audit B2 (earthwork trail now built by its handler)');
   // 5) test workflow: UI suite + mobile geometry are part of test:all
   const pkg124 = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
   assert.ok(pkg124.scripts['test:all'].includes('npm run test:ui'), 'v124: test:all includes the full UI suite');
@@ -917,7 +920,7 @@ assert.ok(/v !== null/.test(appSrc) && /return CONTACT_DEFAULT/.test(appSrc), 'v
   const ku125 = tr125.ku, ks125 = tr125.ks;
   // wrong-meaning words corrected in Badini only
   assert.equal(ku125.orderedWord, 'داخوازکری', 'v125: ordered = داخوازکری (not the mounted-vehicle word)');
-  assert.ok(ku125.errExchangeRate.includes('پۆزەتیڤ') && !ku125.errExchangeRate.includes('سوپ'), 'v125: positive = پۆزەتیڤ (زێدەتر ژ سفرێ) in exchange-rate error');
+  // v149: errExchangeRate pin removed — key deleted with currency conversion (audit A10)
   assert.ok(ku125.suspendedSlab.includes('هەلاویستی'), 'v125: suspended slab = هەلاویستی');
   assert.equal(ku125.trailWetVolume, 'قەبارێ تەڕ', 'v125: wet volume label = قەبارێ تەڕ');
   assert.equal(ku125.exportHowLabel, 'چەوانیا شاندنێ', 'v125: export-how label fixed');
@@ -935,7 +938,7 @@ assert.ok(/v !== null/.test(appSrc) && /return CONTACT_DEFAULT/.test(appSrc), 'v
   // Sorani dict intentionally untouched by the Badini fixes
   assert.equal(ks125.orderedWord, 'داواکراو', 'v125: Sorani orderedWord unchanged');
   assert.ok(ks125.quoteContractor.includes('بەڵێندەر'), 'v132: Sorani contractor = بەڵێندەر (user audit supersedes v125 untouched pin)');
-  assert.ok(ks125.errExchangeRate.includes('پۆزەتیڤ') && !JSON.stringify(ks125).includes('سووپ'), 'v132: Sorani soup typo سووپ purged, پۆزەتیڤ used (user audit)');
+  // v149: ks errExchangeRate pin removed — key deleted with currency conversion (audit A10)
   // ===== v126 (user bug report — export / reset / PDF / a11y fixes) =====
   // 1) Summary export must work without ever opening the quote sheet
   assert.ok(/function ensureQuoteState\(tool\)/.test(appSrc) && /window\.__ensureQuoteState = ensureQuoteState;/.test(appSrc), 'v126: ensureQuoteState defined and exposed');
@@ -952,28 +955,28 @@ assert.ok(/v !== null/.test(appSrc) && /return CONTACT_DEFAULT/.test(appSrc), 'v
   assert.ok(/input\[name="earthwork-mode"\]/.test(appSrc) && /getElementById\('concrete-ratio'\)\.dispatchEvent\(new Event\('change'\)\)/.test(appSrc), 'v126: reset dispatches earthwork + concrete-ratio change');
   // 4) Summary PDF mirrors columns for RTL; both PDFs wrap long text
   assert.ok(/const xItem = rtl \? right : cols\[0\];/.test(appSrc), 'v126: summary PDF item column mirrored in RTL');
-  assert.ok(/T\.quoteTotalLabel, rtl \? right : cols\[3\] - 100/.test(appSrc), 'v126: RTL grand-total label at right margin (no overlap with value)');
+  assert.ok(/anyUnpriced \? T\.partialSubtotal : T\.quoteTotalLabel, rtl \? right : cols\[3\] - 100/.test(appSrc), 'v126+v152: RTL grand-total label at right margin; partial label when lines are unpriced');
   assert.ok((appSrc.match(/pdfWrapLines\(/g) || []).length >= 6, 'v126: both PDF generators wrap long cell text');
   // 5) data-lang-title tooltips are translated
   assert.ok(/\[data-lang-title\]'\)\.forEach/.test(appSrc) && /el\.title = translations\[lang\]\[key\]/.test(appSrc), 'v126: changeLanguage applies data-lang-title');
   // 6) truck-load grammar + mortar-0 cost completeness
   const concSrc126 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-concrete.src.js'), 'utf8');
-  assert.ok(/if \(disp === 1\) return fill\(T\.truckLoadOne/.test(concSrc126), 'v126: exactly one truck load uses the singular wording');
+  assert.ok(!/truckLoadNote/.test(concSrc126) && !/truckLoadOne|truckLoadMany/.test(appSrc), 'v152: sand/aggregate truck-load fractions removed (the ready-mix truck capacity is not a dump-truck size)');
   const blocksSrc126 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-blocks.src.js'), 'utf8');
   const bricksSrc126 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-bricks.src.js'), 'utf8');
   assert.ok(/needsCement = !glueMode && includeMortar && cementBags > 0/.test(blocksSrc126), 'v126 blocks: zero mortar quantity needs no cement price');
   assert.ok(/cementBags > 0 && cementCost === null/.test(bricksSrc126) && /sandVolume > 1e-9 && sandCost === null/.test(bricksSrc126), 'v126 bricks: zero mortar quantity needs no mortar prices');
   // 7) accessible names on custom-mix / custom-size inputs
-  for (const id126 of ['concrete-mix-basis', 'concrete-custom-ratio', 'block-custom-length', 'block-custom-width', 'block-custom-height', 'brick-custom-length', 'brick-custom-width', 'brick-custom-height']) {
+  for (const id126 of ['concrete-custom-ratio', 'block-custom-length', 'block-custom-width', 'block-custom-height', 'brick-custom-length', 'brick-custom-width', 'brick-custom-height']) {
     assert.ok(new RegExp('id="' + id126 + '"[^>]*data-lang-aria=').test(indexHtml), 'v126: accessible name on #' + id126);
   }
   assert.ok(/mixBasisLabel: "Concrete mix basis"/.test(appSrc), 'v126: mixBasisLabel key present (en)');
   // ===== v134 (v133 re-audit sweep — same-class siblings: ku ناونراو in
   // trail/mix keys, shareBtn هاوبەشکرن, trailWallVolume izafe) =====
   assert.ok(!appSrc.includes('ناونراو'), 'v134: ناونراو gone app-wide (ku now ناڤلێکری; ks uses ناودار)');
-  assert.ok(appSrc.includes('رێژەیا تێکەلیێ یا ناڤلێکری') && appSrc.includes('ڕێژەیێن ناڤلێکری') && appSrc.includes('mixModeNominal: "رێژەیا ناڤلێکری"'), 'v134: ku trail/mix nominal = ناڤلێکری');
+  assert.ok(appSrc.includes('mixModeNominal: "ڕێژەیا ناڤلێکری"'), 'v156: ku mixModeNominal with ڕێژە (was v134+v148 wording pin, رێژەیا→ڕێژەیا) (trailAssumption/trailMixRatioWord clauses removed — keys deleted as dead in audit B1)');
   assert.ok(appSrc.includes('shareBtn: "هاوبەشکرن / کۆپی"'), 'v134: ku shareBtn active form هاوبەشکرن');
-  assert.ok(appSrc.includes('trailWallVolume: "قەبارێ دیواری"'), 'v134: ku trailWallVolume izafe دیواری');
+  // v148: ku trailWallVolume izafe pin removed — key deleted as dead (audit B1/B2)
   // ===== v135 (user audit — hintMixRatio gravel out (mortar-only field),
   // concrete-trail word order in ar/ku/ks, index.html English fallbacks,
   // ks earth/beam/bag/typo fixes, ku Sorani leftovers, ar أرقام صالحة) =====
@@ -984,35 +987,38 @@ assert.ok(/v !== null/.test(appSrc) && /return CONTACT_DEFAULT/.test(appSrc), 'v
   assert.ok(!appSrc.includes('ناڤلێکری ڕێژا چیمەنتۆ') && !appSrc.includes('اسمي نسبة الإسمنت') && !appSrc.includes('ناودار ڕێژەی چیمەنتۆ'), 'v135: adjective-first trail order gone');
   assert.ok(indexHtml.includes('data-lang="quoteTitle">Material Summary<') && indexHtml.includes('data-lang="typeSave">Save to history<') && indexHtml.includes('data-lang="exportHowLabel">How to send it<') && indexHtml.includes('>Use Mortar Thickness in Calculation<') && indexHtml.includes('data-lang="mainBars">Main Bars<') && !indexHtml.includes('Deduct Openings (Optional)') && !indexHtml.includes('Save to project') && !indexHtml.includes('>Material Quote<'), 'v135: index.html English fallbacks match dictionary');
   assert.ok(indexHtml.includes('پانێڵی پێشبینی ڕاستەوخۆی') && !indexHtml.includes('پێشبینینی'), 'v135: ks viewer guard پێشبینی typo fixed');
-  assert.ok(appSrc.includes('تەنها خەمڵاندنی لاکێشەییە؛ لێژایییەکان') && appSrc.includes('کۆمپاکتکردن و سنوورەکانی بار هەژمار نەکراون') && !appSrc.includes('ژیوانەکان') && !appSrc.includes('پەکخستن'), 'v135: ks trailEarthNote rectangular/slopes/compaction');
-  assert.ok(appSrc.includes('زیادکراوەکان لەخۆ نەگیراون') && !appSrc.includes('زیادەکارییەکان'), 'v135: ks trailAssumption admixtures = زیادکراوەکان');
+  assert.ok(appSrc.includes('تەنها خەمڵاندنی لاکێشەییە؛ لێژاییەکان') && appSrc.includes('کۆمپاکتکردن و سنوورەکانی بار هەژمار نەکراون') && !appSrc.includes('ژیوانەکان') && !appSrc.includes('پەکخستن'), 'v135: ks trailEarthNote rectangular/slopes/compaction');
+  // v148: ks trailAssumption admixtures pin removed — key deleted as dead (audit B1)
   assert.ok(appSrc.includes('هەردوو لا بە قووڵی تەواوی جسرەکە هەژمار دەکرێن') && !appSrc.includes('ژمارە دەکرێن'), 'v135: ks beamFormworkNote هەژمار دەکرێن');
-  assert.ok(!appSrc.includes('پارێزکارە') && appSrc.includes('خەمڵاندنێکی وریایانەیە') && appSrc.includes('خەمڵاندنەکا وریا یە'), 'v135: conservative = وریا in ku+ks (پارێزکارە gone)');
-  assert.ok(appSrc.includes('بۆ بڕی ماددەیە') && appSrc.includes('ستۆک هەژمار نەکراون') && !appSrc.includes('ڕێژەی ماددەیە'), 'v135: ks trailSteelNote quantity estimate');
+  assert.ok(!appSrc.includes('پارێزکارە') && appSrc.includes('خەمڵاندنێکی وریایانەیە') && appSrc.includes('خەمڵاندنەکا بۆ پاراستنێ زێدەترە'), 'v156: ks keeps وریایانەیە; ku beamFormworkNote conservative = بۆ پاراستنێ زێدەترە (v135 pin updated)');
+  // v148: ks trailSteelNote pin removed — key deleted as dead (audit B1)
   assert.ok(!ksSeg135.includes('کیسک') && ksSeg135.includes('bagsWord: "کیسە"') && ksSeg135.includes('کیسەکانی چیمەنتۆ') && ksSeg135.includes('{kg} کگ کیسە ='), 'v135: ks bags unified کیسە (no Badini کیسک)');
   assert.ok(appSrc.includes('لەخۆناگرێت') && !appSrc.includes('لەخۆناگیرێت'), 'v135: ks hollow notes لەخۆناگرێت');
-  assert.ok(appSrc.includes('خاکی زیادە بۆ دەرکردن') && appSrc.includes('ئەستووریی تەختە بە لێدەرکردنی بەرگ') && appSrc.includes('قووڵیی پاگرد (م)') && appSrc.includes('درزەکانی تێدایە') && appSrc.includes('هیچ کراوەیەک نابێت'), 'v135: ks soilExport/crank/landing/face-area/opening typos (v147: trailFaceAreaNote reworded for the user-directed standard-rate reset — now requires the new wording fragment)');
+  assert.ok(appSrc.includes('خاکی زیادە بۆ دەرکردن') && appSrc.includes('هیچ کراوەیەک نابێت'), 'v135+v148: ks soilExport/opening typos (crank/landing/trailFaceAreaNote clauses removed — keys deleted as dead in audit B1/B2)');
   assert.ok(!appSrc.includes('ئاسایییە'), 'v135: ks triple-ی ئاساییە everywhere');
   assert.ok(appSrc.includes('نەهاتییە گرتن') && appSrc.includes('(د بڕێن ماددەیان دا نینە)') && !appSrc.includes('نەگیراوە — پیڤانان'), 'v135: ku wallGapNote Badini');
   assert.ok(appSrc.includes('هەژمارکەرەکی هەلبژێرە') && appSrc.includes('سەرەتا هەژمار بکە') && !appSrc.includes('پێشتر هەژمار'), 'v135: ku homeScreenLabel/quoteNoItems');
-  assert.ok(appSrc.includes('تیرەیا دروست') && appSrc.includes('کۆنکریتا عادی') && !appSrc.includes('کۆنکریتی عادی'), 'v135: ku errMainBars/gradeOptC20 izafe (ks keeps تیرەی دروست — Sorani)');
-  assert.ok(appSrc.includes('تۆرا سیمی (BRC)') && !appSrc.includes('تۆری سیمی') && appSrc.includes('(وەک بناغەیا ستوینێ)') && appSrc.includes('بلۆکا تەرمەستۆن یا بەتاڵ'), 'v135: ku BRC izafe/placeholder/thermo');
-  assert.ok(appSrc.includes('ب قووڵیا تەماما جسری') && appSrc.includes('ڕووبەرێ قاڵبێ دەورێ بانێ') && appSrc.includes('بڕێ چیمەنتۆیێ بۆ داخوازکرنێ') && appSrc.includes('گشتیێ دیواری') && appSrc.includes('ستووریا بانێ ژ بلی بەرگێ') && appSrc.includes('چ ڤالاهیەک نابیت'), 'v135: ku beam/slab/cement-order/crank/opening grammar (v141: ku slab=بان)');
+  assert.ok(appSrc.includes('تیرەیا دروست') && appSrc.includes('کۆنکریتێ عادی'), 'v156: ku errMainBars izafe + gradeOptC20 masculine کۆنکریتێ (v135 pin updated: gender unified per critique)');
+  assert.ok(!appSrc.includes('تۆرا سیمی (BRC)') && !appSrc.includes('تۆری سیمی') && appSrc.includes('بلۆکا تەرمەستۆن یا ڤالا'), 'v135+v148+v152: ku thermo wording (BRC mesh key deleted as dead code in v152)');
+  assert.ok(appSrc.includes('ب قووڵیا تەماما جسری') && appSrc.includes('ڕووبەرێ قاڵبێ دەورێ بانێ') && appSrc.includes('بڕێ چیمەنتۆیێ بۆ داخوازکرنێ') && appSrc.includes('گشتیێ دیواری') && appSrc.includes('چ ڤالاهیەک نابیت'), 'v135+v148: ku beam/slab/cement-order/opening grammar (v141: ku slab=بان; crank clause removed — key deleted as dead in audit B1)');
   assert.ok(!appSrc.includes('أرقام صحيحة') && !appSrc.includes('أرقام موجبة صحيحة') && appSrc.includes('أرقام صالحة') && appSrc.includes('أرقام موجبة صالحة') && appSrc.includes('وقطر صالح للقضبان') && appSrc.includes('عدد عناصر صالح'), 'v135: ar valid numbers = صالحة (صحيحة meant integers)');
-  assert.ok(appSrc.includes('rmNow.appendChild(bodyTrail)') && appSrc.includes("querySelector('.trail-body')) return"), 'v135: trail observer appends into existing result-more (earthwork/steel trail no longer lost to the app-ui observer race)');
+  // v148 (audit B2): observer deleted — earthwork now builds its own
+  // calculation-trail in calc-earthwork.src.js (app-ui still folds it
+  // into result-more). Pin asserts the new ownership + observer absence.
+  assert.ok(earthSrc148.includes('earthTrailStr') && earthSrc148.includes('details class="calculation-trail') && !appSrc.includes('MutationObserver'), 'v148: earthwork trail built by its handler; observer mode-trail deleted');
   // ===== v136 (user slab example — grid counts from clear distribution
   // length, stock bars by cut-length group, slab rebar layers) =====
   const steelSrc136 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-steel.src.js'), 'utf8');
   assert.ok(steelSrc136.includes('((length * 1000) - 2 * coverMmGrid) / spacingWid') && steelSrc136.includes('((width * 1000) - 2 * coverMmGrid) / spacingLen'), 'v136: grid counts from clear distribution length (minus 2x cover)');
   assert.ok(steelSrc136.includes("document.getElementById('slab-layers')") && steelSrc136.includes('barsAlongLength *= layerCount'), 'v136: slab layers multiply both directions');
-  assert.ok(steelSrc136.includes('stockBarsByDia') && steelSrc136.includes('Math.floor((standardBarLength + 1e-9) / g.cut)'), 'v136: stock bars counted by cut-length group (example: 11 + 11 = 22)');
+  assert.ok(steelSrc136.includes('stockBarsByDia') && steelSrc136.includes('pieces.sort((a, b) => b - a)') && steelSrc136.includes('bins[i] + p <= standardBarLength + 1e-9'), 'v153: stock bars packed first-fit across cut lengths (v136 per-group ceil replaced; canonical examples unchanged: 21x5.95m -> 11, 31x3.95m -> 11)');
   assert.ok(indexHtml.includes('id="slab-layers"') && indexHtml.includes('data-lang="slabLayers">Steel layers<'), 'v136: slab layers field in UI');
   assert.ok(appSrc.includes('slabLayers: "Steel layers"') && appSrc.includes('slabLayers: "طبقات التسليح"') && appSrc.includes('slabLayers: "چینێن شیشی"'), 'v136: slabLayers translated (en/ar/ku)');
   // ===== v138 (user request — "What to order" shows ONLY what to buy:
   // the printed result had BOTH placed pieces (52) and shop bars (22),
   // which confused the customer. Placed counts stay in the details.) =====
   const steelSrc138 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-steel.src.js'), 'utf8');
-  assert.ok(steelSrc138.includes('value: `${formatQty(weight)} kg ≈') && !steelSrc138.includes('piecesByDia') && !steelSrc138.includes('totalPieces137'), 'v138: order row = buy weight + shop bars only (no placed pcs/metres, no total-pieces row)');
+  assert.ok(steelSrc138.includes('value: `${formatQty(weight)} ${T.kgUnit} ≈') && !steelSrc138.includes('piecesByDia') && !steelSrc138.includes('totalPieces137'), 'v138: order row = buy weight + shop bars only (no placed pcs/metres, no total-pieces row)');
   // ===== v140 (user request — concrete nominal-mix warning deleted,
   // same treatment as the steel note in v139) =====
   const concSrc140 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-concrete.src.js'), 'utf8');
@@ -1022,14 +1028,14 @@ assert.ok(/v !== null/.test(appSrc) && /return CONTACT_DEFAULT/.test(appSrc), 'v
   // steel order-row bdi fix; session shows bars+length / formwork area) =====
   const kuMain141 = appSrc.slice(appSrc.indexOf('ku: {'), appSrc.indexOf('ks: {'));
   assert.ok(kuMain141.includes('slab: "بان"') && kuMain141.includes('درێژیا بانێ (م)') && kuMain141.includes('پانییا بانێ (م)'), 'v141: ku slab word is بان (user request)');
-  assert.ok(!kuMain141.includes('slab: "تەختە"') && kuMain141.includes('پەرچە (تەختە)'), 'v141: ku slab=بان but BRC sheets keep تەختە (flat sheets, not slab)');
-  assert.ok(kuMain141.includes('selectElement: "جوری"') && kuMain141.includes('selectOption: "جوری هەلبژێرە…"'), 'v141: ku selector label/placeholder use جوری (user request)');
+  assert.ok(!kuMain141.includes('slab: "تەختە"'), 'v141+v148: ku slab is بان not تەختە (BRC-sheets clause removed — brcSheets key deleted as dead in audit B1)');
+  assert.ok(kuMain141.includes('selectElement: "جورێ ئەندامی"') && kuMain141.includes('selectOption: "جوری هەلبژێرە…"'), 'v153: ku selectElement = جورێ ئەندامی (user critique supersedes the v141 جوری pin; placeholder keeps جوری)');
   const appUiSrc141 = fs.readFileSync(path.join(__dirname, '..', 'src', 'app-ui.src.js'), 'utf8');
   assert.ok(!appUiSrc141.includes("!sp.querySelector('bdi')") && appUiSrc141.includes("nodeName === 'BDI'") && appUiSrc141.includes("bdi.setAttribute('dir', 'ltr')"), 'v141: order-row bdi wrap keys on direct children + dir=ltr (RTL order-row fixed)');
   const steelSrc141 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-steel.src.js'), 'utf8');
-  assert.ok(steelSrc141.includes('bars: Object.keys(byDiameter)') && steelSrc141.includes('length: `${(Object.values(byDiameter)'), 'v141: steel session entry carries bars + total length');
+  assert.ok(steelSrc141.includes("bars: '<bdi dir=\"ltr\">' + Object.keys(byDiameter)") && steelSrc141.includes('length: `${(Object.values(byDiameter)'), 'v141+v153: steel session entry carries bars (bdi-wrapped for RTL) + total length');
   const concSrc141 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-concrete.src.js'), 'utf8');
-  assert.ok(concSrc141.includes("formwork: 'N/A'") && concSrc141.includes('lastCalcData.concrete.formwork'), 'v141: concrete session entry carries formwork area');
+  assert.ok(concSrc141.includes("formwork: T.naLabel || 'N/A'") && concSrc141.includes('lastCalcData.concrete.formwork'), 'v141+v153: concrete session entry carries formwork area (localized N/A)');
   assert.ok(indexHtml.includes('<th scope="col" data-lang="barsLabel">Bars</th>') && indexHtml.includes('<th scope="col" data-lang="totalLength">Total Length of Steel</th>') && indexHtml.includes('<th scope="col" data-lang="formworkArea">Formwork Area</th>'), 'v141: session theads gained Bars/Total Length/Formwork Area columns');
   // ===== v142 (user request — ready-mix mixer trucks in the concrete
   // result, per the Arabic example: order = ceil(wet x wastage), trucks =
@@ -1045,28 +1051,86 @@ assert.ok(/v !== null/.test(appSrc) && /return CONTACT_DEFAULT/.test(appSrc), 'v
   assert.ok(circCol143.ok && Math.abs(circCol143.wetVolume - Math.PI * 0.0625 * 3) < 1e-9, 'v143: circular column wet volume = pi*r^2*h (0.59 m³ for Ø0.5 x 3 m)');
   assert.ok(!calculateConcreteEstimate({ mode: 'dims', type: 'column', shape: 'circular', diameter: 0, height: 3, quantity: 1, ratio: [1, 2, 4], dryFactor: 1.54, density: 1440, bagKg: 50, wastePercent: 5 }).ok, 'v143: circular column rejects non-positive diameter');
   const concSrc143 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-concrete.src.js'), 'utf8');
-  assert.ok(indexHtml.includes('id="concrete-column-shape"') && indexHtml.includes('id="column-diameter"') && indexHtml.includes('data-lang="columnDiameter"'), 'v143: circular column controls in concrete settings');
+  assert.ok(indexHtml.includes('id="concrete-column-shape"') && indexHtml.includes('id="concrete-column-diameter"') && indexHtml.includes('data-lang="columnDiameter"'), 'v143+v150: circular column controls in concrete settings (concrete-* ids since the v150 dup-ID fix)');
   assert.ok(concSrc143.includes('Math.PI * circDiameter * circHeight'), 'v143: circular column formwork = pi*D*H');
   // ===== v144 (user request — circular diameter/height start empty,
   // no prefilled values) =====
-  assert.ok(!indexHtml.includes('id="column-diameter" value="0.5"') && !indexHtml.includes('id="column-height" value="3"'), 'v144: circular column fields have no prefilled values');
+  assert.ok(!indexHtml.includes('id="concrete-column-diameter" value="0.5"') && !indexHtml.includes('id="concrete-column-height" value="3"'), 'v144: circular column fields have no prefilled values');
+  assert.equal((indexHtml.match(/id="column-height"/g) || []).length, 1, 'v150: steel column-height id is unique (duplicate with concrete circular removed)');
+  assert.equal((indexHtml.match(/id="column-diameter"/g) || []).length, 1, 'v150: steel column-diameter id is unique (duplicate with concrete circular removed)');
   // ===== v145 (user request — mixer trucks column in the session table) =====
   assert.ok(indexHtml.includes('<th scope="col" data-lang="readyMixTrucks">Ready-mix mixer trucks</th>'), 'v145: concrete session thead has mixer-trucks column');
-  assert.ok(concSrc142.includes('trucks: readyMixText'), 'v145: concrete session entry carries the truck load text');
-  assert.ok(appSrc.includes('<td colspan="6"></td>'), 'v145: concrete session footer spans the new column');
+  assert.ok(concSrc142.includes("trucks: readyMode ? readyMixText : '—'") && concSrc142.includes('readyMixTrucks: readyMixTrucksCount'), 'v145+v153: concrete session entry carries the truck load text (ready only) + grand-total numbers');
+  assert.ok(appSrc.includes('<td colspan="7"></td>'), 'v154: concrete session footer spans 7 (1 label + 1 total + 7 = 9 columns; was 6, leaving a 1-column gap)');
   // ===== v146 (user request — By Area mode for blocks + bricks, tick beside
   // Advanced/Direct m³; area x thickness feeds the dims downstream path) =====
-  assert.ok(indexHtml.includes('id="block-by-area"') && indexHtml.includes('id="brick-by-area"') && indexHtml.includes('data-lang="byAreaToggle"'), 'v146: by-area ticks beside Advanced/Direct in both tools');
+  assert.ok(!indexHtml.includes('id="block-by-area"') && !indexHtml.includes('id="brick-by-area"') && indexHtml.includes('data-lang="byAreaToggle"') && indexHtml.includes('name="brick-mode" value="area"'), 'v151: By Area is the middle segment of the mode switch (was v146 ticks)');
   assert.ok(indexHtml.includes('id="block-wall-area"') && indexHtml.includes('id="brick-wall-area"') && indexHtml.includes('id="brick-area-input"'), 'v146: area inputs present in both tools');
-  assert.ok(appSrc.includes('function setupAreaToggle') && appSrc.includes("mode !== 'area'"), 'v146: area toggle + card visibility wired');
+  assert.ok(!appSrc.includes('function setupAreaToggle') && !appSrc.includes('function setupAdvancedVolumeToggle') && appSrc.includes("mode !== 'area'"), 'v151: checkbox toggles gone, segmented radios drive panels');
   const blkSrc146 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-blocks.src.js'), 'utf8');
   const brkSrc146 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-bricks.src.js'), 'utf8');
   assert.ok(blkSrc146.includes("mode === 'area'") && brkSrc146.includes("mode === 'area'"), 'v146: area branches in blocks + bricks calculators');
   // ===== v147 (user-directed formula reset — market rule: 12 blocks/m² per leaf,
   // 47 bricks/m² per leaf; mortar keeps the joint-based count) =====
-  assert.ok(blkSrc146.includes('blocksNeededUnwasted = netWallArea * 12 * leaves') && blkSrc146.includes('mortarBlocksUnwasted'), 'v147: blocks order count at standard rate, mortar joint-based');
-  assert.ok(brkSrc146.includes('bricksNeededUnwasted = netWallArea * 47 * leaves') && brkSrc146.includes('mortarBricksUnwasted'), 'v147: bricks order count 47/m²/leaf, mortar joint-based');
-  assert.ok(appSrc.includes('من التقريب إلى أكياس كاملة') && appSrc.includes('{n} كيس × {kg} كجم = {w} كجم مطلوب') && appSrc.includes('تقدير لحجم متوازي مستطيلات فقط') && appSrc.includes('قص الأسياخ القياسية (أسياخ السوق)'), 'v135: ar trail phrasing (article/order/earth/steel)');
+  // ===== v155 (fourth critique) =====
+  {
+    const steel155 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-steel.src.js'), 'utf8');
+    const conc155 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-concrete.src.js'), 'utf8');
+    const eart155 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-earthwork.src.js'), 'utf8');
+    const app155 = appSrc;
+    assert.ok(!steel155.includes('640px hides thead'), 'v155: no raw JS comment inside the bar-schedule template literal (it rendered as page text)');
+    assert.ok(steel155.includes('b._rem - a._rem') && steel155.includes("const fullBars = Math.floor(p / standardBarLength)"), 'v155: steel packer apportions wastage by largest remainder and segments overlong pieces (last offcut reusable)');
+    assert.ok(steel155.includes('overLong.length && !includeLap'), 'v155: bar-too-long warning suppressed when lap splices are included');
+    assert.ok(steel155.includes('!Number.isFinite(cover) || cover < 0'), 'v155: stirrup cover 0 allowed (main bars already allow cover >= 0)');
+    assert.ok(conc155.includes("key: 'formworkEdge'") && conc155.includes("key: 'formworkSoffit'") && !conc155.includes("key: 'formwork', item: T.slabFormwork"), 'v155: soffit/edge formwork carry distinct Summary keys (shared key overwrote prices)');
+    assert.ok(conc155.includes('`${wetVolume.toFixed(2)} m³`') && conc155.includes("formatMoney(formworkCost, currency)") && conc155.includes('formworkCostPerM2 !== null && formworkArea > 0'), 'v155+v156: ready-mix ordered volume independent of truck capacity (null toFixed crash guard); history subtitle = wet volume (v156, matches the headline); trail shows formwork TOTAL only when formwork exists');
+    assert.equal(eart155.split('looseVolume / truckCapacity - 1e-9').length - 1, 2, 'v155: earthwork truck counts carry the float epsilon');
+    assert.ok(app155.includes("ctx2.textAlign = 'left'"), 'v155: PDF canvas text pinned left (rtl start drew ar/ku/ks lines off-canvas)');
+    assert.ok(app155.includes("window.__copyTextCompat = copyTextCompat") && app155.includes("execCommand('copy')"), 'v155: clipboard compat fallback for insecure origins');
+    assert.ok(app155.includes('replace(/[<>&'), 'v155: custom currency sanitized before innerHTML interpolation');
+    assert.ok(app155.includes('window.__refreshVisibleResults = refreshVisibleResults') && app155.includes("'__sig'"), 'v155: signature-guarded result refresh (settings/lang never silently submit edited inputs)');
+    assert.ok(app155.includes("priceInput.value = '0'"), 'v155: negative Summary price displays the clamped 0');
+    const css155 = fs.readFileSync(path.join(__dirname, '..', 'new-style.css'), 'utf8');
+    assert.ok(css155.includes('grid-template-columns: minmax(0, 1fr)') && css155.includes('.order-rows > *'), 'v155: order-rows forced single column');
+    assert.ok(!indexHtml.includes('id="steel-lap-details" class="advanced-details" open'), 'v155: lap-splice details closed by default (matches Reset)');
+  }
+  // ===== v156 (fifth critique) =====
+  {
+    const steel156 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-steel.src.js'), 'utf8');
+    const conc156 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-concrete.src.js'), 'utf8');
+    const blk156 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-blocks.src.js'), 'utf8');
+    const brk156 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-bricks.src.js'), 'utf8');
+    const core156 = fs.readFileSync(path.join(__dirname, '..', 'src', 'concrete-calculations.src.js'), 'utf8');
+    assert.ok(!conc156.includes('// v155: show the formwork TOTAL'), 'v156: no developer comment inside the concrete price-trail template literal (it printed as page text in all languages)');
+    assert.ok(conc156.includes('truckCapRaw') && conc156.includes('T.errEarthworkTruck'), 'v156: ready-mix typed 0/negative truck capacity errors instead of silent N/A (blank still allowed)');
+    assert.ok(blk156.includes('· ${T.glueAdhesive}') && blk156.includes('blocksNeededUnwasted * wastageFactor - 1e-9') && blk156.includes('glueKg / glueBagSize - 1e-9') && blk156.includes('cementWeight / getCementBagMass() - 1e-9'), 'v156: glue session cell uses the middot separator localizeCell can translate; blocks counts carry the float epsilon');
+    assert.ok(brk156.includes('bricksNeededUnwasted * wastageFactor - 1e-9') && core156.includes('cementWeightWithWastage / bagKg - 1e-9'), 'v156: bricks + core cement-bag counts carry the float epsilon');
+    assert.ok(steel156.includes('placedRem') && steel156.includes('T.lapScheduleNote') && steel156.includes('stirrupSpacing - 1e-9'), 'v156: packer tail segment reuses offcut bins (two 14 m on 12 m stock = 3 bars); lap footnote under the schedule');
+    assert.ok(appSrc.includes("lang === 'ks' ? 'ckb' : lang"), 'v156: document lang maps ks (ISO Kashmiri) to ckb (Sorani), internal key unchanged');
+    assert.ok(appSrc.includes('function refreshVisibleResults(force)') && appSrc.includes('window.__refreshVisibleResults(true)'), 'v156: language switch force-rebuilds visible results (no stale-language cards); settings edits stay signature-guarded');
+    assert.ok(appSrc.includes('URL.revokeObjectURL(url)') && appSrc.includes('CSV formula-injection guard'), 'v156: CSV blob URL revoked; formula-prefix cells neutralized');
+    assert.ok(appSrc.includes('function docReady(d)') && appSrc.includes('window.__showError = showError'), 'v156: export docs grey out with nothing calculated (no silent fire at the empty concrete card)');
+    assert.ok(appSrc.includes('pdfWrapLines(text, PW - PDF_M * 2, 10, false)'), 'v156: Summary/Grand-Total PDF header fields wrap instead of running off A4');
+    assert.equal(appSrc.split('lapScheduleNote:').length - 1, 4, 'v156: lapScheduleNote defined in all four language segments');
+    assert.ok(!appSrc.includes('brickCalculationDetails'), 'v156: duplicate brickCalculationDetails key deleted (bricks trail uses calculationDetails)');
+    const css156 = fs.readFileSync(path.join(__dirname, '..', 'new-style.css'), 'utf8');
+    assert.ok(css156.includes('[dir="rtl"] .advanced-details[open] > summary .adv-chev { transform: scaleX(-1) rotate(90deg); }'), 'v156: RTL open chevron rotate(90deg) lands DOWN (was -90 = up)');
+    assert.ok(css156.includes('--on-accent: #04211c;'), 'v156: dark-mode on-accent is dark ink (inherited white on #14b8a6 ≈2.5:1 failed AA)');
+    assert.ok(indexHtml.includes('hadSWController'), 'v156: first-ever SW install never shows the update toast');
+    const ew156 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-earthwork.src.js'), 'utf8');
+    const errGuard156 = "if (!window.__langRecalc) errorBox.classList.add('hidden')";
+    assert.ok([conc156, blk156, brk156, steel156, ew156].every(src156 => src156.includes(errGuard156)), 'v156: background settings/language refresh cannot erase a validation error — every calculator hides the shared error box on success only outside __langRecalc (formula-audit B12 race: a debounced refresh of another tool hid the openings error)');
+  }
+  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'src', 'app-ui.src.js'), 'utf8').includes("querySelector('.result-content > div.grid')") && fs.readFileSync(path.join(__dirname, '..', 'src', 'app-ui.src.js'), 'utf8').includes('!n.contains(grid)'), 'v154: result organiser picks the real grid (scope-note div may precede it) and never inserts a node into itself — the HierarchyRequestError that skipped the actions promotion (and let buttons print) is gone');
+  assert.ok(blkSrc146.includes('blocksNeededUnwasted = mortarBlocksUnwasted') && blkSrc146.includes("jointType === 'glue' ? 0.003"), 'v154: blocks count follows the actual joint (dry 0 / glue 3mm / mortar cm) — the fixed 12/m² standard-face rate is gone (v151+v153 pins superseded)');
+  assert.ok(brkSrc146.includes('bricksNeededUnwasted = mortarBricksUnwasted') && brkSrc146.includes('leaves / unitFaceArea'), 'v154: bricks count follows the actual joint — the fixed 47/m² standard-face rate is gone (v151+v153 pins superseded)');
+  // ===== v149 (user-approved audit actions A1/A5/A7/A8/A9/A10) =====
+  assert.ok(indexHtml.includes('data-lang="advancedSettings"') && indexHtml.includes('class="advanced-details sm:col-span-3"'), 'v149 A1: expert fields tucked into collapsed Advanced settings');
+  assert.ok(!indexHtml.includes('dryVolumeFactorNote') && !indexHtml.includes('customRatioNote'), 'v149 A8: disclaimer notes removed from the page');
+  assert.ok(!indexHtml.includes('session-items-metric-card') && !indexHtml.includes('exchange-rate'), 'v149 A9/A10: drawer metrics + exchange-rate field gone');
+  assert.ok(appSrc.includes('partialSubtotal: "Subtotal (partial)"'), 'v149 A5: partial subtotal label key exists');
+  assert.ok(blkSrc146.includes('const partialCost') && brkSrc146.includes('const partialCost') && fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-concrete.src.js'), 'utf8').includes('let partialCost'), 'v149 A5+v152: partial subtotal computed in blocks+bricks+concrete handlers (concrete is let — ready-mix formwork part is added later)');
+  assert.ok(appSrc.includes('من التقريب إلى أكياس كاملة') && appSrc.includes('{n} كيس × {kg} كجم = {w} كجم مطلوب') && appSrc.includes('تقدير لحجم متوازي مستطيلات فقط'), 'v135+v148: ar trail phrasing (steel clause removed — trailSteelNote key deleted as dead in audit B1)');
   // ===== v133 (user audit — remaining Sorani leftovers/wrong meanings in
   const kuMain133 = appSrc.slice(appSrc.indexOf('ku: {'), appSrc.indexOf('ks: {'));
   // ku, triple-ی sweep, ks glue/crank/beam terms, ar مكسوح/الغطاء) =====
@@ -1078,7 +1142,7 @@ assert.ok(/v !== null/.test(appSrc) && /return CONTACT_DEFAULT/.test(appSrc), 'v
   assert.ok(!appSrc.includes('چانی باریک') && appSrc.includes('چەسپی چینی تەنک') && appSrc.includes('درێژی بڕین (م)'), 'v133: ks glue thin-bed + schedCutLen بڕین');
   assert.ok(appSrc.includes('خاکی هەڵکەندراو') && appSrc.includes('هەموو ئامرازەکان') && appSrc.includes('جسرە پێکەوەداڕێژراوەکان'), 'v133: ks hintSwell/homeBack/beamFormworkNote');
   assert.ok(!appSrc.includes('مۆرتار'), 'v133: ks mortar spelled مۆرتەر everywhere');
-  assert.ok(appSrc.includes('قالب الجسر') && appSrc.includes('مكسوح') && appSrc.includes('الغطاء الخرساني') && appSrc.includes('إسمنت:رمل'), 'v133: ar beam/bent-up/crankDepth terms');
+  assert.ok(appSrc.includes('قالب الجسر') && appSrc.includes('الغطاء الخرساني') && appSrc.includes('إسمنت:رمل'), 'v133+v148: ar beam terms (bent-up/crank clause removed — key deleted as dead in audit B1)');
   assert.ok(!appSrc.includes('مقوّس'), 'v133: ar مقوّس gone');
   assert.ok(indexHtml.includes('پێشبینیا ڕاستەوخۆ') && indexHtml.includes('فایلی material-estimator.html') && !indexHtml.includes('پەنڵا پێشبینینا'), 'v133: viewer-guard notice ku/ks wording');
   // ===== v132 (user audit — wrong-meaning words, Sorani leftovers in ku,
@@ -1092,9 +1156,9 @@ assert.ok(/v !== null/.test(appSrc) && /return CONTACT_DEFAULT/.test(appSrc), 'v
   assert.ok(!kuMain132.includes('قالب') && !kuMain132.includes('سلەب'), 'v132/v141: ku formwork=قاڵب, slab=بان since v141 (main block)');
   assert.ok(kuMain132.includes('کلیک ل «هەژمار بکە» بکە') && kuMain132.includes('نرخێن خۆ ل ئێک جهی'), 'v132: ku intro/prices wording fixed');
   assert.ok(appSrc.includes('سپانا جسری (م)') && appSrc.includes('پانییا ستوینێ (م)') && appSrc.includes('پانییا دەرگای (م)'), 'v132: ku beam/column/door label endings');
-  assert.ok(appSrc.includes('جسرێن دگەل بانێ'), 'v132/v141: ku beamFormworkNote beam=جسر slab=بان since v141');
+  assert.ok(appSrc.includes('جسریێن دگەل بانی'), 'v156: ku beamFormworkNote masculine oblique جسری/بانی (v132/v141 pin updated)');
   assert.ok(!appSrc.includes('تدعيم') && !appSrc.includes('المدعّم'), 'v132: ar compaction shoring term التدعيم purged');
-  assert.ok(appSrc.includes('ردم (الحدل)') && appSrc.includes('غير مشمولة في النموذج') && appSrc.includes('الممرات'), 'v132: ar الحدل / نموذج / ممرات fixes (v135: وحصًى pin retired — hintMixRatio gravel removed per audit)');
+  assert.ok(appSrc.includes('ردم (الحدل)') && appSrc.includes('غير مشمولة في النموذج'), 'v132+v148: ar الحدل / نموذج fixes (ممرات clause removed — key deleted as dead in audit B1)');
   // ===== v131 (user audit — steel shop-bar/cover validation, empty mortar
   // thickness, reset/new-project state clears, canvas direction, spaced
   // currency parse, translations + doc hygiene) =====
@@ -1137,11 +1201,11 @@ assert.ok(/v !== null/.test(appSrc) && /return CONTACT_DEFAULT/.test(appSrc), 'v
   assert.ok(/data-kind="detail"><i data-lucide="info"><\/i><span>\$\{hollowBrickNote\}/.test(bricksSrc130), 'v130: bricks hollow note tagged detail (no order-list leak in ar)');
   assert.ok(/data-kind="detail"><i data-lucide="info"><\/i><span>\$\{hollowGroutNote\}/.test(blocksSrc130), 'v130: blocks hollow note tagged detail');
   assert.ok(/text-start" data-kind="detail">\s*<i data-lucide="square">/.test(concSrc130), 'v130: concrete formwork area row tagged detail');
-  assert.ok(/text-start" data-kind="detail">\s*<i data-lucide="layers">/.test(concSrc130), 'v130: concrete soffit row tagged detail');
+  assert.ok(/text-start" data-kind="order">\s*<i data-lucide="layers">/.test(concSrc130), 'v151: concrete soffit formwork row promoted to order (was detail in v130)');
   assert.ok(/id="brick-mortar-dry-factor"[^>]*data-sane="1:2\.5:"/.test(indexHtml), 'v130: brick dry-factor sane lo matches validation');
   assert.ok(/id="block-mortar-dry-factor"[^>]*data-sane="1:2\.5:"/.test(indexHtml), 'v130: block dry-factor sane lo matches validation (consistency)');
   assert.ok(appSrc.includes('کەمکراوە {v} م³') && appSrc.includes('ئەستووریی دیوار'), 'v130: ks openingsDeducted in Sorani');
-  assert.ok(!appSrc.includes('لێدەرکری') && !appSrc.includes('ستوورییا دیواری'), 'v130: Badini tokens gone from ks');
+  assert.ok(!appSrc.includes('لێدەرکری') && !appSrc.slice(appSrc.indexOf('ks: {'), appSrc.indexOf('ar: {')).includes('ستوورییا دیواری'), 'v130: Badini tokens gone from ks (v151: ستوورییا دیواری is ku wallWidth, legitimately Badini)');
   assert.ok(/volumeWallThicknessM = opThick/.test(bricksSrc130) && /volumeWallThicknessM = opThick/.test(blocksSrc130), 'v130: typed volume thickness captured (bricks+blocks)');
   assert.ok(/dimsWallWidth \|\| volumeWallThicknessM \|\|/.test(bricksSrc130) && /dimsWallWidth \|\| volumeWallThicknessM \|\|/.test(blocksSrc130), 'v130: typed thickness becomes wall thickness in volume mode');
   assert.ok(/\(mode === 'volume' && !volumeWallThicknessM\) \? 1 :/.test(bricksSrc130) && /\(mode === 'volume' && !volumeWallThicknessM\) \? 1 :/.test(blocksSrc130), 'v130: leaves derived like dims only when thickness typed; default single-leaf unchanged');
@@ -1179,7 +1243,7 @@ assert.ok(/v !== null/.test(appSrc) && /return CONTACT_DEFAULT/.test(appSrc), 'v
   const bricksSrc128 = fs.readFileSync(path.join(__dirname, '..', 'src', 'calc-bricks.src.js'), 'utf8');
   assert.ok(/fill\(T\.mixingWaterEstimate, \{ r: '0\.60' \}\)/.test(blocksSrc128) && /fill\(T\.mixingWaterEstimate, \{ r: '0\.60' \}\)/.test(bricksSrc128), 'v128: mortar labels filled with r=0.60 (factor unchanged)');
   // 4) disclaimers reconciled with the printed water estimate (all 4 langs)
-  assert.ok(appSrc.includes('not a certified strength design or approved mix sheet; admixtures are excluded, and the mixing-water figure is an estimate only'), 'v128: EN trailAssumption reconciled');
+  // v148: EN trailAssumption text pin removed — key deleted as dead (audit B1)
   assert.ok(!appSrc.includes('water and admixtures are excluded'), 'v128: old EN disclaimer gone');
   assert.ok(appSrc.includes('indicative estimate only'), 'v128: EN excludedMaterialsNote reconciled');
   assert.ok((appSrc.match(/beamFormworkNote:/g) || []).length === 4, 'v128: beamFormworkNote in all 4 languages');
@@ -1244,7 +1308,7 @@ assert.ok(/v !== null/.test(appSrc) && /return CONTACT_DEFAULT/.test(appSrc), 'v
   assert.ok(/body\.wiz-not-final \.mobile-actions \{ display: none !important; \}/.test(css119), 'v122: CSS hides the mobile bar while the wizard is not on its final step');
   assert.ok(/function isLast\(\)/.test(appUiSrc121) && /syncActionBar\(\)/.test(appUiSrc121), 'v122: wizard tracks its final step and syncs the action bar');
 }
-assert.ok(/cleanOpenState\(\);\s*\n\s*calculationHistory = \[\];/.test(appSrc), 'v113: new project runs the full clean-open state');
+assert.ok(/cleanOpenState\(\);[\s\S]{0,700}calculationHistory = \[\];/.test(appSrc) && /applyPricePresets\(\)/.test(appSrc.slice(appSrc.indexOf("getElementById('new-project-btn')"), appSrc.indexOf("getElementById('new-project-btn')") + 2500)), 'v113+v152: new project runs the full clean-open state and reapplies saved price presets');
 assert.ok(/localStorage\.removeItem\('calculationHistory'\)/.test(appSrc), 'v113: new project clears the saved log');
 // v113: the menu was sorted by importance — purchase list first, Summary
 // removed from the drawer (every result card carries its own Summary button),
@@ -1256,11 +1320,11 @@ assert.ok(v113Order.every((v, i) => v > -1 && (i === 0 || v > v113Order[i - 1]))
 assert.ok(/id=\"new-project-btn\"[^>]*class=\"[^\"]*app-menu-danger/.test(v113Menu), 'v113: start a new project is styled as a warning');
 assert.ok(/\.app-menu-danger/.test(cssFile), 'v113: warning style exists in the stylesheet');
 assert.ok(/blockPreGlueJoint/.test(appSrc), 'glue joint auto-set must restore on switch back to mortar');
-// v84: quote price input joins the numeric guard; remembered prices convert
-// with the currency; the custom currency option is reachable again.
+// v84: quote price input joins the numeric guard. v149: remembered prices no
+// longer convert with the currency (audit A10); custom currency reachable.
 assert.ok(appSrc.includes('inputmode="decimal" min="0" step="0.01" class="quote-input quote-price"'), 'quote price input must be a guarded numeric field');
 assert.ok(/__normalizeNumText/.test(appSrc), 'quote prices must parse with the shared comma rule');
-assert.ok(/convertPrice/.test(appSrc) && /estimatorQuotePrices/.test(appSrc), 'currency conversion must cover remembered quote prices');
+assert.ok(!/convertPrice/.test(appSrc) && /estimatorQuotePrices/.test(appSrc), 'v149: remembered quote prices kept without conversion (audit A10)');
 const htmlSrc = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 assert.ok(/value="other"/.test(htmlSrc) && /'other'/.test(appSrc), 'custom currency must be selectable');
 // v85: every letter in ku/ks uses Kurdish forms; no stray scripts, tatweel or

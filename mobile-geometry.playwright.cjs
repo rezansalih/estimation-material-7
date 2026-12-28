@@ -48,7 +48,7 @@ async function checkSurface(page, label) {
   const d = await page.evaluate(() => {
     const width = window.innerWidth;
     const scope = document; // visible controls anywhere (panels, wizard steps, sheets)
-    const bad = [...scope.querySelectorAll('input, select, button')]
+    const bad = [...scope.querySelectorAll('input, select, button, textarea, a:not(.skip-link)')]
       .filter(el => {
         const rects = el.getClientRects();
         if (!rects.length) return false;
@@ -159,6 +159,29 @@ async function checkSurface(page, label) {
           await checkSurface(page, `${w}px ${tool} custom step2`);
         }
       }
+      /* v155: RESULT cards for every tool at phone widths (was concrete-only,
+         which is how the schedule-text / 2-column / edge-duplication bugs shipped) */
+      await page.click('.bn-item[data-goto="blocks"]'); await page.waitForTimeout(300);
+      await page.evaluate(() => { const bt = document.getElementById('block-type'); if (bt) { bt.value = bt.options[0].value; bt.dispatchEvent(new Event('change', { bubbles: true })); } const g = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; }; g('block-wall-length', '4'); g('block-wall-height', '3'); g('block-wall-width-input', '0.2'); document.getElementById('calculate-blocks')?.click(); }); /* v155: undo the custom-preset surface check above (empty custom dims would fail validation) */
+      await page.waitForSelector('#blocks-result:not(.hidden)', { timeout: 10000 }); await page.waitForTimeout(350);
+      await checkSurface(page, `${w}px blocks result`);
+      await page.click('.bn-item[data-goto="bricks"]'); await page.waitForTimeout(300);
+      await page.evaluate(() => { const bt = document.getElementById('brick-type'); if (bt) { bt.value = bt.options[0].value; bt.dispatchEvent(new Event('change', { bubbles: true })); } const g = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; }; g('brick-wall-length', '5'); g('brick-wall-height', '3'); g('brick-wall-width-input', '0.115'); document.getElementById('calculate-bricks')?.click(); }); /* v155: undo the custom-preset surface check above */
+      await page.waitForSelector('#bricks-result:not(.hidden)', { timeout: 10000 }); await page.waitForTimeout(350);
+      await checkSurface(page, `${w}px bricks result`);
+      await page.click('.bn-item[data-goto="steel"]'); await page.waitForTimeout(300);
+      await page.evaluate(() => { const sel = document.getElementById('steel-element-selector'); if (sel) { sel.value = 'slab'; sel.dispatchEvent(new Event('change', { bubbles: true })); } const g = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; }; g('slab-length', '6'); g('slab-width', '4'); g('slab-spacing-len', '200'); g('slab-spacing-wid', '200'); g('slab-diameter-len', '10'); g('slab-diameter-wid', '10'); g('slab-cover', '25'); document.getElementById('calculate-steel')?.click(); });
+      await page.waitForSelector('#steel-result:not(.hidden)', { timeout: 10000 }); await page.waitForTimeout(350);
+      await checkSurface(page, `${w}px steel result`);
+      await page.click('.bn-item[data-goto="earthwork"]'); await page.waitForTimeout(300);
+      await page.evaluate(() => { const g = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; }; g('earthwork-length', '10'); g('earthwork-width', '8'); g('earthwork-height', '1'); document.getElementById('calculate-earthwork')?.click(); });
+      await page.waitForSelector('#earthwork-result:not(.hidden)', { timeout: 10000 }); await page.waitForTimeout(350);
+      await checkSurface(page, `${w}px earthwork result`);
+      await page.click('.bn-item[data-goto="concrete"]'); await page.waitForTimeout(300);
+      await page.evaluate(() => { const d = document.querySelector('input[name="concrete-mode"][value="dims"]'); if (d) { d.checked = true; d.dispatchEvent(new Event('change', { bubbles: true })); } const g = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; }; g('concrete-length', '6'); g('concrete-width', '4'); g('concrete-thickness', '0.15'); document.getElementById('calculate-concrete')?.click(); });
+      await page.waitForSelector('#concrete-result:not(.hidden)', { timeout: 10000 }); await page.waitForTimeout(350);
+      await checkSurface(page, `${w}px concrete dims result`);
+
       /* v127: result sheets — Summary, Export, Grand Total — open, fit, and
          dismiss on a backdrop tap */
       await page.click('.bn-item[data-goto="concrete"]');
@@ -167,11 +190,18 @@ async function checkSurface(page, label) {
         const vol = document.querySelector('input[name="concrete-mode"][value="volume"]');
         if (vol) { vol.checked = true; vol.dispatchEvent(new Event('change', { bubbles: true })); }
         const tv = document.getElementById('concrete-total-volume'); if (tv) tv.value = '2';
-        document.getElementById('mobile-calculate')?.click();
       });
+      const mobBtn = page.locator('#mobile-calculate');
+      if (await mobBtn.isVisible().catch(() => false)) {
+        ok(`${w}px mobile action bar: #mobile-calculate visible`, true);
+        await mobBtn.scrollIntoViewIfNeeded().catch(() => {});
+        await mobBtn.click(); // v156: REAL tap through the visible mobile bar (was an evaluate-click bypassing its visibility)
+      } else {
+        await page.evaluate(() => document.getElementById('calculate-concrete')?.click());
+      }
       await page.waitForSelector('#concrete-result:not(.hidden)', { timeout: 10000 });
       await page.waitForTimeout(350);
-      await page.evaluate(() => { const b = document.querySelector('#concrete-result .quote-btn'); if (b) { b.scrollIntoView({ block: 'center' }); b.click(); } });
+      await page.evaluate(() => { const btns = [...document.querySelectorAll('#concrete-result .result-actions button')]; const b = btns.find(x => /summary/i.test(x.textContent)) || document.querySelector('#concrete-result .quote-btn'); if (b) { b.scrollIntoView({ block: 'center' }); b.click(); } }); /* v155: the visible Summary button (real user path), plumbing only as fallback */
       await page.waitForTimeout(450);
       await checkSurface(page, `${w}px summary sheet`);
       await page.mouse.click(Math.round(w / 2), 24);
@@ -197,7 +227,7 @@ async function checkSurface(page, label) {
       await ctx.close();
     }
     /* v127: RTL widths (ar + ku) — home, steel, and Beam Step 2 */
-    for (const lang of ['ar', 'ku']) {
+    for (const lang of ['ar', 'ku', 'ks']) { // v156: Sorani (ks) joins the RTL width pass (was ar+ku only)
       for (const w of [360, 600]) {
         const ctx = await browser.newContext({ viewport: { width: w, height: 780 } });
         const page = await ctx.newPage();

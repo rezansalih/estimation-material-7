@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     
     <!-- Mobile Web Optimization Tags -->
     <meta name="theme-color" content="#f2f6f7" id="theme-color-meta">
@@ -16,7 +16,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
     
     <title>Construction Material Estimator</title>
-    <!-- App styling is the external ./new-style.css below (the single-file material-estimator.html build embeds its own copy). -->
+    <!-- App styling lives in ./new-style.css (the single-file build embeds its own copy of it). -->
     <link rel="stylesheet" href="./new-style.css">
 <style id="viewer-guard">
 /* v107 file-preview guard. This block is NOT app styling: it only hides the
@@ -92,7 +92,6 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
 <symbol id="i-cuboid" viewBox="0 0 24 24"><path d="M10 22v-8"></path><path d="M2.336 8.89 10 14l11.715-7.029"></path><path d="M22 14a2 2 0 0 1-.971 1.715l-10 6a2 2 0 0 1-2.138-.05l-6-4A2 2 0 0 1 2 16v-6a2 2 0 0 1 .971-1.715l10-6a2 2 0 0 1 2.138.05l6 4A2 2 0 0 1 22 8z"></path></symbol>
 <symbol id="i-droplets" viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"></path><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"></path></symbol>
 <symbol id="i-file-spreadsheet" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M8 13h2"></path><path d="M14 13h2"></path><path d="M8 17h2"></path><path d="M14 17h2"></path></symbol>
-<symbol id="i-git-commit-horizontal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><line x1="3" x2="9" y1="12" y2="12"></line><line x1="15" x2="21" y1="12" y2="12"></line></symbol>
 <symbol id="i-grip-vertical" viewBox="0 0 24 24"><circle cx="9" cy="12" r="1"></circle><circle cx="9" cy="5" r="1"></circle><circle cx="9" cy="19" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="15" cy="5" r="1"></circle><circle cx="15" cy="19" r="1"></circle></symbol>
 <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></symbol>
 <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></symbol>
@@ -105,7 +104,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
 <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"></path><rect x="6" y="14" width="12" height="8" rx="1"></rect></symbol>
 <symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></symbol>
 <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"></path><path d="m14.5 12.5 2-2"></path><path d="m11.5 9.5 2-2"></path><path d="m8.5 6.5 2-2"></path><path d="m17.5 15.5 2-2"></path></symbol>
-<symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"></path><path d="M7 3v4a1 1 0 0 0 1 1h7"></path></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"></path><path d="M7 3v4a1 1 0 0 0 1 1h7"></path></symbol><symbol id="i-share-2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"></line><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"></line></symbol>
 <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18"></path><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"></path><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"></path><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"></path><path d="M7 21h10"></path></symbol>
 <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></symbol>
@@ -166,16 +165,17 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                          sheet when nothing had been calculated. Start a new project
                          is separated and styled as a warning. -->
                     <button id="grand-total-btn" class="quick-action app-menu-item" type="button"><i data-lucide="shopping-cart"></i><span data-lang="grandTotalBtn">Project Grand Total</span></button>
+                    <button id="menu-summary-btn" class="quick-action app-menu-item" type="button"><i data-lucide="file-text"></i><span data-lang="quoteBtn">Summary</span></button>
                     <button id="open-settings-btn" class="quick-action app-menu-item" type="button"><i data-lucide="sliders-horizontal"></i><span data-lang="workspaceSettings">Project settings</span></button>
                     <button id="workspace-history-btn" class="quick-action app-menu-item" type="button"><i data-lucide="history"></i><span data-lang="workspaceHistory">Recent calculations</span></button>
                     <!-- v119 (user-approved): contact — Instagram name, typed once,
                          printed at the bottom of every shared document. Empty by
                          default: nothing appears anywhere until the user types. -->
                     <div id="menu-contact-section">
-                        <div class="contact-label" data-lang="quoteContact">Contact</div>
+                        <div class="contact-label" data-lang="contactMenuHeading">Instagram / Social</div>
                         <label for="contact-instagram-input" data-lang="contactInstagramLabel">Instagram name</label>
                         <div class="contact-row">
-                            <input id="contact-instagram-input" value="@rezan_salih_enginner" type="text" inputmode="text" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="64" placeholder="@your.name" data-lang-placeholder="contactInstagramPlaceholder" data-lang-aria="contactInstagramLabel" aria-label="Instagram name">
+                            <input id="contact-instagram-input" type="text" inputmode="text" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="64" placeholder="@your.name" data-lang-placeholder="contactInstagramPlaceholder" data-lang-aria="contactInstagramLabel" aria-label="Instagram name">
                             <button id="contact-instagram-open-btn" type="button" class="contact-open-btn" data-lang="contactInstagramOpen" data-lang-aria="contactInstagramOpen" aria-label="Open Instagram">Open</button>
                         </div>
                         <p class="contact-hint" data-lang="contactInstagramHint">This name is printed at the bottom of the documents you share (Summary, PDF, WhatsApp).</p>
@@ -187,11 +187,6 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
             </div>
         </div>
 
-        <section class="metric-grid mb-4" data-lang-aria="workspaceStatusLabel" aria-label="Workspace status">
-            <div class="metric-card"><span class="metric-label" data-lang="activeToolLabel">ACTIVE TOOL</span><strong id="active-tool-metric">Concrete</strong><span class="metric-meta" data-lang="activeToolMeta">Select a calculator below</span></div>
-            <button type="button" class="metric-card metric-card-action" id="session-items-metric-card"><span class="metric-label" data-lang="sessionItemsLabel">SESSION ITEMS</span><strong id="session-items-metric">0</strong><span class="metric-meta" data-lang="projectTotalNav">Project Total</span></button>
-            <div class="metric-card accent-metric"><span class="metric-label" data-lang="defaultWastageLabel">DEFAULT WASTAGE</span><strong id="wastage-metric">5%</strong><span class="metric-meta" data-lang="defaultWastageMeta">Adjust in project settings</span></div>
-        </section>
 
         <!-- ================= HOME SCREEN ================= -->
         <section id="home-screen" class="home-screen" data-lang-aria="homeScreenLabel" aria-label="Choose a calculator">
@@ -212,7 +207,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                     <span class="tile-desc" data-lang="homeBricksDesc">Brickwork with mortar and openings</span>
                 </button>
                 <button type="button" class="app-tile" data-goto="steel" style="--tile-accent:#64748b">
-                    <span class="app-tile-icon"><img src="data:image/png;base64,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" alt="" width="46" height="46"></span>
+                    <span class="app-tile-icon"><img src="data:image/png;base64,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" alt="" width="46" height="46"></span>
                     <strong data-lang="tabSteel">Steel</strong>
                     <span class="tile-desc" data-lang="homeSteelDesc">Rebar weight, lengths, and bar counts by element</span>
                 </button>
@@ -231,6 +226,15 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
             <div class="home-foot">
                 <i data-lucide="info"></i>
                 <span data-lang="homeTip">Results are estimates. Set your material wastage in Project settings before you start.</span>
+            </div>
+            <div id="home-contact-card" class="home-contact-card">
+                <div class="home-contact-meta">
+                    <span class="home-contact-name" data-lang="appDesigner">Designed By Engineer Rezan Salih Noori</span>
+                </div>
+                <a id="home-contact-link" class="home-ig-btn" href="https://www.instagram.com/rezan_salih_enginner/" target="_blank" rel="noopener noreferrer" dir="ltr">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line></svg>
+                    <span id="home-instagram-handle">@rezan_salih_enginner</span>
+                </a>
             </div>
         </section>
 
@@ -267,12 +271,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                             <option value="د.ع" selected>IQD (د.ع)</option>
                             <option value="other" data-lang="customCurrencyLabel">Custom currency</option>
                         </select>
-                        <p id="currency-conversion-note" class="text-xs text-gray-500 mt-1">Only USD ↔ IQD conversion is supported; enter prices in the selected currency.</p>
                         <input type="text" id="custom-currency" class="pro-input w-full mt-2 hidden" data-lang-aria="customCurrencyLabel" aria-label="Custom currency">
-                    </div>
-                    <div>
-                        <label for="exchange-rate" class="block text-sm font-medium mb-1" data-lang="exchangeRateLabel">100 USD to IQD Rate</label>
-                        <input type="text" inputmode="decimal" id="exchange-rate" value="148000" min="0" class="pro-input w-full">
                     </div>
                     <div><label for="cement-bag-mass" class="block text-sm font-medium mb-1" data-lang="cementBagSize">Cement bag size</label><select id="cement-bag-mass" class="pro-input w-full"><option value="25" data-lang="bag25">25 kg</option><option value="40" data-lang="bag40">40 kg</option><option value="50" selected data-lang="bag50">50 kg</option></select></div>
                  </div>
@@ -282,7 +281,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                 <h2 class="text-lg font-semibold header-title mb-1" data-lang="pricesTitle">Local Material Prices</h2>
                 <p class="text-xs mb-3" style="color: var(--muted);" data-lang="pricesHint">Set your local rates once here — every calculator fills its price fields from these values automatically.</p>
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    <div><label for="price-cement-bag" class="block text-sm font-medium mb-1" data-lang="priceCementBag">Cement (per bag)</label><input type="text" inputmode="decimal" id="price-cement-bag" class="pro-input w-full" min="0" step="any"></div>
+                    <div><label for="price-cement-bag" class="block text-sm font-medium mb-1"><span data-lang="priceCementBag">Cement (per bag)</span><span id="cement-bag-size-note"></span></label><input type="text" inputmode="decimal" id="price-cement-bag" class="pro-input w-full" min="0" step="any"></div>
                     <div><label for="price-sand" class="block text-sm font-medium mb-1" data-lang="priceSand">Sand (per m³)</label><input type="text" inputmode="decimal" id="price-sand" class="pro-input w-full" min="0" step="any"></div>
                     <div><label for="price-aggregate" class="block text-sm font-medium mb-1" data-lang="priceAggregate">Aggregate (per m³)</label><input type="text" inputmode="decimal" id="price-aggregate" class="pro-input w-full" min="0" step="any"></div>
                     <div><label for="price-rebar" class="block text-sm font-medium mb-1" data-lang="priceRebar">Rebar (per kg)</label><input type="text" inputmode="decimal" id="price-rebar" class="pro-input w-full" min="0" step="any"></div>
@@ -290,6 +289,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                     <div><label for="price-brick" class="block text-sm font-medium mb-1" data-lang="priceBrick">Brick (per piece)</label><input type="text" inputmode="decimal" id="price-brick" class="pro-input w-full" min="0" step="any"></div>
                     <div><label for="price-glue" class="block text-sm font-medium mb-1" data-lang="priceGlue">Glue (per bag)</label><input type="text" inputmode="decimal" id="price-glue" class="pro-input w-full" min="0" step="any"></div>
                                         <div><label for="price-formwork" class="block text-sm font-medium mb-1" data-lang="priceFormwork">Formwork (per m²)</label><input type="text" inputmode="decimal" id="price-formwork" class="pro-input w-full" min="0" step="any"></div>
+                    <div><label for="price-ready-mix" class="block text-sm font-medium mb-1" data-lang="priceReadyMix">Ready-mix concrete (per m³)</label><input type="text" inputmode="decimal" id="price-ready-mix" class="pro-input w-full" min="0" step="any"></div>
                 </div>
             </div>
 
@@ -297,7 +297,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
         
         <div>
             <!-- TABS -->
-            <div class="mobile-guide" aria-live="polite"><i data-lucide="info" class="w-4 h-4"></i><span data-lang="mobileGuide">Fill the sections from top to bottom, then tap Calculate.</span></div>
+            <div class="mobile-guide" aria-live="polite"><i data-lucide="info" class="w-4 h-4"></i><span data-lang="mobileGuide">Move through the steps with Next, then tap Calculate.</span></div>
             <div class="calculator-nav flex flex-wrap border-b-2 border-gray-700 mb-4 gap-y-1 sm:gap-y-0">
                 <button type="button" class="tab-btn w-[30%] flex-grow sm:w-auto sm:flex-grow-0 py-2 px-1 sm:px-4 text-[13px] sm:text-base font-semibold border-b-2 border-transparent flex justify-center items-center gap-1 sm:gap-2" data-tab="concrete">
                     <i data-lucide="box" class="w-4 h-4 sm:w-5 sm:h-5"></i> 
@@ -349,7 +349,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                     <div class="card p-3 rounded-lg space-y-3 text-start">
                         <h3 class="text-base font-semibold header-title border-b border-gray-700 pb-2" data-lang="step1Dimensions">Dimensions & Quantity</h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
+                            <div id="concrete-type-wrap">
                                 <label for="concrete-type" class="block text-sm font-medium" data-lang="appType">Concrete Element</label>
                                 <select id="concrete-type" class="pro-input">
                                     <option value="slab" data-lang="slabOption">Slab / Foundation</option>
@@ -388,12 +388,12 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
 
                         <div id="concrete-circular-inputs" class="grid grid-cols-2 gap-2 hidden">
                             <div>
-                                <label for="column-diameter" class="block text-xs sm:text-sm font-medium" data-lang="columnDiameter">Diameter (m)</label>
-                                <input type="text" inputmode="decimal" id="column-diameter" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="Ø" data-sane="0.05:5:">
+                                <label for="concrete-column-diameter" class="block text-xs sm:text-sm font-medium" data-lang="columnDiameter">Diameter (m)</label>
+                                <input type="text" inputmode="decimal" id="concrete-column-diameter" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="Ø" data-sane="0.05:5:m">
                             </div>
                             <div>
-                                <label for="column-height" class="block text-xs sm:text-sm font-medium" data-lang="columnHeight">Column Height (m)</label>
-                                <input type="text" inputmode="decimal" id="column-height" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="H" data-sane="0.1:20:">
+                                <label for="concrete-column-height" class="block text-xs sm:text-sm font-medium" data-lang="columnHeight">Column Height (m)</label>
+                                <input type="text" inputmode="decimal" id="concrete-column-height" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="H" data-sane="0.1:20:m">
                             </div>
                         </div>
                         <div id="concrete-volume-input" class="hidden">
@@ -405,31 +405,36 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                     <!-- Step 2: Mix -->
                     <div class="card p-3 rounded-lg space-y-3 text-start">
                         <h3 class="text-base font-semibold header-title border-b border-gray-700 pb-2" data-lang="step2Mix">Mix Specifications</h3>
+                        <span class="label-with-hint"><label id="concrete-delivery-lbl" class="block text-sm font-medium mb-1" data-lang="concreteDeliveryLabel">Concrete delivery</label></span>
+                        <div role="radiogroup" aria-labelledby="concrete-delivery-lbl" class="flex flex-wrap gap-x-4 gap-y-2">
+                            <label class="flex items-center cursor-pointer"><input type="radio" name="concrete-delivery" value="site" class="h-4 w-4" checked><span class="ms-2" data-lang="concreteSiteMix">Site mix (bags &amp; aggregates)</span></label>
+                            <label class="flex items-center cursor-pointer"><input type="radio" name="concrete-delivery" value="ready" class="h-4 w-4"><span class="ms-2" data-lang="concreteReadyMix">Ready-mix (truck)</span></label>
+                        </div>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
-                                <div id="concrete-nominal-ratio-wrap">
                                     <label for="concrete-ratio" class="block text-sm font-medium" data-lang="mixRatio">Cement : sand : coarse aggregate, by loose volume</label>
                                     <select id="concrete-ratio" class="pro-input">
                                         <option value="1:1.5:3" data-lang="gradeOptC25">C25–C30 · High strength (1:1.5:3)</option>
                                         <option value="1:2:4" selected data-lang="gradeOptC20">C20 · Ordinary (1:2:4)</option>
                                         <option value="1:3:6" data-lang="gradeOptC15">C15 · Blinding (1:3:6)</option>
+                                        <option value="custom" data-lang="concreteCustomRatio">Custom ratio</option>
                                     </select>
                                     <p id="concrete-grade-note" class="text-xs opacity-75 mt-1" data-lang="gradeNoteC20">Ordinary concrete for footings, walls and slabs. About 300–350 kg cement per m³.</p>
-                                </div>
-                                <select id="concrete-mix-basis" class="pro-input mt-2" data-lang-aria="mixBasisLabel" aria-label="Concrete mix basis"><option value="nominal" data-lang="mixModeNominal">Nominal ratio</option><option value="custom" data-lang="mixModeCustom">Custom nominal ratio</option></select>
-                                <div id="concrete-custom-wrap" class="hidden mt-2"><input id="concrete-custom-ratio" data-lang-placeholder="customRatioPlaceholder" data-lang-aria="customRatioPlaceholder" aria-label="Custom cement:sand:coarse aggregate ratio" class="pro-input" value="1:2:4" placeholder="Custom cement:sand:coarse aggregate ratio"><p class="text-xs opacity-70 mt-1" data-lang="customRatioNote">This is still a nominal loose-volume ratio, not an approved mix design.</p></div>
+                                <div id="concrete-custom-wrap" class="hidden mt-2"><input id="concrete-custom-ratio" data-lang-placeholder="customRatioPlaceholder" data-lang-aria="customRatioPlaceholder" aria-label="Custom cement:sand:coarse aggregate ratio" class="pro-input" value="1:2:4" placeholder="Custom cement:sand:coarse aggregate ratio"></div>
                             </div>
+                            <details id="concrete-advanced-details" class="advanced-details sm:col-span-3"><summary><i data-lucide="chevron-right" class="sd-chev adv-chev"></i><span data-lang="advancedSettings">Advanced settings</span></summary><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
                             <div id="concrete-dry-factor-wrap">
                                 <label for="concrete-dry-factor" class="block text-sm font-medium" data-lang="dryVolumeFactor">Dry-volume factor (estimate)</label>
-                                <input type="text" inputmode="decimal" id="concrete-dry-factor" value="1.54" min="1" step="0.01" class="pro-input" data-sane="1:2.5:"><p class="text-xs opacity-70 mt-1" data-lang="dryVolumeFactorNote">Estimate only; actual yield varies by materials and batching.</p>
+                                <input type="text" inputmode="decimal" id="concrete-dry-factor" value="1.54" min="1" step="0.01" class="pro-input" data-sane="1:2.5:">
                             </div>
                             <div id="concrete-cement-density-wrap">
                                 <span class="label-with-hint"><label for="concrete-cement-density" class="block text-sm font-medium" data-lang="cementDensity">Loose cement bulk density (kg/m³)</label><button type="button" class="hint-btn" data-hint="hintCementDensity" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintCementDensity">Weight of one cubic meter of loose cement. 1440 kg/m³ is common.</p>
-                                <input type="text" inputmode="decimal" id="concrete-cement-density" value="1440" min="1" class="pro-input" data-sane="800:1600:">
+                                <input type="text" inputmode="decimal" id="concrete-cement-density" value="1440" min="1" class="pro-input" data-sane="800:1600:kg/m³">
                             </div>
+                            </div></details>
                             <div id="concrete-truck-capacity-wrap">
                                 <label for="concrete-truck-capacity" class="block text-sm font-medium" data-lang="truckCapacity">Ready-mix truck capacity (m³)</label>
-                                <input type="text" inputmode="decimal" id="concrete-truck-capacity" value="8" min="1" class="pro-input" data-sane="2:15:">
+                                <input type="text" inputmode="decimal" id="concrete-truck-capacity" value="8" min="1" class="pro-input" data-sane="2:15:m³">
                             </div>
                         </div>
                     </div>
@@ -446,6 +451,9 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                 </div>
                                 <div>
                                     <input type="text" inputmode="decimal" id="concrete-aggregate-cost" min="0" step="0.01" class="pro-input">
+                                </div>
+                                <div>
+                                    <input type="text" inputmode="decimal" id="concrete-ready-mix-cost" min="0" step="0.01" class="pro-input" data-sane="0:1000000:IQD">
                                 </div>
                                 <div id="concrete-formwork-row" hidden><input type="text" inputmode="decimal" id="concrete-formwork-cost" min="0" step="0.01" class="pro-input"></div>
                             </div>
@@ -510,21 +518,12 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                  
                 <div id="blocks" class="tab-content hidden space-y-3 pb-4">
                     <h2 class="text-xl font-semibold header-title" data-lang="blocksTitle">Cement Block Calculator</h2>
-                    <div class="mb-2 ps-1 text-start advanced-volume-row">
-                        <label class="flex items-center cursor-pointer gap-2">
-                            <input type="checkbox" id="block-adv-volume" class="h-4 w-4">
-                            <span class="text-sm font-medium" data-lang="advancedDirectM3">Advanced / Direct m³</span>
-                            <button type="button" class="hint-btn" data-hint="hintAdvancedVolume" data-lang-aria="helpBtn" aria-label="Help">?</button>
-                        </label>
-                        <label class="flex items-center cursor-pointer gap-2">
-                            <input type="checkbox" id="block-by-area" class="h-4 w-4">
-                            <span class="text-sm font-medium" data-lang="byAreaToggle">By Area / Direct m²</span>
-                        </label>
-                        <p class="field-hint hidden" data-lang="hintAdvancedVolume">Skip the wall dimensions and type the total wall volume directly — only if you already know it.</p>
-                        <div class="hidden" aria-hidden="true">
-                            <label class="flex items-center"><input type="radio" name="block-mode" value="dims" class="h-4 w-4" checked></label>
-                            <label class="flex items-center"><input type="radio" name="block-mode" value="volume" class="h-4 w-4"></label>
-                            <label class="flex items-center"><input type="radio" name="block-mode" value="area" class="h-4 w-4"></label>
+                    <div class="mb-2 ps-1 text-start">
+                        <span class="label-with-hint"><label id="blockmode-lbl" class="block text-sm font-medium mb-1" data-lang="calcMode">Calculate By</label><button type="button" class="hint-btn" data-hint="hintAdvancedVolume" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintAdvancedVolume">Skip the wall dimensions and type the total wall volume directly — only if you already know it.</p>
+                        <div role="radiogroup" aria-labelledby="blockmode-lbl" class="flex flex-wrap gap-x-4 gap-y-2">
+                            <label class="flex items-center cursor-pointer"><input type="radio" name="block-mode" value="dims" class="h-4 w-4" checked><span class="ms-2" data-lang="modeDimensions">Dimensions</span></label>
+                            <label class="flex items-center cursor-pointer"><input type="radio" name="block-mode" value="area" class="h-4 w-4"><span class="ms-2" data-lang="byAreaToggle">By Area (m²)</span></label>
+                            <label class="flex items-center cursor-pointer"><input type="radio" name="block-mode" value="volume" class="h-4 w-4"><span class="ms-2" data-lang="advancedDirectM3">Direct (m³)</span></label>
                         </div>
                     </div>
 
@@ -541,8 +540,8 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                     <input type="text" inputmode="decimal" id="block-wall-height" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="H" data-lang-placeholder="dimPlaceholderH" data-sane="1:20:m">
                                 </div>
                                 <div>
-                                    <label class="block text-xs sm:text-sm font-medium" data-lang="wallWidth">Width (m)</label>
-                                    <input type="text" inputmode="decimal" id="block-wall-width-input" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="W" data-lang-placeholder="dimPlaceholderW" data-sane="0.05:1.5:m">
+                                    <label class="block text-xs sm:text-sm font-medium" data-lang="wallWidth">Wall Thickness (m)</label>
+                                    <input type="text" inputmode="decimal" id="block-wall-width-input" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="T" data-lang-placeholder="dimPlaceholderT" data-sane="0.05:1.5:m">
                                 </div>
                             </div>
                         </div>
@@ -556,7 +555,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                             <h3 class="text-base font-semibold header-title border-b border-gray-700 pb-2" data-lang="step1WallArea">Wall Area</h3>
                             <label class="block text-sm font-medium" data-lang="wallAreaGross" for="block-wall-area">Gross wall area (m²)</label>
                             <input type="text" inputmode="decimal" id="block-wall-area" min="0" step="0.01" class="pro-input" data-sane="0.1:5000:m2">
-                            <label class="block text-sm font-medium" data-lang="wallWidth" for="block-area-thickness">Width (m)</label>
+                            <label class="block text-sm font-medium" data-lang="wallWidth" for="block-area-thickness">Wall Thickness (m)</label>
                             <input type="text" inputmode="decimal" id="block-area-thickness" min="0" step="0.01" class="pro-input" data-sane="0.05:1:m">
                         </div>
                         <div id="block-openings-card" class="card p-3 rounded-lg text-start">
@@ -583,7 +582,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                 <div id="block-openings-thickness-row" class="hidden mb-2">
                                     <label class="block text-sm font-medium" data-lang="openingsThicknessLabel">Wall thickness for openings (m, optional)</label>
                                     <input type="text" inputmode="decimal" id="block-openings-thickness" class="pro-input" placeholder="0.20" data-sane="0.05:1.5:m">
-                                    <p class="text-xs text-gray-400 mt-1" data-lang="openingsThicknessHint">Direct m³ mode: openings are deducted × this thickness. Empty = one block/brick width.</p>
+                                    <p class="text-xs text-gray-400 mt-1" data-lang="openingsThicknessHint">Direct m³ mode: openings are deducted × this thickness. Empty = one block width.</p>
                                 </div>
                                 <div id="block-openings-summary" class="text-sm text-gray-400 mb-2"></div>
                             </div>
@@ -595,32 +594,28 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                             <div>
                                 <label class="block text-sm font-medium" data-lang="blockType">Block Type</label>
                                 <select id="block-type" class="pro-input w-full">
-                                    <option value="solid_20" data-width="200" data-length="400" data-height="200" data-lang="solidBlock20">Solid (40x20x20cm)</option>
-                                    <option value="solid_15" data-width="150" data-length="400" data-height="200" data-lang="solidBlock15">Solid (40x20x15cm)</option>
-                                    <option value="hollow" data-width="200" data-length="400" data-height="200" data-lang="hollowBlock">Hollow (40x20x20cm)</option>
-                                    <option value="lightweight" data-width="100" data-length="600" data-height="200" data-lang="lightweightBlock">Lightweight (60x20x10cm)</option>
-                                    <option value="thermo_20" data-width="200" data-length="600" data-height="200" data-lang="thermoBlock20">Thermo-stone hollow (60x20x20cm)</option>
-                                    <option value="thermo_15" data-width="150" data-length="600" data-height="200" data-lang="thermoBlock15">Thermo-stone hollow (60x20x15cm)</option>
-                                    <option value="aac_20" data-width="200" data-length="600" data-height="200" data-lang="aacBlock20">AAC block (60x20x20cm)</option>
-                                    <option value="aac_15" data-width="150" data-length="600" data-height="200" data-lang="aacBlock15">AAC block (60x20x15cm)</option>
+                                    <option value="solid_20" data-width="200" data-length="400" data-height="200" data-lang="solidBlock20">Solid (400×200×200mm)</option>
+                                    <option value="solid_15" data-width="150" data-length="400" data-height="200" data-lang="solidBlock15">Solid (400×200×150mm)</option>
+                                    <option value="hollow" data-width="200" data-length="400" data-height="200" data-lang="hollowBlock">Hollow (400×200×200mm)</option>
+                                    <option value="lightweight" data-width="100" data-length="600" data-height="200" data-lang="lightweightBlock">Lightweight (600×200×100mm)</option>
+                                    <option value="thermo_20" data-width="200" data-length="600" data-height="200" data-lang="thermoBlock20">Thermo-stone hollow (600×200×200mm)</option>
+                                    <option value="thermo_15" data-width="150" data-length="600" data-height="200" data-lang="thermoBlock15">Thermo-stone hollow (600×200×150mm)</option>
+                                    <option value="aac_20" data-width="200" data-length="600" data-height="200" data-lang="aacBlock20">AAC block (600×200×200mm)</option>
+                                    <option value="aac_15" data-width="150" data-length="600" data-height="200" data-lang="aacBlock15">AAC block (600×200×150mm)</option>
                                     <option value="custom" data-lang="customProduct">Custom site product</option>
                                 </select>
                                 <p id="block-hollow-note" class="hidden text-xs opacity-75 mt-2" data-lang="hollowBlockNote">Hollow blocks are counted by external dimensions and joint mortar only. Grouted cells are not included; add a separate grout estimate if required.</p>
-                                <div id="block-custom-profile" class="hidden grid grid-cols-3 gap-2 mt-2"><input id="block-custom-length" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customLenPlaceholder" data-lang-aria="customLenPlaceholder" aria-label="Length (mm)" placeholder="Length (mm)"><input id="block-custom-width" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customThickPlaceholder" data-lang-aria="customThickPlaceholder" aria-label="Thickness (mm)" placeholder="Thickness (mm)"><input id="block-custom-height" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customHeightPlaceholder" data-lang-aria="customHeightPlaceholder" aria-label="Height (mm)" placeholder="Height (mm)"></div>
+                                <div id="block-custom-profile" class="hidden grid grid-cols-3 gap-2 mt-2"><input id="block-custom-length" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customLenPlaceholder" data-lang-aria="customLenPlaceholder" aria-label="Length (cm)" placeholder="Length (cm)"><input id="block-custom-width" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customThickPlaceholder" data-lang-aria="customThickPlaceholder" aria-label="Thickness (cm)" placeholder="Thickness (cm)"><input id="block-custom-height" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customHeightPlaceholder" data-lang-aria="customHeightPlaceholder" aria-label="Height (cm)" placeholder="Height (cm)"></div>
                             </div>
 
-                           <div class="mt-3">
-                                <label class="flex items-center cursor-pointer">
-                                    <input type="checkbox" id="block-include-mortar" class="h-4 w-4" checked>
-                                    <span class="ms-2" data-lang="includeMortar">Use Mortar Thickness in Calculation</span>
-                                </label>
-                           </div>
                            <div id="block-joint-type-wrap" class="mt-2">
                                 <label for="block-joint-type" class="block text-sm font-medium" data-lang="glueJointLabel">Joint type</label>
                                 <select id="block-joint-type" class="pro-input w-full">
                                     <option value="mortar" data-lang="glueMortar">Cement mortar (conventional)</option>
                                     <option value="glue" data-lang="glueThinBed">Thin-bed adhesive</option>
+                                    <option value="none" data-lang="jointNone">No mortar (dry joint)</option>
                                 </select>
+                                <p id="block-glue-recommend" class="hidden text-xs mt-1" style="color: var(--accent-ink);" data-lang="glueRecommendNote">AAC and thermo blocks are laid with thin-bed adhesive — switch Joint type to Thin-bed adhesive instead of cement mortar.</p>
                            </div>
                            <div id="block-glue-fields" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3 mt-2">
                                 <div>
@@ -634,7 +629,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                            <div id="block-mortar-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
                                <div>
                                    <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="mortarThickness">Mortar Thickness (cm)</label><button type="button" class="hint-btn" data-hint="hintMortar" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintMortar">How thick the mortar joint is between blocks or bricks.</p>
-                                   <input type="text" inputmode="decimal" id="block-mortar-thickness" value="1.0" min="0" step="0.1" class="pro-input" data-sane="0.2:5:">
+                                   <input type="text" inputmode="decimal" id="block-mortar-thickness" value="1.0" min="0" step="0.1" class="pro-input" data-sane="0.2:5:cm">
                                </div>
                                <div>
                                    <span class="label-with-hint"><label for="block-mortar-ratio" class="block text-sm font-medium" data-lang="mortarMixRatio">Mortar Mix Ratio (Cement:Sand)</label><button type="button" class="hint-btn" data-hint="hintMixRatio" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintMixRatio">How much sand goes with one part of cement. 1:3 to 1:6 is common for mortar.</p>
@@ -645,14 +640,17 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                        <option value="1:6">1:6</option>
                                    </select>
                                 </div>
+                               <details class="advanced-details sm:col-span-2"><summary><i data-lucide="chevron-right" class="sd-chev adv-chev"></i><span data-lang="advancedSettings">Advanced settings</span></summary><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
                                <div class="sm:col-span-2">
                                     <span class="label-with-hint"><label for="block-cement-density" class="block text-sm font-medium" data-lang="cementDensity">Cement Density (kg/m³)</label><button type="button" class="hint-btn" data-hint="hintCementDensity" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintCementDensity">Weight of one cubic meter of loose cement. 1440 kg/m³ is common.</p>
                                     <input type="text" inputmode="decimal" id="block-cement-density" value="1440" min="1" class="pro-input" data-sane="800:1600:">
                                 </div>
                                 <div class="sm:col-span-2"><span class="label-with-hint"><label for="block-mortar-dry-factor" class="block text-sm font-medium" data-lang="mortarDryFactor">Mortar dry-volume factor (estimate)</label><button type="button" class="hint-btn" data-hint="hintDryFactor" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintDryFactor">Dry mortar shrinks when water is added. 1.33 is the common factor.</p><input type="text" inputmode="decimal" id="block-mortar-dry-factor" value="1.33" min="1" step="0.01" class="pro-input" data-sane="1:2.5:"><p class="text-xs opacity-70 mt-1" data-lang="mortarDryFactorNote">Estimate only; actual mortar yield varies by materials and batching.</p></div>
                            </div>
+                               </details>
                         </div>
 
+                        </div>
                         <div class="card p-3 rounded-lg text-start" hidden data-wizard-skip>
                             <div id="block-cost-container" class="hidden mt-3 pt-3 border-t border-gray-700/60">
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -722,21 +720,12 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
 
                 <div id="bricks" class="tab-content hidden space-y-3 pb-4">
                     <h2 class="text-xl font-semibold header-title" data-lang="bricksTitle">Brick Calculator</h2>
-                    <div class="mb-2 ps-1 text-start advanced-volume-row">
-                        <label class="flex items-center cursor-pointer gap-2">
-                            <input type="checkbox" id="brick-adv-volume" class="h-4 w-4">
-                            <span class="text-sm font-medium" data-lang="advancedDirectM3">Advanced / Direct m³</span>
-                            <button type="button" class="hint-btn" data-hint="hintAdvancedVolume" data-lang-aria="helpBtn" aria-label="Help">?</button>
-                        </label>
-                        <label class="flex items-center cursor-pointer gap-2">
-                            <input type="checkbox" id="brick-by-area" class="h-4 w-4">
-                            <span class="text-sm font-medium" data-lang="byAreaToggle">By Area / Direct m²</span>
-                        </label>
-                        <p class="field-hint hidden" data-lang="hintAdvancedVolume">Skip the wall dimensions and type the total wall volume directly — only if you already know it.</p>
-                        <div class="hidden" aria-hidden="true">
-                            <label class="flex items-center"><input type="radio" name="brick-mode" value="dims" class="h-4 w-4" checked></label>
-                            <label class="flex items-center"><input type="radio" name="brick-mode" value="volume" class="h-4 w-4"></label>
-                            <label class="flex items-center"><input type="radio" name="brick-mode" value="area" class="h-4 w-4"></label>
+                    <div class="mb-2 ps-1 text-start">
+                        <span class="label-with-hint"><label id="brickmode-lbl" class="block text-sm font-medium mb-1" data-lang="calcMode">Calculate By</label><button type="button" class="hint-btn" data-hint="hintAdvancedVolume" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintAdvancedVolume">Skip the wall dimensions and type the total wall volume directly — only if you already know it.</p>
+                        <div role="radiogroup" aria-labelledby="brickmode-lbl" class="flex flex-wrap gap-x-4 gap-y-2">
+                            <label class="flex items-center cursor-pointer"><input type="radio" name="brick-mode" value="dims" class="h-4 w-4" checked><span class="ms-2" data-lang="modeDimensions">Dimensions</span></label>
+                            <label class="flex items-center cursor-pointer"><input type="radio" name="brick-mode" value="area" class="h-4 w-4"><span class="ms-2" data-lang="byAreaToggle">By Area (m²)</span></label>
+                            <label class="flex items-center cursor-pointer"><input type="radio" name="brick-mode" value="volume" class="h-4 w-4"><span class="ms-2" data-lang="advancedDirectM3">Direct (m³)</span></label>
                         </div>
                     </div>
 
@@ -753,8 +742,8 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                     <input type="text" inputmode="decimal" id="brick-wall-height" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="H" data-lang-placeholder="dimPlaceholderH" data-sane="1:20:m">
                                 </div>
                                 <div>
-                                    <label class="block text-xs sm:text-sm font-medium" data-lang="wallWidth">Width (m)</label>
-                                    <input type="text" inputmode="decimal" id="brick-wall-width-input" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="W" data-lang-placeholder="dimPlaceholderW" data-sane="0.05:1.5:m">
+                                    <label class="block text-xs sm:text-sm font-medium" data-lang="wallWidth">Wall Thickness (m)</label>
+                                    <input type="text" inputmode="decimal" id="brick-wall-width-input" min="0" step="0.01" class="pro-input text-sm !p-2" placeholder="T" data-lang-placeholder="dimPlaceholderT" data-sane="0.05:1.5:m">
                                 </div>
                             </div>
                         </div>
@@ -795,7 +784,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                 <div id="brick-openings-thickness-row" class="hidden mb-2">
                                     <label class="block text-sm font-medium" data-lang="openingsThicknessLabel">Wall thickness for openings (m, optional)</label>
                                     <input type="text" inputmode="decimal" id="brick-openings-thickness" class="pro-input" placeholder="0.20" data-sane="0.05:1.5:m">
-                                    <p class="text-xs text-gray-400 mt-1" data-lang="openingsThicknessHint">Direct m³ mode: openings are deducted × this thickness. Empty = one block/brick width.</p>
+                                    <p class="text-xs text-gray-400 mt-1" data-lang="openingsThicknessHintBrick">Direct m³ mode: openings are deducted × this thickness. Empty = one brick width.</p>
                                 </div>
                                 <div id="brick-openings-summary" class="text-sm text-gray-400 mb-2"></div>
                             </div>
@@ -807,14 +796,14 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                             <div>
                                 <label class="block text-sm font-medium" data-lang="brickType">Brick Type</label>
                                 <select id="brick-type" class="pro-input w-full">
-                                    <option value="local_iraqi" selected data-width="115" data-length="240" data-height="75" data-lang="localBrick">Local Iraqi IQS 25 (24x11.5x7.5cm)</option>
-                                    <option value="standard" data-width="102.5" data-length="215" data-height="65" data-lang="standardBrick">Standard (215x102.5x65mm)</option>
-                                    <option value="engineering" data-width="102.5" data-length="215" data-height="73" data-lang="engineeringBrick">Engineering (215x102.5x73mm)</option>
-                                    <option value="roman" data-width="90" data-length="290" data-height="40" data-lang="romanBrick">Roman (290x90x40mm)</option>
-                                    <option value="hollow_brick" data-width="120" data-length="300" data-height="120" data-lang="hollowBrick">Hollow Brick (30x12x12cm)</option><option value="custom" data-lang="customProduct">Custom site product</option>
+                                    <option value="local_iraqi" selected data-width="115" data-length="240" data-height="75" data-lang="localBrick">Local Iraqi IQS 25 (240×115×75mm)</option>
+                                    <option value="standard" data-width="102.5" data-length="215" data-height="65" data-lang="standardBrick">Standard (215×102.5×65mm)</option>
+                                    <option value="engineering" data-width="102.5" data-length="215" data-height="73" data-lang="engineeringBrick">Engineering (215×102.5×73mm)</option>
+                                    <option value="roman" data-width="90" data-length="290" data-height="40" data-lang="romanBrick">Roman (290×90×40mm)</option>
+                                    <option value="hollow_brick" data-width="120" data-length="300" data-height="120" data-lang="hollowBrick">Hollow Brick (300×120×120mm)</option><option value="custom" data-lang="customProduct">Custom site product</option>
                                 </select>
                                 <p id="brick-hollow-note" class="hidden text-xs opacity-75 mt-2" data-lang="hollowBrickNote">Hollow bricks are counted by external dimensions and joint mortar only. Cavity filling or grout is not included.</p>
-                                <div id="brick-custom-profile" class="hidden grid grid-cols-3 gap-2 mt-2"><input id="brick-custom-length" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customLenPlaceholder" data-lang-aria="customLenPlaceholder" aria-label="Length (mm)" placeholder="Length (mm)"><input id="brick-custom-width" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customThickPlaceholder" data-lang-aria="customThickPlaceholder" aria-label="Thickness (mm)" placeholder="Thickness (mm)"><input id="brick-custom-height" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customHeightPlaceholder" data-lang-aria="customHeightPlaceholder" aria-label="Height (mm)" placeholder="Height (mm)"></div>
+                                <div id="brick-custom-profile" class="hidden grid grid-cols-3 gap-2 mt-2"><input id="brick-custom-length" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customLenPlaceholder" data-lang-aria="customLenPlaceholder" aria-label="Length (cm)" placeholder="Length (cm)"><input id="brick-custom-width" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customThickPlaceholder" data-lang-aria="customThickPlaceholder" aria-label="Thickness (cm)" placeholder="Thickness (cm)"><input id="brick-custom-height" type="text" inputmode="decimal" class="pro-input" data-lang-placeholder="customHeightPlaceholder" data-lang-aria="customHeightPlaceholder" aria-label="Height (cm)" placeholder="Height (cm)"></div>
                             </div>
 
                             <div class="mt-3">
@@ -826,7 +815,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                             <div id="brick-mortar-settings" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
                                 <div>
                                     <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="mortarThickness">Mortar Thickness (cm)</label><button type="button" class="hint-btn" data-hint="hintMortar" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintMortar">How thick the mortar joint is between blocks or bricks.</p>
-                                    <input type="text" inputmode="decimal" id="brick-mortar-thickness" value="1.0" min="0" step="0.1" class="pro-input" data-sane="0.2:5:">
+                                    <input type="text" inputmode="decimal" id="brick-mortar-thickness" value="1.0" min="0" step="0.1" class="pro-input" data-sane="0.2:5:cm">
                                 </div>
                                 <div>
                                     <span class="label-with-hint"><label for="brick-mortar-ratio" class="block text-sm font-medium" data-lang="mortarMixRatio">Mortar Mix Ratio (Cement:Sand)</label><button type="button" class="hint-btn" data-hint="hintMixRatio" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintMixRatio">How much sand goes with one part of cement. 1:3 to 1:6 is common for mortar.</p>
@@ -837,14 +826,17 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                         <option value="1:6">1:6</option>
                                     </select>
                                 </div>
+                                <details class="advanced-details sm:col-span-2"><summary><i data-lucide="chevron-right" class="sd-chev adv-chev"></i><span data-lang="advancedSettings">Advanced settings</span></summary><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
                                 <div class="sm:col-span-2">
                                     <span class="label-with-hint"><label for="brick-cement-density" class="block text-sm font-medium" data-lang="cementDensity">Cement Density (kg/m³)</label><button type="button" class="hint-btn" data-hint="hintCementDensity" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintCementDensity">Weight of one cubic meter of loose cement. 1440 kg/m³ is common.</p>
                                     <input type="text" inputmode="decimal" id="brick-cement-density" value="1440" min="1" class="pro-input" data-sane="800:1600:">
                                 </div>
                                 <div class="sm:col-span-2"><span class="label-with-hint"><label for="brick-mortar-dry-factor" class="block text-sm font-medium" data-lang="mortarDryFactor">Mortar dry-volume factor (estimate)</label><button type="button" class="hint-btn" data-hint="hintDryFactor" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintDryFactor">Dry mortar shrinks when water is added. 1.33 is the common factor.</p><input type="text" inputmode="decimal" id="brick-mortar-dry-factor" value="1.33" min="1" step="0.01" class="pro-input" data-sane="1:2.5:"><p class="text-xs opacity-70 mt-1" data-lang="mortarDryFactorNote">Estimate only; actual mortar yield varies by materials and batching.</p></div>
                             </div>
+                                </details>
                         </div>
                         
+                        </div>
                         <div class="card p-3 rounded-lg text-start" hidden data-wizard-skip>
                             <div id="brick-cost-container" class="hidden mt-3 pt-3 border-t border-gray-700/60">
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -936,7 +928,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                             </div>
                             <div>
                                 <span class="label-with-hint"><label for="steel-standard-bar-length" class="block text-sm font-medium mt-2" data-lang="standardBarLength">Bar length in shops (m)</label><button type="button" class="hint-btn" data-hint="hintBarLength" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintBarLength">Length of one bar from the steel shop — usually 12 m. Used to count the bars to buy.</p>
-                                <input type="text" inputmode="decimal" id="steel-standard-bar-length" class="pro-input w-full" value="12" data-sane="2:24:m">
+                                <input type="text" inputmode="decimal" id="steel-standard-bar-length" class="pro-input w-full" value="12" data-sane="2:24:m" step="0.1">
                             </div>
                         </div>
                     </div>
@@ -962,25 +954,25 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-sm font-medium" data-lang="footingLength">Footing Length (m)</label>
-                                    <input type="text" inputmode="decimal" id="footing-length" class="pro-input w-full" data-sane="0.3:100:m">
+                                    <input type="text" inputmode="decimal" id="footing-length" class="pro-input w-full" data-sane="0.3:100:m" step="0.1">
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium" data-lang="footingWidth">Footing Width (m)</label>
-                                    <input type="text" inputmode="decimal" id="footing-width" class="pro-input w-full" data-sane="0.3:100:m">
+                                    <input type="text" inputmode="decimal" id="footing-width" class="pro-input w-full" data-sane="0.3:100:m" step="0.1">
                                 </div>
                              </div>
                             
                              <div class="mb-2">
                                         <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="concreteCover">Concrete Cover (mm)</label><button type="button" class="hint-btn" data-hint="hintCover" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintCover">Concrete between the steel and the outside face — it protects the steel. 20–50 mm is common depending on the element.</p>
-                                        <input type="text" inputmode="decimal" id="footing-cover" class="pro-input w-full" value="50" data-sane="15:120:mm">
+                                        <input type="text" inputmode="decimal" id="footing-cover" class="pro-input w-full" value="50" data-sane="15:120:mm" step="5">
                                     </div>
                             <div id="footing-spacing-inputs">
                                  <div class="border-t border-gray-700 pt-2">
-                                    <p class="text-sm font-medium mb-1" data-lang="lengthwiseBars">Bars parallel to Length</p>
+                                    <p class="text-sm font-medium mb-1" data-lang="lengthwiseBars">Bars along the length</p>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                                         <div>
                                             <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="spacing">Spacing (mm)</label><button type="button" class="hint-btn" data-hint="hintSpacing" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintSpacing">Distance between two bars, measured center to center.</p>
-                                            <input type="text" inputmode="decimal" id="footing-spacing-len" class="pro-input w-full" data-sane="40:300:mm">
+                                            <input type="text" inputmode="decimal" id="footing-spacing-len" class="pro-input w-full" data-sane="40:300:mm" step="10">
                                         </div>
                                         <div>
                                             <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="diameter">Diameter (mm)</label><button type="button" class="hint-btn" data-hint="hintDiameter" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintDiameter">How thick one bar is, across its round face.</p>
@@ -997,7 +989,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                                         <div>
                                             <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="spacing">Spacing (mm)</label><button type="button" class="hint-btn" data-hint="hintSpacing" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintSpacing">Distance between two bars, measured center to center.</p>
-                                            <input type="text" inputmode="decimal" id="footing-spacing-wid" class="pro-input w-full" data-sane="40:300:mm">
+                                            <input type="text" inputmode="decimal" id="footing-spacing-wid" class="pro-input w-full" data-sane="40:300:mm" step="10">
                                         </div>
                                         <div>
                                             <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="diameter">Diameter (mm)</label><button type="button" class="hint-btn" data-hint="hintDiameter" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintDiameter">How thick one bar is, across its round face.</p>
@@ -1013,7 +1005,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                             
                             <div id="footing-number-inputs" class="hidden">
                                 <div class="border-t border-gray-700 pt-2">
-                                     <p class="text-sm font-medium mb-1" data-lang="lengthwiseBars">Bars parallel to Length</p>
+                                     <p class="text-sm font-medium mb-1" data-lang="lengthwiseBars">Bars along the length</p>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                                          <div>
                                              <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="numberOfBars">Number of Bars</label><button type="button" class="hint-btn" data-hint="hintNumberOfBars" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintNumberOfBars">How many cut bars you will place in this direction.</p>
@@ -1065,17 +1057,17 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-sm font-medium" data-lang="slabLength">Slab Length (m)</label>
-                                    <input type="text" inputmode="decimal" id="slab-length" class="pro-input w-full" data-sane="0.3:100:m">
+                                    <input type="text" inputmode="decimal" id="slab-length" class="pro-input w-full" data-sane="0.3:100:m" step="0.1">
                                 </div>
                                  <div>
                                      <label class="block text-sm font-medium" data-lang="slabWidth">Slab Width (m)</label>
-                                     <input type="text" inputmode="decimal" id="slab-width" class="pro-input w-full" data-sane="0.3:100:m">
+                                     <input type="text" inputmode="decimal" id="slab-width" class="pro-input w-full" data-sane="0.3:100:m" step="0.1">
                                  </div>
                             </div>
                             
                              <div class="mb-2">
                                         <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="concreteCover">Concrete Cover (mm)</label><button type="button" class="hint-btn" data-hint="hintCover" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintCover">Concrete between the steel and the outside face — it protects the steel. 20–50 mm is common depending on the element.</p>
-                                        <input type="text" inputmode="decimal" id="slab-cover" class="pro-input w-full" value="20" data-sane="15:120:mm">
+                                        <input type="text" inputmode="decimal" id="slab-cover" class="pro-input w-full" value="20" data-sane="15:120:mm" step="5">
                                     </div>
                                     <div>
                                         <label for="slab-layers" class="block text-sm font-medium" data-lang="slabLayers">Steel layers</label>
@@ -1083,11 +1075,11 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                     </div>
                             <div id="slab-spacing-inputs">
                                  <div class="border-t border-gray-700 pt-2">
-                                     <p class="text-sm font-medium mb-1" data-lang="lengthwiseBars">Bars parallel to Length</p>
+                                     <p class="text-sm font-medium mb-1" data-lang="lengthwiseBars">Bars along the length</p>
                                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                                          <div>
                                              <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="spacing">Spacing (mm)</label><button type="button" class="hint-btn" data-hint="hintSpacing" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintSpacing">Distance between two bars, measured center to center.</p>
-                                             <input type="text" inputmode="decimal" id="slab-spacing-len" class="pro-input w-full" data-sane="40:300:mm">
+                                             <input type="text" inputmode="decimal" id="slab-spacing-len" class="pro-input w-full" data-sane="40:300:mm" step="10">
                                          </div>
                                          <div>
                                              <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="diameter">Diameter (mm)</label><button type="button" class="hint-btn" data-hint="hintDiameter" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintDiameter">How thick one bar is, across its round face.</p>
@@ -1104,7 +1096,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                                          <div>
                                              <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="spacing">Spacing (mm)</label><button type="button" class="hint-btn" data-hint="hintSpacing" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintSpacing">Distance between two bars, measured center to center.</p>
-                                             <input type="text" inputmode="decimal" id="slab-spacing-wid" class="pro-input w-full" data-sane="40:300:mm">
+                                             <input type="text" inputmode="decimal" id="slab-spacing-wid" class="pro-input w-full" data-sane="40:300:mm" step="10">
                                          </div>
                                         <div>
                                             <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="diameter">Diameter (mm)</label><button type="button" class="hint-btn" data-hint="hintDiameter" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintDiameter">How thick one bar is, across its round face.</p>
@@ -1120,7 +1112,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                             
                              <div id="slab-number-inputs" class="hidden">
                                 <div class="border-t border-gray-700 pt-2">
-                                     <p class="text-sm font-medium mb-1" data-lang="lengthwiseBars">Bars parallel to Length</p>
+                                     <p class="text-sm font-medium mb-1" data-lang="lengthwiseBars">Bars along the length</p>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                                          <div>
                                              <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="numberOfBars">Number of Bars</label><button type="button" class="hint-btn" data-hint="hintNumberOfBars" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintNumberOfBars">How many cut bars you will place in this direction.</p>
@@ -1161,7 +1153,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                  <div>
                                      <label class="block text-sm font-medium" data-lang="beamLength">Beam Length (m)</label>
-                                     <input type="text" inputmode="decimal" id="beam-length" class="pro-input w-full" data-sane="0.3:60:m">
+                                     <input type="text" inputmode="decimal" id="beam-length" class="pro-input w-full" data-sane="0.3:60:m" step="0.1">
                                  </div>
                                  <div>
                                      <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="numberOfBars">Number of Bars</label><button type="button" class="hint-btn" data-hint="hintNumberOfBars" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintNumberOfBars">How many cut bars you will place in this direction.</p>
@@ -1175,6 +1167,10 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                         <option value="18">18 (2.000 kg/m)</option><option value="20">20 (2.469 kg/m)</option><option value="22">22 (2.988 kg/m)</option><option value="25">25 (3.858 kg/m)</option><option value="28">28 (4.840 kg/m)</option><option value="32">32 (6.321 kg/m)</option>
                                     </select>
                                  </div>
+                                         <div>
+                                             <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="concreteCover">Concrete Cover (mm)</label><button type="button" class="hint-btn" data-hint="hintCover" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintCover">Concrete between the steel and the outside face — it protects the steel. 20–50 mm is common depending on the element.</p>
+                                             <input type="text" inputmode="decimal" id="beam-cover" class="pro-input w-full" value="25" data-sane="15:120:mm" step="5">
+                                         </div>
                              </div>
                     
                              <div class="border-t border-gray-700 pt-2">
@@ -1186,19 +1182,15 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                                          <div>
                                              <label class="block text-sm font-medium" data-lang="beamWidthDim">Beam Width (mm)</label>
-                                             <input type="text" inputmode="decimal" id="beam-width-dim" class="pro-input w-full" data-sane="100:2500:mm">
+                                             <input type="text" inputmode="decimal" id="beam-width-dim" class="pro-input w-full" data-sane="100:2500:mm" step="10">
                                          </div>
                                          <div>
                                              <label class="block text-sm font-medium" data-lang="beamDepthDim">Beam Depth (mm)</label>
-                                             <input type="text" inputmode="decimal" id="beam-depth-dim" class="pro-input w-full" data-sane="100:2500:mm">
-                                         </div>
-                                         <div>
-                                             <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="concreteCover">Concrete Cover (mm)</label><button type="button" class="hint-btn" data-hint="hintCover" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintCover">Concrete between the steel and the outside face — it protects the steel. 20–50 mm is common depending on the element.</p>
-                                             <input type="text" inputmode="decimal" id="beam-cover" class="pro-input w-full" value="25" data-sane="15:120:mm">
+                                             <input type="text" inputmode="decimal" id="beam-depth-dim" class="pro-input w-full" data-sane="100:2500:mm" step="10">
                                          </div>
                                          <div>
                                              <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="stirrupSpacing">Stirrup Spacing (mm)</label><button type="button" class="hint-btn" data-hint="hintStirrupSpacing" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintStirrupSpacing">Distance from one stirrup ring to the next.</p>
-                                             <input type="text" inputmode="decimal" id="beam-stirrup-spacing" class="pro-input w-full" data-sane="40:300:mm">
+                                             <input type="text" inputmode="decimal" id="beam-stirrup-spacing" class="pro-input w-full" data-sane="40:300:mm" step="10">
                                          </div>
                                          <div class="sm:col-span-2">
                                             <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="stirrupDiameter">Stirrup Diameter (mm)</label><button type="button" class="hint-btn" data-hint="hintStirrupDiameter" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintStirrupDiameter">Thickness of the stirrup ring bar. Ø8 is the usual size.</p>
@@ -1218,7 +1210,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                   <div>
                                       <label class="block text-sm font-medium" data-lang="columnHeight">Column Height (m)</label>
-                                      <input type="text" inputmode="decimal" id="column-height" class="pro-input w-full" data-sane="1:30:m">
+                                      <input type="text" inputmode="decimal" id="column-height" class="pro-input w-full" data-sane="1:30:m" step="0.1">
                                   </div>
                                   <div>
                                       <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="numberOfBars">Number of Bars</label><button type="button" class="hint-btn" data-hint="hintNumberOfBars" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintNumberOfBars">How many cut bars you will place in this direction.</p>
@@ -1232,30 +1224,30 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                         <option value="18">18 (2.000 kg/m)</option><option value="20">20 (2.469 kg/m)</option><option value="22">22 (2.988 kg/m)</option><option value="25">25 (3.858 kg/m)</option><option value="28">28 (4.840 kg/m)</option><option value="32">32 (6.321 kg/m)</option>
                                     </select>
                                   </div>
+                                         <div>
+                                             <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="concreteCover">Concrete Cover (mm)</label><button type="button" class="hint-btn" data-hint="hintCover" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintCover">Concrete between the steel and the outside face — it protects the steel. 20–50 mm is common depending on the element.</p>
+                                             <input type="text" inputmode="decimal" id="column-cover" class="pro-input w-full" value="25" data-sane="15:120:mm" step="5">
+                                         </div>
                              </div>
 
                             <div class="border-t border-gray-700 pt-2">
                                  <label class="flex items-center gap-2 mb-2 cursor-pointer">
                                      <input type="checkbox" id="column-include-stirrups" class="h-4 w-4">
-                                     <span class="font-semibold header-title" data-lang="includeStirrups">Include Ties/Stirrups Calculation</span>
+                                     <span class="font-semibold header-title" data-lang="includeStirrups">Include Stirrups Calculation</span>
                                  </label>
                                  <div id="column-stirrups-details" class="hidden space-y-3">
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                                          <div>
                                              <label class="block text-sm font-medium" data-lang="columnWidthDim">Column Width (mm)</label>
-                                             <input type="text" inputmode="decimal" id="column-width-dim" class="pro-input w-full" data-sane="100:2500:mm">
+                                             <input type="text" inputmode="decimal" id="column-width-dim" class="pro-input w-full" data-sane="100:2500:mm" step="10">
                                          </div>
                                         <div>
                                             <label class="block text-sm font-medium" data-lang="columnDepthDim">Column Depth (mm)</label>
-                                            <input type="text" inputmode="decimal" id="column-depth-dim" class="pro-input w-full" data-sane="100:2500:mm">
+                                            <input type="text" inputmode="decimal" id="column-depth-dim" class="pro-input w-full" data-sane="100:2500:mm" step="10">
                                         </div>
                                          <div>
-                                             <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="concreteCover">Concrete Cover (mm)</label><button type="button" class="hint-btn" data-hint="hintCover" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintCover">Concrete between the steel and the outside face — it protects the steel. 20–50 mm is common depending on the element.</p>
-                                             <input type="text" inputmode="decimal" id="column-cover" class="pro-input w-full" value="25" data-sane="15:120:mm">
-                                         </div>
-                                         <div>
                                              <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="stirrupSpacing">Tie Spacing (mm)</label><button type="button" class="hint-btn" data-hint="hintStirrupSpacing" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintStirrupSpacing">Distance from one stirrup ring to the next.</p>
-                                             <input type="text" inputmode="decimal" id="column-stirrup-spacing" class="pro-input w-full" data-sane="40:300:mm">
+                                             <input type="text" inputmode="decimal" id="column-stirrup-spacing" class="pro-input w-full" data-sane="40:300:mm" step="10">
                                          </div>
                                          <div class="sm:col-span-2">
                                             <span class="label-with-hint"><label class="block text-sm font-medium" data-lang="stirrupDiameter">Tie Diameter (mm)</label><button type="button" class="hint-btn" data-hint="hintStirrupDiameter" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintStirrupDiameter">Thickness of the stirrup ring bar. Ø8 is the usual size.</p>
@@ -1277,8 +1269,14 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                                 <span data-lang="lapSplicesAdvanced">Lap splices (for long bars)</span>
                             </summary>
                             <div class="pt-2">
+                                <label class="flex items-center cursor-pointer mb-2">
+                                    <input type="checkbox" id="steel-include-lap" class="h-4 w-4">
+                                    <span class="ms-2" data-lang="includeLapSplice">Include lap splices in the calculation</span>
+                                </label>
+                                <div id="steel-lap-factor-wrap" class="hidden">
                                 <span class="label-with-hint"><label for="steel-lap-splice-factor" class="block text-sm font-medium" data-lang="lapSpliceFactor">Lap Splice Factor (e.g., 50d)</label><button type="button" class="hint-btn" data-hint="hintLapFactor" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintLapFactor">For bars longer than shop bars, the bars overlap. 50d means the overlap is 50 × the bar diameter.</p>
                                 <input type="text" inputmode="decimal" id="steel-lap-splice-factor" class="pro-input w-full" value="50" data-sane="20:100:">
+                                </div>
                             </div>
                         </details>
                     </div>
@@ -1387,25 +1385,25 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
                             <div class="sm:col-span-2 border-t border-gray-700 pt-2">
                                 <span class="label-with-hint"><label for="earthwork-truck-capacity" class="block text-sm font-medium" data-lang="truckCapacityLabel">Truck Capacity (m³)</label><button type="button" class="hint-btn" data-hint="hintTruck" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" data-lang="hintTruck">How much one truck can carry, in m³.</p>
                                 <input type="text" inputmode="decimal" id="earthwork-truck-capacity" value="4" min="0.1" step="0.1" class="pro-input" placeholder="e.g., 4" data-sane="1:50:m3">
+                            <div class="flex flex-wrap gap-2 mt-2" id="earthwork-truck-presets">
+                                <button type="button" class="btn btn-secondary text-xs truck-preset" data-v="3">3 m³</button>
+                                <button type="button" class="btn btn-secondary text-xs truck-preset" data-v="4">4 m³</button>
+                                <button type="button" class="btn btn-secondary text-xs truck-preset" data-v="7">7 m³</button>
+                            </div>
                             </div>
                             <div class="sm:col-span-2">
                                 <span class="label-with-hint"><label for="earthwork-swell" class="block text-sm font-medium"><span id="earthwork-swell-label-excav" data-lang="swellFactorLabel">Soil Swell Factor (%)</span><span id="earthwork-swell-label-backfill" class="hidden" data-lang="compactionFactorLabel">Compaction shrinkage (%)</span></label><button type="button" class="hint-btn" data-hint="hintSwell" data-lang-aria="helpBtn" aria-label="Help">?</button></span><p class="field-hint hidden" id="earthwork-hint-swell" data-lang="hintSwell">Dug soil becomes looser and takes more space. 25–30% is common.</p><p class="field-hint hidden" id="earthwork-hint-compaction" data-lang="hintCompaction">How much the loose soil shrinks when compacted. 10–20% is common.</p>
                                 <div class="quick-picks" id="earthwork-soil-picks">
                                     <label class="quick-picks-label" for="earthwork-soil-type" data-lang="soilTypeLabel">Soil type</label>
                                     <select id="earthwork-soil-type" class="pro-input text-sm">
-                                        <option value="" selected data-lang="soilCustom">Custom swell %</option>
+                                        <option value="" data-lang="soilCustom">Custom swell %</option>
                                         <option value="12" data-lang="soilSandy">Sandy soil · +12% swell</option>
-                                        <option value="20" data-lang="soilCommon">Common earth / gravel · +20%</option>
+                                        <option value="20" selected data-lang="soilCommon">Common earth / gravel · +20%</option>
                                         <option value="30" data-lang="soilClay">Dense clay · +30%</option>
                                         <option value="50" data-lang="soilRock">Blasted rock · +50%</option>
                                     </select>
                                 </div>
-                                <input type="text" inputmode="decimal" id="earthwork-swell" data-lang-placeholder="swellPlaceholder" value="25" min="0" max="100" step="1" class="pro-input" placeholder="sand ~12, gravel ~15, clay ~30, rock ~50" data-sane="0:100:%">
-                            </div>
-                            <div class="flex flex-wrap gap-2 mt-2" id="earthwork-truck-presets">
-                                <button type="button" class="btn btn-secondary text-xs truck-preset" data-v="3">3 m³</button>
-                                <button type="button" class="btn btn-secondary text-xs truck-preset" data-v="4">4 m³</button>
-                                <button type="button" class="btn btn-secondary text-xs truck-preset" data-v="7">7 m³</button>
+                                <input type="text" inputmode="decimal" id="earthwork-swell" data-lang-placeholder="swellPlaceholder" value="20" min="0" max="100" step="1" class="pro-input" placeholder="sand ~12, gravel ~15, clay ~30, rock ~50" data-sane="0:100:%">
                             </div>
                        </div>
                    </div>
@@ -1461,9 +1459,6 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
             </main>
         </div>
 
-        <div class="designer-credit no-print">
-            <span data-lang="appDesigner">Designed By Engineer Rezan Salih Noori</span>
-        </div>
     </div>
 
     <!-- Modals -->
@@ -1489,23 +1484,24 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
     <!-- First-run guide -->
     <div id="intro-overlay" class="intro-overlay hidden" role="dialog" aria-modal="true" aria-label="Welcome guide" data-lang-aria="introGuide">
       <div class="intro-card">
-        <div class="intro-slide is-active" data-slide="0">
+        <div class="intro-slide is-active">
           <div class="intro-icon"><i data-lucide="ruler"></i></div>
           <h3 data-lang="intro1Title">Measure</h3>
           <p data-lang="intro1Body">Measure what you want to build — length, width and height, in meters.</p>
         </div>
-        <div class="intro-slide" data-slide="1">
+        <div class="intro-slide">
           <div class="intro-icon"><i data-lucide="pencil-line"></i></div>
           <h3 data-lang="intro2Title">Enter</h3>
-          <p data-lang="intro2Body">Choose the material and type your numbers. Not sure about a field? Tap ? — or use Fill typical values.</p>
+          <p data-lang="intro2Body">Choose the material and type your numbers. Not sure about a field? Tap ? for help on any field.</p>
         </div>
-        <div class="intro-slide" data-slide="2">
+        <div class="intro-slide">
           <div class="intro-icon"><i data-lucide="shopping-cart"></i></div>
           <h3 data-lang="intro3Title">Order</h3>
           <p data-lang="intro3Body">Press Calculate. The big number is what you need; &quot;What to order&quot; is your shopping list. Save, print or share it.</p>
         </div>
         <div class="intro-dots"><span class="intro-dot is-active"></span><span class="intro-dot"></span><span class="intro-dot"></span></div>
         <div class="intro-actions">
+          <button type="button" id="intro-skip" class="btn btn-secondary" data-lang="introSkip">Skip</button>
           <button type="button" id="intro-next" class="btn btn-primary" data-lang="introNext">Next</button>
           <button type="button" id="intro-start" data-close-modal class="btn btn-primary hidden" data-lang="introStart">Start estimating</button>
         </div>
@@ -1515,27 +1511,6 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
     <script src="./vendor/jspdf.umd.min.js" defer></script>
     <script src="./app.js" defer></script>
 <script>
-/* ===== ZOOM LOCK: the app UI stays at a fixed scale (no pinch / double-tap / keyboard zoom) ===== */
-(function () {
-    // iOS Safari pinch gestures
-    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (type) {
-        document.addEventListener(type, function (e) { e.preventDefault(); }, { passive: false });
-    });
-    // Multi-touch zoom in older mobile browsers (page must keep scrolling with one finger)
-    document.addEventListener('touchmove', function (e) {
-        if (e.touches && e.touches.length > 1) e.preventDefault();
-    }, { passive: false });
-    // Desktop trackpad / mouse zoom (ctrl + wheel)
-    document.addEventListener('wheel', function (e) {
-        if (e.ctrlKey) e.preventDefault();
-    }, { passive: false });
-    // Keyboard zoom shortcuts (Ctrl / Cmd + / - / 0)
-    document.addEventListener('keydown', function (e) {
-        if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '_', '0'].indexOf(e.key) !== -1) e.preventDefault();
-    });
-})();
-</script>
-<script>
 /* ===== PRO WORKSPACE ENHANCEMENTS ===== */
 (function () {
     function initWorkspaceShell() {
@@ -1543,9 +1518,6 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
         const historyBtn = document.getElementById('workspace-history-btn');
         const settings = document.getElementById('global-settings-wrapper');
         const wastage = document.getElementById('wastage');
-            const activeMetric = document.getElementById('active-tool-metric');
-        const sessionMetric = document.getElementById('session-items-metric');
-        const labels = { concrete: 'Concrete', blocks: 'Blocks', bricks: 'Bricks', steel: 'Steel', earthwork: 'Earth Work' };
 
         if (settingsBtn && settings) settingsBtn.addEventListener('click', () => {
             // Project settings opens as its own screen (back bar + bottom nav),
@@ -1564,6 +1536,7 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
         const openMenu = (focusEl) => {
             if (!menu) return;
             menu.classList.remove('hidden');
+            menu.setAttribute('aria-hidden', 'false'); // v154: menu-summary-btn hides the menu with aria-hidden=true — reopening must undo it for screen readers
             setTimeout(() => (focusEl || menu.querySelector('[id$="-close-btn"]'))?.focus(), 30);
         };
         const closeMenu = () => {
@@ -1591,22 +1564,8 @@ html.boot-guard body > *:not(#viewer-guard-notice) { display: none !important; }
         };
         document.getElementById('language-selector')?.addEventListener('change', () => setTimeout(syncLangChip, 30));
         syncLangChip();
-        document.getElementById('session-items-metric-card')?.addEventListener('click', () => { if (typeof window.openGrandTotal === 'function') window.openGrandTotal(); });
         // The primary history handler is registered by the calculator script.
 
-        const updateMetrics = () => {
-            const activeTab = document.querySelector('.tab-btn.tab-active')?.dataset.tab || 'concrete';
-            const tabLabel = document.querySelector(`.tab-btn[data-tab="${activeTab}"] span[data-lang]`);
-            if (activeMetric) activeMetric.textContent = tabLabel?.textContent?.trim() || labels[activeTab] || activeTab;
-            if (wastage) document.getElementById('wastage-metric').textContent = `${wastage.value || 0}%`;
-            const sessionCount = [...document.querySelectorAll('[id$="-table-body"]')].reduce((sum, body) => sum + body.querySelectorAll('tr').length, 0);
-            if (sessionMetric) sessionMetric.textContent = sessionCount;
-        };
-        document.querySelectorAll('.tab-btn').forEach(tab => tab.addEventListener('click', () => setTimeout(updateMetrics, 20)));
-        document.getElementById('language-selector')?.addEventListener('change', () => setTimeout(updateMetrics, 30));
-        wastage?.addEventListener('input', updateMetrics);
-        new MutationObserver(updateMetrics).observe(document.querySelector('main') || document.body, { childList: true, subtree: true });
-        updateMetrics();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initWorkspaceShell); else initWorkspaceShell();
 })();
@@ -1619,6 +1578,7 @@ if ('serviceWorker' in navigator) {
         if (toast) toast.classList.remove('hidden');
     }
     window.addEventListener('load', () => {
+        const hadSWController = !!navigator.serviceWorker.controller; // v156: captured BEFORE register — after clients.claim() even a first-ever install has a controller
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
             .then(registration => {
                 registration.update();
@@ -1636,7 +1596,7 @@ if ('serviceWorker' in navigator) {
             .catch(() => {});
         // A new service worker took control (fresh deploy): offer the reload.
         navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (navigator.serviceWorker.controller) showUpdateToast();
+            if (hadSWController) showUpdateToast(); // v156: never offer "Update available" on the very first install
         });
     });
 }
@@ -1718,7 +1678,10 @@ if ('serviceWorker' in navigator) {
                 if (open && !wasOpen) {
                     opener = document.activeElement;
                     setTimeout(() => { const f = m.querySelector(FOCUSABLE); if (f) f.focus(); }, 50);
-                } else if (!open && wasOpen && opener && document.contains(opener)) {
+                } else if (!open && wasOpen && opener && document.contains(opener) && (!document.activeElement || document.activeElement === document.body || m.contains(document.activeElement))) {
+                    /* v153: don't yank focus back when the close already moved
+                       it elsewhere (menu items open Project settings, which
+                       focuses its own close button) */
                     opener.focus();
                 }
                 wasOpen = open;
@@ -1808,6 +1771,7 @@ if ('serviceWorker' in navigator) {
     <span data-lang="updateToast">Update available</span>
     <button type="button" id="update-reload-btn" class="btn btn-primary" data-lang="updateReload">Reload</button>
 </div>
+<div id="copy-toast" class="copy-toast hidden" role="status"><span id="copy-toast-text"></span></div>
 <div id="grandtotal-overlay" class="hidden modal-overlay" role="dialog" aria-modal="true" aria-labelledby="grandtotal-title">
     <div class="quote-sheet" id="grandtotal-sheet">
         <div class="quote-toolbar">
@@ -1866,6 +1830,10 @@ if ('serviceWorker' in navigator) {
                 <i data-lucide="upload" class="w-4 h-4 me-1 pointer-events-none"></i>
                 <span data-lang="shareBtn">Share / Copy</span>
             </button>
+            <button type="button" id="quote-reset-prices-btn" class="btn btn-secondary" hidden>
+                <i data-lucide="rotate-ccw" class="w-4 h-4 me-1 pointer-events-none"></i>
+                <span data-lang="resetSummaryPrices">Reset saved summary prices</span>
+            </button>
         </div>
         <div class="quote-doc" id="quote-doc">
             <div class="quote-head">
@@ -1916,12 +1884,7 @@ if ('serviceWorker' in navigator) {
 <div id="viewer-guard-notice" role="alert" aria-live="polite" lang="en" dir="ltr">
     <div class="vg-card">
         <div class="vg-head">
-            <svg class="vg-logo" viewBox="0 0 48 48" width="46" height="46" aria-hidden="true">
-                <rect x="2" y="2" width="44" height="44" rx="11" fill="#17604a"></rect>
-                <path d="M10 33 L24 11 L38 33 Z" fill="#ffffff" opacity="0.92"></path>
-                <rect x="13.5" y="29" width="8.5" height="8" fill="#8fd6b8"></rect>
-                <rect x="26" y="29" width="8.5" height="8" fill="#ffffff" opacity="0.55"></rect>
-            </svg>
+            <svg class="vg-logo" viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="11" fill="#17604a"></rect><rect x="8" y="9" width="15" height="23" rx="2" fill="#ffffff"></rect><rect x="11" y="12" width="9" height="4" fill="#17604a"></rect><circle cx="12.5" cy="20" r="1.3" fill="#17604a"></circle><circle cx="15.5" cy="20" r="1.3" fill="#17604a"></circle><circle cx="18.5" cy="20" r="1.3" fill="#17604a"></circle><circle cx="12.5" cy="24" r="1.3" fill="#17604a"></circle><circle cx="15.5" cy="24" r="1.3" fill="#17604a"></circle><circle cx="18.5" cy="24" r="1.3" fill="#17604a"></circle><circle cx="12.5" cy="28" r="1.3" fill="#17604a"></circle><circle cx="15.5" cy="28" r="1.3" fill="#17604a"></circle><circle cx="18.5" cy="28" r="1.3" fill="#17604a"></circle><rect x="27" y="13" width="12" height="5" fill="#ffffff"></rect><rect x="27" y="20" width="12" height="5" fill="#ffffff" opacity="0.7"></rect><rect x="27" y="27" width="12" height="5" fill="#ffffff"></rect></svg>
             <div>
                 <h1>Construction Material Estimator</h1>
                 <p class="vg-by">Designed By Engineer Rezan Salih Noori</p>
@@ -1932,7 +1895,7 @@ if ('serviceWorker' in navigator) {
         <p class="vg-action">▶ HOW TO OPEN YOUR APP: open the file <b>material-estimator.html</b> — it carries the whole app inside it and works in any browser, even offline (download it and double-click). Or click the Live Preview panel named “Material Estimator”. Do not open index.html from this file list.</p>
         <div class="vg-lang"><b>English</b>Open material-estimator.html (works in any browser, even offline) or the Live Preview panel named “Material Estimator” to use the estimator — not this file.</div>
         <div class="vg-lang" dir="rtl" lang="ku"><b>کوردی (بادینی)</b>بۆ بکارئینانا ئەپا هەژمارکەرێ کەرەستێن بیناسازی، فایلێ material-estimator.html ڤەکە یان پێشبینیا ڕاستەوخۆ یا “Material Estimator” بکاربێنە — نە ئەڤ فایلە.</div>
-        <div class="vg-lang" dir="rtl" lang="ku"><b>کوردی (سۆرانی)</b>بۆ بەکارهێنانی ئەپی ژمیرکەری مادەی بیناسازی، فایلی material-estimator.html بکەرەوە یان پانێڵی پێشبینی ڕاستەوخۆی “Material Estimator” بەکاربێنە — نەک ئەم فایلە.</div>
+        <div class="vg-lang" dir="rtl" lang="ku"><b>کوردی (سۆرانی)</b>بۆ بەکارهێنانی ئەپی ژمێرکەری مادەی بیناسازی، فایلی material-estimator.html بکەرەوە یان پانێڵی پێشبینی ڕاستەوخۆی “Material Estimator” بەکاربێنە — نەک ئەم فایلە.</div>
         <div class="vg-lang" dir="rtl" lang="ar"><b>العربية</b>لاستخدام التطبيق، افتح ملف material-estimator.html أو لوحة المعاينة المباشرة “Material Estimator” — وليس هذا الملف.</div>
         <p class="vg-foot">The file viewer can never load the app's styles and scripts — open material-estimator.html (the whole app lives inside that one file) or use the Live Preview panel.</p>
     </div>

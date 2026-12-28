@@ -42,15 +42,15 @@ window.__calcHandlers.earthwork = function (ctx) {
                     // Backstop: never divide by ~zero even if a wild value slips through.
                     if (factorUsed >= 90) factorUsed = 89;
                     looseVolume = volume / (1 - factorUsed / 100);
-                    totalLoads = Math.ceil(looseVolume / truckCapacity);
+                    totalLoads = Math.ceil(looseVolume / truckCapacity - 1e-9); // v155: float-epsilon like concrete/steel (7.700000000000001/1.1 must be 7 trucks, not 8)
                 } else {
                     // FIX: excavated soil bulks up, trucks carry the loose volume, not the bank volume
                     looseVolume = volume * (1 + swellPct / 100);
-                    totalLoads = Math.ceil(looseVolume / truckCapacity);
+                    totalLoads = Math.ceil(looseVolume / truckCapacity - 1e-9); // v155: float-epsilon like concrete/steel (7.700000000000001/1.1 must be 7 trucks, not 8)
                 }
 
                 lastCalcData.earthwork = {
-                    nums: { volume: volume, loads: totalLoads, mode: mode, loose: looseVolume },
+                    nums: { volume: volume, loads: totalLoads, mode: mode, loose: looseVolume, histDetail: `${mode === 'backfill' ? T.backfillMode : T.excavationMode} · ${volume.toFixed(2)} m³` }, // v154: history subtitle
                     description: `${length} × ${width} × ${height} m${quantity > 1 ? ` × ${quantity}` : ''}`,
                     quantity: quantity,
                     volume: `${volume.toFixed(2)} m³`,
@@ -60,16 +60,21 @@ window.__calcHandlers.earthwork = function (ctx) {
                     ]
                 };
 
-                if (!window.__langRecalc) sessionResults.earthwork.push(lastCalcData.earthwork);
+                if (!window.__langRecalc) (window.__pushSessionResult || function (t, e) { sessionResults[t].push(e); })('earthwork', lastCalcData.earthwork); // v152: identical re-calculate replaces the last row instead of duplicating it
                 renderSessionTable('earthwork');
 
+                // v148 (audit B2): earthwork trail built here (was the app.src.js
+                // MutationObserver mode-trail, removed — it only ever rendered
+                // for earthwork). Text kept identical to the old trailText.
+                const trailFactorWord = mode === 'backfill' ? T.compactionFactorLabel : T.trailSwell;
+                const earthTrailStr = `${T.trailModeWord}: ${mode === 'backfill' ? T.backfillMode : T.excavationMode}. ${T.trailGrossVolume}: ${document.getElementById('earthwork-length')?.value || '—'} × ${document.getElementById('earthwork-width')?.value || '—'} × ${document.getElementById('earthwork-height')?.value || '—'} × ${document.getElementById('earthwork-quantity')?.value || '—'} m³. ${trailFactorWord}: ${document.getElementById('earthwork-swell')?.value || '0'}%. ${T.trailTruckCapacity}: ${document.getElementById('earthwork-truck-capacity')?.value || '—'} m³. ${T.trailEarthNote}`;
                 const resultDiv = document.getElementById('earthwork-result');
                 resultDiv.innerHTML = `
                     <div class="result-card">
                         <div class="flex justify-between items-center mb-2">
                             <h3 class="text-base font-bold header-title">${T.resultEarthwork}</h3>
                             <div class="flex gap-2">
-                                <button type="button" class="btn btn-secondary result-action-btn save-history-btn" hidden aria-hidden="true" tabindex="-1" title="${T.saveToHistoryTitle}">
+                                <button type="button" class="btn btn-secondary result-action-btn save-history-btn" title="${T.saveToHistoryTitle}">
                                     <i data-lucide="save" class="w-4 h-4 pointer-events-none"></i>
                                     <span data-lang="saveBtn">${T.saveBtn}</span>
                                 </button>
@@ -85,6 +90,7 @@ window.__calcHandlers.earthwork = function (ctx) {
                                     <i data-lucide="file-text" class="w-4 h-4 pointer-events-none"></i>
                                     <span data-lang="quoteBtn">${T.quoteBtn}</span>
                                 </button>
+<button type="button" class="btn btn-secondary result-action-btn export-open-btn" data-scope="calc" title="${T.shareExportTitle}"><i data-lucide="share-2" class="w-4 h-4 pointer-events-none"></i><span data-lang="shareExportBtn">${T.shareExportBtn}</span></button>
                             </div>
                         </div>
                         <div class="result-content">
@@ -96,7 +102,7 @@ window.__calcHandlers.earthwork = function (ctx) {
                                         ${volume.toFixed(2)} m³
                                     </span>
                                 </div>
-                                <div class="result-item flex items-center gap-2" data-kind="detail">
+                                <div class="result-item flex items-center gap-2" data-kind="order">
                                     <i data-lucide="layers"></i>
                                     <span>
                                         <strong class="font-semibold block">${mode === 'backfill' ? T.looseOrder : T.looseVolume}</strong> 
@@ -110,12 +116,13 @@ window.__calcHandlers.earthwork = function (ctx) {
                                         ${formatQty(totalLoads)}
                                     </span>
                                 </div>
+                                <details class="calculation-trail card p-3 mt-2 sm:col-span-2 text-sm text-start"><summary class="font-semibold">${T.calculationDetails || 'Calculation details'}</summary><p class="mt-2">${earthTrailStr}</p></details>
                             </div>
                         </div>
                     </div>`;
                 resultDiv.classList.remove('hidden');
                 window.lucide?.createIcons?.();
-                errorBox.classList.add('hidden');
+                if (!window.__langRecalc) errorBox.classList.add('hidden'); // v156: background settings/language refresh must not erase another tool's validation error (shared error box; mirrors the showError guard)
                 
                 // Smooth scroll to the result
                 setTimeout(() => {

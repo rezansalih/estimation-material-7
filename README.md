@@ -13,32 +13,97 @@ Open `http://localhost:8000` on your computer. For a phone on the same Wi-Fi net
 
 ## What changed in this revision
 
+- **Fifth-critique fixes (v156)**: a language switch now rebuilds visible
+  result cards in the new language even when inputs were edited after
+  calculating (settings edits stay signature-guarded); Sorani documents
+  declare `lang="ckb"`; the RTL advanced-settings chevron points down when
+  open; the second leaked `//` comment (concrete price trail) is removed,
+  ready-mix capacity `0` now errors clearly instead of silently dropping the
+  truck row, and the ready-mix history subtitle shows the wet volume like the
+  headline; float-epsilon (`-1e-9`) on bag/brick/block/stirrup counts so
+  exact fits no longer order a phantom unit (K6 cavity wall 3,500 not 3,501);
+  the steel packer reuses offcut tails (two 14 m pieces on 12 m stock = 3
+  bars) with a lap-schedule footnote in all four languages; export documents
+  stay disabled until something is calculated; CSV cells are
+  formula-injection-guarded and blob URLs revoked; Summary/Grand-Total PDF
+  headers wrap; dark-mode accent buttons use dark ink `#04211c` (6.8:1, was
+  white ≈2.5:1); a first-ever service-worker install no longer shows a false
+  update toast; ku `کگم`/`ڕێژەیا`, ks `ژمێر` wording; steel tile and bricks
+  nav glyph redrawn.
+- **Fourth-critique fixes (v155)**: a raw `//` comment that leaked into the
+  steel bar schedule as page text is gone; Arabic/Kurdish PDF lines are no
+  longer drawn off-canvas (canvas `textAlign` under RTL); ready-mix with an
+  empty/0 truck capacity no longer crashes (ordered m³ needs no capacity);
+  suspended-slab edge formwork renders once with its own Summary price key
+  (`formworkEdge`/`formworkSoffit`), and the site-mix trail shows the formwork
+  **total**; WhatsApp/Copy "This calculation" includes the headline + total
+  again (the organiser hides the originals), order lists never borrow another
+  tool's, and copying works over plain-HTTP LAN (execCommand fallback);
+  earthwork truck counts get the float epsilon (7 not 8); the earthwork soil
+  preset survives Reset correctly (no false reset prompt, no stuck "Custom",
+  auto-swell tracker restored); the glue reminder hides once glue is chosen;
+  the shop-bar warning stays quiet when lap splices are on; steel wastage is
+  apportioned across cut groups (no per-group ceil inflation) and overlong
+  offcuts stay reusable; stirrup cover 0 is accepted; lap-splice details start
+  closed everywhere; changing currency/wastage/bag size refreshes untouched
+  result cards (edited inputs are never silently submitted — by settings or by
+  a language switch); negative Summary prices display the clamped 0; the
+  custom currency is sanitized; order rows are always one column; steel tile
+  + steel/bricks nav glyphs redrawn solid (the v154 tile's rib grooves severed
+  the rods into stripes); contact-hint, bottom-sheet corners, and RTL chevrons
+  fixed; ks/ku/array translation polish; the single-file build no longer
+  registers a service worker or carries the stale external-CSS comment.
+- **Instagram contact is visible from the first screen (v154)**: the handle
+  `@rezan_salih_enginner` is prefilled by default (user-confirmed spelling),
+  shown on a new Home-screen contact card under the tip box, editable/clearable
+  in the ☰ Menu (separate *Instagram / Social* heading), and printed at the
+  bottom of shared documents as before. Clearing the field hides it again.
+- **Critique fixes (v154)**: custom block/brick sizes are labelled (cm) to
+  match the math; the steel bar schedule carries mobile column labels; the
+  Summary always bills ready-mix by ordered m³ (trucks informational only);
+  site-mix partial subtotals include entered formwork; overlong steel pieces
+  order enough shop bars (`ceil`); result Save/Share buttons never print; the
+  currency-switch warning also covers the ready-mix price and saved Summary
+  prices; masonry counts follow the actual joint (mortar cm / glue 3 mm / dry
+  0) instead of fixed market rates, with a glue reminder for AAC/thermo
+  blocks; ready-mix shows an explicit ordered-m³ row with the round-up noted;
+  suspended-slab soffit AND edge formwork both appear in What-to-order and as
+  split Summary lines; concrete placeholders follow the element labels and the
+  element selector hides in Total-Volume mode; Earthwork opens on the matching
+  soil preset with loose (hauling) volume in What-to-order; the cement bag
+  size suffix is localized and switching size warns when a bag price exists;
+  steel steppers step sensibly (10 mm / 5 mm cover / 0.1 m); history entries
+  carry a recognisable subtitle; New Project clears the previous client's
+  Summary meta and saved per-line prices; the welcome guide gained a Skip
+  button; sanity warnings carry units and the current currency. Icons: steel
+  tile redrawn full-bleed (two diagonal ribbed rods), steel/bricks nav glyphs
+  re-exported crisp. Dictionary: 458 keys/language (+7).
 - **Session Results labels corrected (all calculators)**: *Description* → **Volume** in the blocks/bricks tables (it shows the wall volume in m³), *Mortar Cement* → **Cement** and *Mortar Sand* → **Sand** (clear names in every language), and the earthwork *Description* column → **Dimensions**. The cost inputs now say *Cement Cost/Bag* and *Sand Cost/m³*.
 - **Typed values no longer hide behind the +/− buttons**: compact number fields use a Tailwind `!p-2` padding override that used to cancel the stepper space reservation (worst in Arabic/Kurdish RTL, where the caret and digits start on the stepper side). The reservation is now `!important`, so values always show clearly in every language.
 - **"Total Volume" mode asks for the volume only**: the confusing *Wall thickness* and *Wall leaves* fields were removed from the blocks/bricks total-volume mode (total volume already contains the thickness). Blocks and bricks are counted directly from the block module (length × height × block depth), and the result matches the dimensions mode exactly. Dimensions mode still asks for width and leaves.
-- **Zoom is locked**: pinch, double-tap, keyboard and trackpad zoom are disabled (`user-scalable=no`, `touch-action: pan-x pan-y`, and gesture guards). The UI always stays at its designed size; one-finger scrolling still works.
-- **Project settings slimmed down**: only **General Material Wastage**, **Currency**, the **100 USD to IQD rate** and **Cement bag size** remain. The whole *Project information* block (project name, client, location, date, unit system, notes) was removed.
+- **Zoom is unlocked (v152)**: pinch, double-tap, keyboard and trackpad zoom follow the browser defaults, so users can enlarge text freely; the responsive layout itself is unchanged (320 px and up, no horizontal panning).
+- **Project settings**: **General Material Wastage**, **Currency** (with a custom symbol option), **Cement bag size**, and the **Local Material Prices** presets that prefill every calculator's price fields. There is no exchange-rate field — prices are never converted, and switching currency warns first so numbers are not silently reinterpreted. The old *Project information* block was removed; project / client / contact / notes now live on the Summary sheet, and wastage + currency persist across reloads.
 - **Project settings is its own screen**: tapping *Project settings* in the header now opens a dedicated settings view (back bar + bottom navigation) exactly like the calculators; closing it returns to the tool you were using (or home).
-- Restored the missing `manifest.webmanifest`, `icon.svg`, and `favicon.ico`. Since v63 the app's CSS is **embedded in the HTML** from `new-style.css` (the old `assets/app.css` and `npm run embed:css` were removed), so even a single-file copy keeps the full layout.
+- The app ships as a folder (`index.html` + `new-style.css` + the root JavaScript files + `fonts/` + `vendor/`) for web hosting, and as a **single-file `material-estimator.html`** with CSS, JS, fonts and icons embedded for easy sharing. `manifest.webmanifest`, `icon.svg` and `favicon.ico` are included so it can be installed.
 - Made the language selector, visible **Dark mode** switch, settings, and history controls a tidy two-column phone toolbar. The same switch works inside calculators and remembers your choice.
 - Matched the header logo to the supplied brick-wall app icons.
 - Stacked narrow dimension/input rows instead of squeezing three steppers across a phone; fixed widths, RTL positioning, and bottom-nav/action-bar space. No page-width panning is required.
 - Removed the desktop metric dashboard from the small-screen calculator view, so the form starts higher on the screen. Phone tabs live in the bottom navigation; tablet/desktop use the standard tabs and action buttons.
 - Bottom navigation respects the device safe area, and the keyboard hides the fixed action bar while typing.
 - Fixed the specific iPhone screenshot failure: universal `border-box` sizing, full-width constrained number-field wrappers, and no native duplicate spinners. The width and padding of numeric inputs now stay inside their cards, just like selects.
-- Advanced the offline-cache version to v32 so previously installed copies can receive the corrected shell.
+- The service-worker cache name tracks the app version (currently **v156**), so an updated copy replaces the old shell cleanly instead of serving a stale one.
 
 ## Verification
 
 `npm ci && npm run test:all && npm run test:audit`  (`test:all` includes the UI suite and the mobile-geometry browser check)
 
-Also checked actual Chromium and WebKit (Safari engine) mobile viewports at 320, 375, 390, 428, and 600 pixels. In both engines, all six form controls from the reported iPhone screenshot stayed inside the same card, including when **all external CSS requests were blocked**. All calculator tabs at 320 pixels in English, Badini, Sorani, and Arabic had no page-width overflow or page errors. Zoom in/out is disabled on purpose (the app UI must never scale); the layout fits the portrait screen without zooming or sideways scrolling.
+Also checked actual Chromium and WebKit (Safari engine) mobile viewports at 320, 375, 390, 428, and 600 pixels. In both engines, all six form controls from the reported iPhone screenshot stayed inside the same card, including when **all external CSS requests were blocked**. All calculator tabs at 320 pixels in English, Badini, Sorani, and Arabic had no page-width overflow or page errors. Zoom follows the browser defaults (unlocked in v152 — pinch and double-tap work, the layout itself simply fits without sideways scrolling).
 
 Editable JavaScript is in `src/*.src.js`; use `npm run build` to regenerate the minified root scripts. The custom mobile layout source is `new-style.css`; after editing CSS alone, run `npm run build:css` to rebuild it (the app loads the external `new-style.css` since v63 — only the single-file `material-estimator.html` build embeds a copy, with `new-style.css` as its single source of record). If you have an older installed Home Screen copy, replace the deployed files, open the site online once, and reinstall/clear the previous site's data if it still shows the old layout.
 
-Result layout revision (October 2026): after **Calculate**, the answer appears as one compact card — the big answer and total cost first, then small Save/CSV/PDF buttons, then the "What to order" shopping list with its Share list button. All further numbers (cement, sand, water, blocks/bricks, cost rows) and the full calculation trail are folded into one closed **See details** section that opens on tap. The Session Results table is folded away behind a small "Session Results" bar showing how many saved rows there are; tap the bar to expand or collapse the table. This keeps the first screen short and the answer unmissable on small phones; everything is still there, just one tap away.
+Result layout: after **Calculate**, the answer appears as one compact card — a hero with the headline quantity and total cost, then the "What to order" shopping list. Save / CSV / PDF / WhatsApp / Copy all live behind the single **Share / Export** sheet (per result, Summary and Project scopes); the old per-card buttons are hidden plumbing it dispatches to. Cost and breakdown rows sit behind one "See details" section, and the calculation trail prints open.
 
-Steel tool revision (October 2026): the rebar calculator was decluttered and extended. Lap-splice settings (standard bar length is now **"Bar length in shops (m)"** in the General section, and the lap factor) moved into a collapsed **"Lap splices (for long bars)"** line at the bottom of Element details — closed by default, open it to include laps. The numbered "1./2./3." step headings were removed from every tool. The element list gained **Custom bars**: add rows of diameter + number of bars + bar length for dowels, chairs and odd jobs (member count is hidden for it since the rows are absolute). Every diameter list now offers Ø8–Ø32 (8, 10, 12, 14, 16, 18, 20, 22, 25, 28, 32). The result is flat: the headline is always **Total Weight** with the grand total, "What to order" lists each diameter as shop bars (e.g. "Ø12 mm — 850 kg · 71 Bars × 12 m"), and the per-direction/per-row breakdown plus the calculation note sit in **See details**. Fixed: member count now multiplies footings, slabs and one-way runs too (before, only beams and columns counted it); session "Dimensions" column values are language-neutral ("3×2 m"); per-member amounts are labelled when the member count is over one.
+Steel tool revision (October 2026): the rebar calculator was decluttered and extended. Lap-splice settings (standard bar length is now **"Bar length in shops (m)"** in the General section, and the lap factor) live in the **"Lap splices (for long bars)"** section at the bottom of Element details (left open so the include-lap checkbox is easy to find) at the bottom of Element details — closed by default, open it to include laps. The numbered "1./2./3." step headings were removed from every tool. The element list gained **Custom bars**: add rows of diameter + number of bars + bar length for dowels, chairs and odd jobs (member count is hidden for it since the rows are absolute). Every diameter list now offers Ø8–Ø32 (8, 10, 12, 14, 16, 18, 20, 22, 25, 28, 32). The result is flat: the headline is always **Total Weight** with the grand total, "What to order" lists each diameter as shop bars (e.g. "Ø12 mm — 850 kg · 71 Bars × 12 m"), and the per-direction/per-row breakdown plus the calculation note sit in **See details**. Fixed: member count now multiplies footings, slabs and one-way runs too (before, only beams and columns counted it); session "Dimensions" column values are language-neutral ("3×2 m"); per-member amounts are labelled when the member count is over one.
 
 Everyone's-guides revision (October 2026): four aids make the app usable without engineering knowledge. (1) **Field hints** — a small **?** next to every technical label (spacing, diameter, concrete cover, stirrups, lap factor, member count, mortar, truck capacity, swell, …) taps open a plain-language note in the current language. (2) **Fill typical values** — a button in the Steel "Element details" step fills the engineering assumptions (footing Ø12 @ 150 mm, slab Ø10 @ 150 mm, stirrups Ø8 @ 200 mm with 40 mm cover, one-way Ø10 @ 150 mm) while never touching your measured dimensions or bar counts. (3) **Sanity warnings** — unusual entries (a 30 m wall height, spacing over 300 mm) are flagged in a non-blocking amber note above the result ("looks unusual — please check (1–20 m)"); the calculation still runs. (4) **First-run guide** — a three-screen welcome (Measure → Enter → Order) shows once on first launch in all four languages and remembers dismissal.
 
@@ -50,7 +115,7 @@ Language and font polish (October 2026): the language picker is ordered **ENGLIS
 
 Cost honesty, data backup and steel schedules (October 2026): an **empty price field no longer shows a fake 0.00 cost anywhere** — the result says "Cost not entered", the hero omits the cost line, and the grand total only appears once every price is filled in (a price you type as 0 is still a real, entered 0). **Project settings gained a "Data backup" card**: *Back up (JSON)* downloads one JSON file with language, theme, settings, projects, session rows and history; *Restore from file* puts all of it back (invalid files are rejected with a message). The steel result now includes a **bar-bending schedule** (a collapsed "Bar schedule" table: mark, diameter, shape — stirrups show their ring size like 220×420 mm —, number of bars, cutting length and total length per diameter) plus a schedule note covering anchorage and hooks, and the cutting lists remain grouped by diameter with 12 m shop-bar counts.
 
-Job-site enhancements (October 2026): the steel tool gained **BRC welded wire mesh** as an element — pick rolls or sheets (defaults 2.0×20 m roll, 4.8×2.4 m sheet, both editable), enter the area, and the app counts pieces from the area plus an editable overlap/waste allowance (10% default), with an optional price per piece. Steel orders now read *"Ø12 mm — 850 kg ≈ 80 Bars (12 m)"* with a note that yards sell by standard 12 m commercial bars. The concrete mix-ratio list is labelled by grade — **C15 · Blinding (1:3:6)**, **C20 · Ordinary (1:2:4)**, **C25–C30 · High strength (1:1.5:3)** — each with its typical cement-per-m³ note. The blocks tool adds local **thermo-stone (60×20×20 / 60×20×15)** and **AAC** block shapes plus a **thin-bed adhesive** joint option: switch the joint type to glue and the mortar fields give way to glue per m² of wall (4 kg/m² default), bag size and price per bag. Earthwork has a **land area converter** (m² ↔ دونم/dunum 2,500 m² ↔ أولك/olak 100 m²). Every result now has a **Quote** button beside Save/CSV/PDF: it opens a printable A4 **Material Quote** with project, client, contractor and contact fields (remembered), an itemized table with editable agreed unit prices that compute line amounts and the grand total (prices remembered per line), notes, and contractor/client signature lines — *Print / Save as PDF* prints the quote alone.
+Job-site enhancements (October 2026): the steel tool gained bar schedules (mark, diameter, shape, count, cut length) and a **cutting list**; **BRC mesh, custom-bar, staircase and land-converter elements were removed in v152** — only Footing, Slab, Beam and Column remain, each with its live preview diagram.
 
 Quote refinements (October 2026): the quote sheet gained a **Send to WhatsApp** button beside Print — it builds a clean pre-filled message (title, date, project, client, contractor, contact, itemized lines with quantities × unit price = amount, grand total, notes), copies it to the clipboard and opens WhatsApp ready to send. The land converter now recalculates on both typing and unit switching (m² / Dunum / Olak). Printing is now strictly separated in both directions: printing the quote prints only the quote sheet (never a stale #print-area), and the app's PDF print never includes the quote overlay. All new interface strings are fully translated in the four languages.
 
@@ -65,6 +130,11 @@ Summary + single PDF (October 2026): the price document is now called **Summary*
 Engineering-review fixes (October 2026): (1) honest naming — the steel tool's page title and home tile no longer say "Structural Steel" or promise "bar bending schedules"; English reads "Rebar Calculator" / "Rebar weight and cost by element" and "Select an element". (2) The steel hero is now explicitly pinned to the Total Weight row (`data-hero`), so it can never flip to bar counts; BRC keeps "Mesh to order". (3) The lab-style "Approved recipe per m³" concrete mode was removed entirely (UI, engine, translations, tests) — mixes are nominal ratios (1:2:4 etc.) plus one custom nominal ratio. (4) Printing is a single pure-CSS path: `#print-area` prints alone when filled, otherwise the app prints normally — never a blank page; the old `body.printing-quote` class toggling is gone. (5) All diameter dropdowns (including JS-built custom rows) share one list: 8, 10, 12, 14, 16, 18, 20, 22, 25, 28, 32 mm. (6) Session descriptions use language-neutral "×" notation (e.g. 3×2×0.2 m). (7) Empty prices never render 0.00 — summary grand totals say "Cost not entered" until at least one price is typed. (8) Dead DOM removed (`.mobile-sticky-footer` bar, `.global-settings-placeholder` divs); the mobile Calculate/Reset buttons are created by app-ui and wired by delegation. (9) One stylesheet of record: compiled Tailwind utilities were merged into new-style.css (marked section) and assets/app.css deleted — embed-css.mjs embeds new-style.css once at build. Total-volume mode remains volume-only (no leaves/thickness inputs), now pinned by tests.
 
 Phone-UX fixes (October 2026): the status-bar/browser-bar colour now tracks the app theme exactly (dark meta #0b1417 = the body background; manifest theme_color aligned to #f2f6f7 instead of teal). The session-table trash button asks for confirmation before deleting rows. Earthwork converter outputs (m²/dunum/olak) are visually distinct read-only fields (dashed muted style, no keyboard). Custom bar rows gained an optional note ("What are these bars for?") that flows into the result breakdown, the session description and the Summary line items. The Summary window keeps a "Print / Save as PDF" action that runs the exact same single combined document as the result card's PDF button. Orphan hidden translation spans removed; the rebar dropdown reads "One-way slab / strip" everywhere.
+
+> **Historical changelog:** the entries below describe their own revision.
+> Features they mention that no longer exist (BRC mesh, custom bars, one-way
+> slab, 40 mm default covers) were removed or changed later — the newest
+> entry (v156, first entry below) describes current behaviour.
 
 ## v53
 
@@ -297,7 +367,7 @@ behavior. sw.js → v61. All suites green (`npm test`, `test:all`, `test:ui`,
   internally, so saved flows and formulas are unchanged.
 - **Dev docs archived.** steel-audit.md, NATIVE_REVIEW_STRINGS.md,
   MOBILE_REVIEW.md, CHANGES_MOBILE_FIXES.md and formula-audit.md moved to
-  `archive/`; only README.md stays at the production root.
+  `archive/`; only README.md stays at the production root. `archive/lang-table.json` is a pre-fix snapshot kept for reference — it is outdated and not deployed.
 - Tests: new D21 suite (preset filtering, advanced toggles, Site Tools popup
   placement); boot helper retries once when the shell/nav never builds.
   `sw.js` CACHE = **v65**.
@@ -1201,6 +1271,334 @@ Root cause: on the user's mobile path, separate image FILE requests fail
   pixel-identical to the normal render (logo, 5 tiles, bottom-bar glyphs)
 
 No calculation logic changed. Test pins updated with stated reason (v117).
+
+## v156 — Fifth critique fixes: language rebuild, error-box race, float epsilons, export guard (2026-10-14)
+
+- **Language switch**: `refreshVisibleResults(force)` — a language switch
+  force-rebuilds every visible card (no stale-language results after editing
+  inputs post-calc; settings edits remain signature-guarded). `<html lang>`
+  maps Sorani `ks`→`ckb`. The RTL open chevron `rotate(90deg)` now lands
+  DOWN (was `-90` = up).
+- **Error-box race (found by formula-audit B12)**: the debounced settings
+  refresh recalculated *other* tools; their success path hid the shared
+  error box, erasing a just-shown validation error (openings-too-big)
+  within ~350 ms. All five calculators now hide the error on success only
+  outside `__langRecalc` — a background refresh never touches the error
+  box, mirroring `showError`. Pinned in calculations.test.js.
+- **Float epsilons**: `-1e-9` on cement-bag (core/blocks/bricks), glue-bag,
+  blocks/bricks-needed, stirrup, pooled-bar and steel-target ceils —
+  exact-fit quantities no longer round up a phantom unit (K6:
+  60/(0.24×0.075)×1.05 = 3500 exactly; float dust `3500.0000000000005`
+  previously ordered 3501).
+- **Concrete**: the second leaked `//` comment (inside the site-mix
+  price-trail template literal) is removed — it printed as page text;
+  ready-mix truck capacity keeps its raw text, so a typed `0`/negative
+  shows the truck-capacity error instead of a silent N/A (blank still
+  allowed); `histDetail` is always the wet volume, matching the headline.
+- **Steel**: the packer tail segment first tries existing offcut bins
+  (two 14 m pieces on 12 m stock now order 3 bars, not 4); the schedule
+  gains the lap footnote (`lapScheduleNote`, all four languages) when
+  splices are included. The SVG layer offset is clamped inside the
+  concrete border.
+- **Blocks/i18n**: the glue session cell uses the `·` separator so
+  `localizeCell` translates it on language switch; duplicate
+  `brickCalculationDetails` deleted (the bricks trail uses
+  `calculationDetails`); ku `کگ`→`کگم`, `رێژەیا`→`ڕێژەیا`; ks
+  `ژمیر`→`ژمێر` everywhere (`calculateBtn` = ژمێر بکە); mm-dimension
+  labels joined with × in en/ku/ks/ar plus synced static fallbacks;
+  openings placeholder/note via `parseFloat(toFixed(3))` (0.115 not 0.12);
+  order mini-dict ks `edit` / ku `hide` fixed. 459 keys per language.
+- **Export/security**: export documents grey out (`docReady`) until a
+  calculation exists — no silent fire at the empty concrete card; CSV
+  formula-prefix guard (`=`, `+`, `-`, `@`, tab, CR) with blob URL
+  revoked; Summary and Grand-Total PDF header fields wrap via
+  `pdfWrapLines` instead of running off A4.
+- **CSS/PWA/icons**: dark `--on-accent #04211c` (6.8:1 on `#14b8a6`; the
+  inherited white was ≈2.5:1); manifest `theme_color #edf3f5`, icons
+  `?v=156`; first-ever SW install shows no update toast
+  (`hadSWController` captured before register); steel tile and bricks nav
+  glyph redrawn in sibling style, data-URI embeds regenerated.
+- **Tests**: mobile-geometry additionally scans textareas/links, runs an
+  ks RTL pass, and taps the real visible mobile Calculate button; new
+  pins for the leak, raw truck capacity, epsilons, packer, ckb lang, force
+  refresh, CSV guard, docReady, PDF wrap, chevron/on-accent tokens, SW
+  guard and the error-box guard; the K6 pin corrected 3501→3500 (the pin
+  had recorded the float-dust bug); v122 placeholder pins updated for the
+  0.115 formatting.
+
+Verified: probe-v156 (Chromium over the onefile) 17/17; npm test;
+formula-audit 94 passed / 0 failed (twice); audit-deep, ui-nav, smoke,
+test:ui (621 PASS), mobile-geometry, viewer-guard, bricks audit/dom/live
+— all pass. sw cache → material-estimator-v156; manifest icons ?v=156.
+
+## v155 — Fourth critique fixes: schedule text leak, RTL PDF canvas, ready-mix crash, export completeness (2026-10-14)
+
+- **Critical**: the `// v154:` comment after the steel schedule's
+  `.join('')` sat *inside* the template literal and rendered as page text
+  above the table in every language/print — removed. The jsPDF canvas helper
+  set `direction` but never `textAlign`, so RTL runs right-aligned at x=2 and
+  grew off-canvas — Arabic/Kurdish PDF lines (and د.ع amounts) were blank;
+  now pinned `left`. Ready-mix with an empty/0 truck capacity left
+  `orderedReadyVolume` null and crashed on `.toFixed(2)` — the ordered m³ is
+  now computed without a capacity (only the truck count needs one) and the
+  history subtitle null-guarded. `.order-rows` could open an implicit second
+  grid column from `col-span-2` items, halving sibling rows — forced single
+  column. (Nav masks: both `-webkit-mask-image` and `mask-image` verified
+  byte-identical to the new masters in the shipped CSS — the stale-pair
+  report did not reproduce against the v154 artifacts; glyphs redrawn anyway.)
+- **Concrete**: suspended-slab edge formwork rendered twice (detail + order)
+  and shared the Summary price key `formwork` with the soffit — now rendered
+  once, with distinct `formworkEdge`/`formworkSoffit` keys. The site-mix
+  price trail showed the per-m² unit price instead of the formwork total
+  (and in volume mode) — fixed. Volume-mode history subtitles no longer read
+  the hidden element dropdown; the save handler now persists each
+  calculation's `nums` too — the subtitle was computed but never saved, so
+  it never rendered at all.
+- **Export**: WhatsApp/Copy \"This calculation\" skipped the organiser-hidden
+  headline item and grand total (hero values now included); the order-share
+  fallback could grab another tool's list (scoped to the active result, with
+  a visible-rows fallback); `navigator.clipboard` is undefined over HTTP LAN,
+  so every copy path now falls back to a textarea + `execCommand('copy')`.
+- **Steel/earthwork**: bar-too-long warning suppressed when lap splices are
+  on; wastage apportioned across cut-length groups by largest remainder
+  (per-group ceil inflated: 4+4 @5% ordered 10 instead of 9); overlong
+  pieces segment into full bars + a reusable remainder bin; stirrup cover 0
+  accepted; lap-splice details start closed (boot = New Project = Reset);
+  earthwork truck counts use the `ceil(x - 1e-9)` epsilon like concrete/steel.
+- **State/UX**: earthwork soil preset vs Reset — the +20% option now carries the
+  `selected` attribute (boot also marks it `defaultSelected`) — no false
+  reset prompt, Reset restores
+  default-selected options like `cleanOpenState`, the mode-sync listener no
+  longer receives the dispatched Event as its `fromBoot` flag (soil select
+  stuck on Custom), and `lastAutoSwell` resets to '20'. Reset of the
+  last-calculated tool falls back to another tool with a result instead of
+  stranding Summary on \"Calculate first\". Settings edits (currency,
+  wastage, bag size) refresh visible results whose inputs are untouched
+  (signature stored at calculate time); a language switch uses the same guard
+  instead of silently submitting edited inputs. Decimal-comma caret math
+  fixed (removed separators shift left, converted stay). Negative Summary
+  prices display the clamped 0. Custom currency sanitized before innerHTML.
+- **Icons**: steel tile redrawn — the v154 rib grooves severed the rods into
+  diagonal stripes; now two solid rods on the slate tile. Steel nav glyph =
+  two solid diagonal rods; bricks nav = clean inset 3-course wall.
+- **CSS/i18n**: `.contact-hint` light colour `#5a6d75` (~5.2:1, AA);
+  bottom-sheet corners survive the radius authority rule (media-split);
+  advanced-settings chevron flips in RTL. ks `readyMixRoundNote` uses م³;
+  ku/ks glue notes use مم; span placeholders مەودا/ماوە; ku `dimPlaceholderTD`
+  س/ت; duplicate `saveBtn` keys removed (ks/ar). Single-file build strips the
+  SW registration block and the stale external-CSS comment.
+- **Tests**: mobile-geometry now calculates blocks/bricks/steel/earthwork/
+  concrete-dims results at phone widths and opens Summary via the visible
+  result-actions button; new pins for the canvas align, clipboard fallback,
+  formwork keys, epsilon, packer apportionment, signature refresh.
+
+## v154 — Third critique fixes: cm labels, joint-responsive masonry, ready-mix billing, Home Instagram card (2026-10-14)
+
+- **Bugs**: custom-size placeholders (cm) now match the /100 math; bar-schedule
+  cells carry `data-label` for phones (≤640px hides thead); ready-mix Summary
+  line is always `readyMixM3` × ordered m³ (trucks shown informationally when
+  unpriced); site-mix partial subtotal includes entered formwork; an overlong
+  steel piece orders `ceil(length/shop-bar)` stock bars; `.result-actions`
+  hidden in print (both print stylesheets); currency warning covers
+  `concrete-ready-mix-cost` + saved `estimatorQuotePrices`; `#app-menu`
+  aria-hidden reset on reopen; concrete session footer colspan 7 (9 columns);
+  Instagram URL sanitizer accepts bare `instagram.com/…`; Open-Instagram
+  disabled while empty; `.contact-hint` uses `var(--muted)` (was ~2.8:1).
+- **UX**: New Project also clears `estimatorQuoteMeta` + `estimatorQuotePrices`
+  and the sheet fields; history rows show `nums.histDetail` subtitles
+  (element · size/volume/weight); masonry unit counts use the real joint
+  (thin-bed glue = 3 mm) at every thickness — the fixed 12/m² and 47/m²
+  standard-face rates are gone (blocks 40×20: 12.5 dry / ~11.6 @1 cm / ~12.2
+  glue; bricks 240×75: 55.6 dry / ~47.1 @1 cm); AAC/thermo blocks show a
+  glue-recommendation note; ready-mix What-to-order shows the ordered m³ row
+  with a round-up note; suspended slab edge formwork joins the soffit in
+  What-to-order and the Summary splits soffit/edge lines (shared price key);
+  concrete placeholders follow Height/Span labels and the element selector
+  hides in Total-Volume mode; Earthwork boots on the matching soil preset
+  (Common earth +20%) and loose volume is a What-to-order row; cement bag
+  suffix localized (`kgUnit`) with a price-kept warning (`bagPriceWarn`);
+  separate `contactMenuHeading` (no duplicate "Contact"); steel steppers
+  a result-organiser crash on results carrying a cost-scope note (the grid
+  lookup picked the note div, threw on insertInto-itself, and skipped the
+  actions-row promotion — the reason Save/Share buttons reached the printer)
+  is fixed (explicit `div.grid` lookup + contains guard); steel steppers
+  10/5/0.1; "wall thickness" wording everywhere; intro Skip button; sanity
+  units added (kg/m³, cm, m, m³) and the ready-mix band uses the live currency.
+- **Instagram (user-approved placement)**: Home-screen contact card under the
+  tip box (name + tappable handle, synced with the ☰ Menu field via
+  `refreshContactFooters`); default handle `@rezan_salih_enginner` confirmed
+  by the user (v120 spelling kept); header byline still desktop-only.
+- **Icons**: steel home tile redrawn full-bleed (two diagonal ribbed rods on
+  the slate gradient, matching the other tiles); steel + bricks bottom-nav
+  glyphs re-exported as hard-alpha masks (no blur halos).
+- **Translations**: Badini/Sorani bar/ready-mix/reset/motion fixes (شیشەک,
+  گاڤا, خولاسەیێ/پوختە, دەرگا), Arabic الحصى consistency, (cm)/(سم)
+  placeholders; new keys `contactMenuHeading`, `introSkip`,
+  `glueRecommendNote`, `kgUnit`, `bagPriceWarn`, `dimPlaceholderSpan`,
+  `readyMixRoundNote` (458/language).
+- **Tests** updated for the intentional behaviour changes (joint-responsive
+  counts, ready-mix quote shape, formwork split, colspan, placeholders,
+  dictionary count, version pins).
+
+## v153 — Critique fixes: honest copies, thousands separators, persisted settings, ready-mix totals (2026-10-14)
+
+- **Copy actually copies**: the export sheet's Copy no longer dies on an
+  undefined `showCopyToast()` (it ran outside that closure — now called via
+  `window.__showCopyToast`), and Summary / Project Copy writes to the
+  clipboard instead of opening the native share sheet (`shareTextOrCopy` is
+  copy-first, share only as a fallback). Shopping List Copy/WhatsApp fall
+  back to the visible result rows when the organiser built no order list
+  (mortar-free walls), and the organiser now always promotes at least the
+  shortest rows to a list so there is always something to send.
+- **Thousands separators**: `1,500,000` / `1,200` in price and integer fields
+  are thousands (two commas, or comma + 3 trailing digits), never 1.5 again;
+  a unit typed after the number (`100 mm`, `2.5 m³`) is stripped to the number.
+- **Settings persist**: wastage, currency and custom currency now save with
+  the cement bag size in `estimatorProjectMeta` (prices already did) — and
+  restoring the currency also restores `previousCurrency` + the custom box.
+- **Ready-mix totals**: ordered m³ and truck counts join the Project Grand
+  Total (sheet, WhatsApp and PDF); the two ready-mix Summary lines finally
+  have distinct keys (`readyMixM3` / `readyMixTrucks`) so a per-m³ price can
+  never price trucks; Summary-saved prices get a visible **Reset saved
+  summary prices** button (shown only while overrides exist); negative
+  unit prices are clamped to 0.
+- **Layout >= 640 px**: hero, actions, order list and details span the full
+  result width on two-column grids; the cost-scope note now sits under the
+  hero; the steel Number-mode preview counts un-swapped; metre steppers step
+  5 cm instead of 1 cm.
+- **Print/PDF/exports**: print opens collapsed `<details>` (trail, schedule,
+  notes); partial totals say "Subtotal (partial)" in the printed summary
+  sheet too; the RTL summary PDF no longer clips "Cost not entered";
+  WhatsApp sends only visible rows plus the contact footer; Quote WhatsApp
+  no longer prints "Grand total: Subtotal (partial):"; CSV keeps note rows
+  that have no `<strong>` label.
+- **Sanity checks cover every wizard step** (Step 1 was skipped because it
+  is never "current" on the final step) and the wastage field, while
+  intentionally-zero opening dims, unused mortar thickness and mode-hidden
+  concrete fields stay quiet.
+- **Mortar sections' HTML fixed**: a stray `</div>` in the blocks/bricks
+  mortar blocks closed the parent card early.
+- **Small bugs**: Earthwork boot no longer flips the soil select (false
+  Reset prompt); ready-mix no longer fails validation on hidden site-mix
+  fields, and its Advanced/truck fields hide by mode; dry-joint walls count
+  from the bare unit face (blocks 12.5/m², bricks 55.6/m²) instead of the
+  jointed market rates; custom block/brick sizes are typed in cm like the
+  presets; steel stock bars pack pieces first-fit across cut lengths
+  (canonical examples unchanged) and warn when a cut exceeds one shop bar;
+  the lap-splice section starts open; RTL tile corner, dark-mode sheet
+  borders, the history double-open and the menu focus race are fixed.
+- **Icons**: the steel home tile was rebuilt (bold white glyph on an even
+  slate gradient — the old one washed out over a bright corner) and the
+  steel nav glyph rebuilt crisp (solid strokes, no stray crescent);
+  masters and embedded copies updated together.
+- **Translations**: Badini/Sorani fixes (گاڤێ, هەژمارتن, پێوان, حەسو, چەو,
+  ڕاست, دەرگا, کراوەیەک, جورێ ئەندامی, م²→م², …), the Arabic purchase-list
+  heading and wall-thickness wording, and a localized "N/A" (`naLabel`).
+- **README** top sections rewritten to match the current app (zoom unlocked,
+  current settings contents, no exchange-rate / BRC / staircase claims).
+
+## v152 — Second critique fixes: reachable Summary, honest ready-mix pricing, zoom unlocked (2026-10-14)
+
+Answers the follow-up review; every claim verified in code first.
+
+- **Summary is reachable**: a Summary entry in the ☰ menu opens the summary sheet for the last calculation (before, it existed only as hidden plumbing behind Share/Export). The Summary PDF now prints contact + notes like the WhatsApp text does, and any total built from unpriced lines is labelled "Subtotal (partial)" — in the sheet, the PDF and the result hero — instead of reading as a Grand Total.
+- **Ready-mix can be priced**: a new Project-settings rate (Ready-mix concrete per m³) fills the concrete calculator; ready-mix totals price the ORDERED m³ (the Summary used to multiply the price by the truck count). The ready-mix result and calculation trail no longer show site-mix cement, mixing water, sand/aggregate lines or the site price line, and formwork-only pricing reads as a partial subtotal. Sand/aggregate "truck load" fractions (they divided by the ready-mix truck capacity) are deleted.
+- **No duplicate session rows**: re-tapping Calculate with unchanged inputs replaces the last session row instead of adding a copy, so the Project Grand Total cannot double-count. Start-a-new-project (and a back/forward-cache restore) re-applies the saved price presets like a fresh boot.
+- **Steel**: stock-bar counts to buy now include the wastage allowance (the kg figures already did). The beam/column cover field moved out of the collapsible stirrups section into the main-bars fields — calculation and preview both need it — the section preview falls back to the 25 mm field default (was 40), the slab/footing grid preview counts bars over the clear length (dimension minus cover) and draws the second grid for a 2-layer slab.
+- **Copy feedback**: the export sheet's Copy shows a "Copied" toast; before, the sheet closed silently and the label flash landed on hidden buttons.
+- **Zoom unlocked**: pinch, double-tap and keyboard zoom work again — viewport lock, gesture/touch/wheel guards and the pan-x/pan-y touch-action removed (buttons keep manipulation for delay-free taps).
+- **Concrete form + openings**: in Total-Volume mode the slab-support and column-shape prompts no longer appear; the By-Area wall thickness now feeds the openings live summary, and the dead window-area/door-area fields are gone.
+- **Wizard**: on the final step the wizard's own Review button hides — the fixed Calculate bar is the single button (two competing calculate buttons before).
+- **Money + labels**: IQD amounts read with a space after the currency sign; the result hero keeps "(partial)" in its label; the duplicate footer designer credit removed (header byline stays).
+- **Dictionary**: the swell hint states the 20% default (said 25–30%), the grand-total hint lists adhesive and earthwork too, ku/ks partial labels gained their "(ناتەواو)" qualifier, Instagram placeholders are "@your.name" in every language.
+- **Icons**: the steel tile had a stray crescent under its square and the steel nav glyph was a solid block (inverted alpha) — both regenerated from the original artwork and re-embedded.
+- **Dead code removed**: BRC mesh lines in the purchase-order/WhatsApp/PDF paths, the one-way history fallback, and the truck-load-fraction / brcMesh / oneWay dictionary keys. Dictionary 448 → 447 keys per language.
+- Test pins updated with stated reasons (zoom lock, truck-load fractions, summary-PDF partial label, dictionary count).
+
+## v151 — User critique fixes: visible Save/Share, honest counts, explicit toggles (2026-10-14)
+
+Answers a 17-point review of the shipped app; every claim was verified in code before changing anything.
+
+- **Save + Share/Export are back on every result card** (the v74 hidden-button design hid them): the result-actions row again shows a working **Save** and a **Share / Export** button that opens the unified export sheet. CSV/PDF/Summary stay as hidden plumbing the sheet dispatches to, so there is still exactly one export flow.
+- **Masonry counts follow the chosen size**: the v147 market rates (12 blocks/m², 47 bricks/m² per leaf) now apply only to the standard faces they were measured on (400×200 blocks, 240×75 Iraqi bricks). Thermo/AAC 600 mm blocks, Roman/hollow bricks and custom sizes count from the actual unit face including the joint — the same joint-based count the mortar already used.
+- **Steel lap splices need an explicit tick**: opening the "Lap splices" section no longer adds steel by itself; the new *Include lap splices* checkbox (factor field hidden until ticked) controls it.
+- **Concrete: Site mix vs Ready-mix delivery toggle.** Site mix orders bags/sand/aggregate; Ready-mix orders mixer trucks only, with the ratio block hidden (the plant designs the mix) and project totals no longer counting un-ordered site materials. Sand/aggregate load fractions now divide by the same truck-capacity input the ready-mix row uses (no more "4 m³ truck" beside an 8 m³ truck). **Custom ratio** became the fourth grade option — the second, unlabeled dropdown is gone. Suspended-slab soffit formwork is now an order row, not buried in details.
+- **Blocks/Bricks mode is one 3-option segmented switch** (Dimensions | By Area (m²) | Direct (m³)) replacing the two checkboxes that acted like radios. **Wall Width → Wall Thickness** with a T placeholder.
+- **Blocks joint type is a single dropdown** (Cement mortar / Thin-bed adhesive / No mortar) — unchecking mortar no longer hides the glue option.
+- **Earthwork**: truck presets moved directly under Truck Capacity; default swell is now 20% (Common earth preset, select stays in sync); the `?` hint shows swell or compaction text to match the active mode.
+- **Steel preview** no longer invents a 300×500 / 2-Ø12 (or 3×2 m) example — it stays hidden until dimensions are typed. **Steel icons** regenerated: the tile band no longer washes out to white, and the nav glyph is padded so nothing clips.
+- **Currency switch warns** when prices are entered (numbers are kept, never converted — declining restores the old currency). The **Shopping list** export pill gained **Copy**, and *This calculation* WhatsApp now sends the full result instead of duplicating the order list.
+- **Contact starts empty**: the prefilled Instagram handle is no longer stamped on documents — type your own once in the ☰ Menu (editable, clearing hides the footer again). **Guide text** now matches the wizard ("Move through the steps with Next…", no Steel-only "Fill typical values" claim). The cement price label shows the selected bag size, and the openings hint says block/brick correctly per tool.
+
+## v150 — Deep-audit cleanup: duplicate-ID bug fix + proven-dead removals (2026-10-14)
+
+Found by a fresh full audit (user: "check again and look deeper"):
+- BUG FIX: the Concrete circular-column inputs reused the Steel column
+  ids (column-height / column-diameter, since v143). getElementById
+  returned the Concrete field, so Steel -> Column calculations read the
+  hidden Concrete inputs and always failed validation. Renamed to
+  concrete-column-diameter / concrete-column-height (labels + reads).
+  Old history entries saved under the concrete tab's old ids simply no
+  longer restore those two fields; steel entries are unaffected.
+- Deleted 7 dictionary keys x4 languages with zero shipped references:
+  saveToHistory, netWallArea, barsAlongLength, barsAlongWidth,
+  weightAlongLength, weightAlongWidth, singleStirrupLength (436 base
+  keys; look-alikes such as saveToHistoryTitle are live and untouched).
+- Deleted dead CSS: the metric-card block left behind by v149 A9,
+  the custom-bars rows (feature deleted in v148), .limit-warning
+  (displays removed in v139/v140), and the unused .border-gray-600
+  selector. Removed the unused i-git-commit-horizontal SVG symbol,
+  the unread data-slide attributes, and the window.__loadCalc /
+  window.closeExport aliases (assigned once, read nowhere).
+- icons/*.png are no longer shipped or precached (128 KB): tiles and
+  nav glyphs have been embedded data URIs since v117; the PNG masters
+  stay in the workspace icons/ folder only.
+- CSS rebuilt after the JS build, dropping 20 stale generated
+  utilities. sw/manifest -> v150. Pins updated with v150 reasons.
+
+## v149 — Friendliness pass: advanced settings, partial subtotal, plain wording, removals (2026-10-14)
+
+Per the user ("do A1, A5, A7, A8, A9, A10") from the audit:
+- A1: expert fields (dry-volume factor, cement density) now sit inside a
+  collapsed "Advanced settings" details in Concrete/Blocks/Bricks Step 2.
+  Truck capacity stays visible (v142 feature). Defaults unchanged.
+- A5: entering some (not all) prices now shows a partial subtotal of the
+  entered lines instead of only "Cost not entered". Grand total, session
+  rows and documents keep complete-only semantics.
+- A7: plain wording — "Leaves in the wall" -> "Wall layers"; dry-factor
+  labels lose "(estimate)"/"dry-volume" jargon; mix ratio "by loose
+  volume" -> "by volume" (all four languages, minimal edits).
+- A8: custom-ratio and dry-factor disclaimer notes deleted (elements +
+  keys). Grade notes, wall-gap/hollow/steel/earthwork notes kept.
+- A9: drawer metric cards removed (active tool / session items /
+  default wastage) with their JS; Grand Total still opens from the menu
+  Grand Total button.
+- A10: USD<->IQD price conversion removed (exchange-rate field, convert
+  code, note). Currency symbol choice incl. custom symbol kept; prices
+  are no longer rescaled on currency switch.
+11 dead dictionary keys removed (443 keys). Pins updated with stated
+reasons; sw/manifest -> v149.
+
+## v148 — Audit cleanup: dead keys, dead observer trail, test leftovers (2026-10-14)
+
+Per the user ("delete all B"): everything the audit flagged as
+unnecessary/dead removed, with no visible change except Earthwork's
+result trail now built by its own handler (same text, byte-identical):
+- B1: 61 unused dictionary keys removed from all four languages
+  (513 -> 452 keys): leftovers of the removed stairs, BRC mesh,
+  custom bar rows and crank features, dormant warning strings, and
+  labels nothing references any more.
+- B2: the app.src.js MutationObserver "mode trail" deleted. It never
+  rendered for Concrete/Blocks/Bricks (their handlers' own details
+  pre-empt it) and only ever showed for Earthwork; Earthwork's trail
+  text now comes from calc-earthwork.src.js. Keys only the observer
+  used were removed with it (counted in B1).
+- B3: leftover probe/edge test scripts and a stray screenshot deleted
+  from tests/ (battery files unchanged; bricks-dom/live checks kept —
+  they are wired in package.json scripts).
+
+Pins updated with stated reasons: dictionary key count, the v147 ks
+trail-note wording fragment (key deleted), sw/manifest -> v148.
 
 ## v147 — Masonry counts reset to the standard market rates (2026-10-14)
 

@@ -11,8 +11,10 @@
   var body = doc.body;
 
   var WIZARDS = [];
-  // Material ids double as icon asset names: ./icons/mat-<id>.png (home tiles)
-  // and ./icons/nav-<id>.png (white glyph mask tinted with currentColor).
+  // Material ids double as glyph names: nav glyphs are CSS mask-image data
+  // URIs (.bn-glyph-<id> in new-style.css) and home-tile art is embedded
+  // data URIs in index.html. The PNG masters live in workspace icons/ only
+  // (v150: no longer shipped in the release or precached).
   var TOOLS = [
     { id: 'concrete',  icon: 'concrete',  key: 'tabConcrete'  },
     { id: 'blocks',    icon: 'blocks',    key: 'tabBlocks'    },
@@ -136,10 +138,15 @@
           // both separators present: the later one is the decimal point
           if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
           else s = s.replace(/,/g, '');
+        } else if ((s.match(/,/g) || []).length >= 2 || /,\d{3}$/.test(s)) {
+          // v153: thousands separators (1,500,000 / 1,200) — never a decimal comma
+          s = s.replace(/,/g, '');
         } else {
           s = s.replace(',', '.').replace(/,/g, '');
         }
       }
+      /* v153: drop a unit typed after the number ("100 mm", "2.5 m³", "20 cm") */
+      s = s.replace(/(mm|cm|m2|m3|m²|m³|kg|litres?|liters?|bags?|ltr|l)\s*$/i, '');
       return s.replace(/[^\d.-]/g, '');
     }
     window.__normalizeNumText = normalizeNumText;
@@ -152,7 +159,11 @@
       var commasBefore = (v.slice(0, pos).match(/[,\u066B]/g) || []).length;
       var nv = normalizeNumText(v);
       el.value = nv;
-      var np = Math.min(pos + commasBefore, nv.length);
+      // v155: a comma converted to '.' keeps the caret; commas REMOVED (thousands groups, second separator) and stripped spaces shift it left (was: +commasBefore jumped it right)
+      var sFlat = v.replace(/\s/g, '');
+      var commasRemoved = ((sFlat.match(/,/g) || []).length >= 2 || /,\d{3}$/.test(sFlat) || (sFlat.indexOf(',') !== -1 && sFlat.indexOf('.') !== -1 && sFlat.lastIndexOf('.') > sFlat.lastIndexOf(','))) ? commasBefore : 0;
+      var removedBefore = (v.slice(0, pos).match(/[\s\u066C]/g) || []).length + commasRemoved;
+      var np = Math.max(0, Math.min(pos - removedBefore, nv.length));
       try { el.setSelectionRange(np, np); } catch (_) {}
     });
   })(document);
@@ -189,6 +200,9 @@
 
       var step = parseFloat(input.getAttribute('step'));
       if (!isFinite(step) || step <= 0) step = (input.getAttribute('step') || '').indexOf('.') >= 0 ? 0.01 : 1;
+      /* v153: metre dimension fields step 5 cm — 1 cm taps made typing 3 m take hundreds of taps */
+      var saneSpec = (input.getAttribute('data-sane') || '').split(':');
+      if (saneSpec[2] === 'm' && step < 0.05) step = 0.05;
       var min = input.hasAttribute('min') ? parseFloat(input.getAttribute('min')) : -Infinity;
       var max = input.hasAttribute('max') ? parseFloat(input.getAttribute('max')) : Infinity;
 
@@ -360,6 +374,12 @@
       next.textContent = current === stepEls.length - 1
         ? (t('reviewStep', 'Review & calculate'))
         : (t('nextStep', 'Next'));
+      /* v152: on the final step the fixed action bar IS the Calculate button —
+         the wizard's own Review button beside it read as two competing
+         calculate buttons. Hide the wizard one (label kept for a11y/tests). */
+      var isFinalStep = current === stepEls.length - 1;
+      next.style.display = isFinalStep ? 'none' : '';
+      nav.style.display = (current === 0 && isFinalStep) ? 'none' : '';
       if (typeof window.lucide !== 'undefined') window.lucide.createIcons();
       syncActionBar();
     }
@@ -461,15 +481,15 @@
     var items = Array.prototype.slice.call(card.querySelectorAll('.result-item'));
     if (!items.length) return;
 
-    var grid = card.querySelector('.result-content > div');
+    var grid = card.querySelector('.result-content > div.grid') || card.querySelector('.result-content > div:not(.result-scope-note)'); // v154: a scope-note div may precede the grid — picking it made insertBefore(note into itself) throw, aborting the actions promotion (buttons then printed!)
     if (!grid) return;
 
     var totalEl = card.querySelector('.total-cost-print strong');
     var totalTxt = totalEl ? totalEl.textContent.trim() : '';
     // "Grand Total (Estimated) $12.34"  ->  label / currency / amount
-    var tm = /^(.*?\))\s*([^\s\d]+(?:\s[^\s\d]+)*?)\s*([\d][\d,\.]*)\s*$/.exec(totalTxt) || /^(.*?)\s*([^\s\d]+?)\s*([\d][\d,\.]*)\s*$/.exec(totalTxt); // v131: the cost label ends at its parenthetical in all 4 languages, so a spaced custom currency ("EUR €") stays in the currency slot
+    var tm = /^(.*?\))[\s:]*([^\s\d]+(?:\s[^\s\d]+)*?)\s*([\d][\d,\.]*)\s*$/.exec(totalTxt) || /^(.*?)[\s:]+([^\s\d]+?)\s*([\d][\d,\.]*)\s*$/.exec(totalTxt); // v131: the cost label ends at its parenthetical in all 4 languages, so a spaced custom currency ("EUR €") stays in the currency slot
     var money = tm ? tm[2] + ' ' + tm[3] : '';
-    var costLabel = tm ? tm[1].replace(/\s*\([^)]*\)/g, '').trim() : '';
+    var costLabel = tm ? tm[1].replace(/[:\s]+$/, '') /* v152: keep (partial); only a trailing colon goes */.trim() : '';
 
     // Headline = the single number the user came for. Each tool reports in a
     // different shape, so the pick is per-tool rather than one guessed rule.
@@ -509,10 +529,10 @@
     if (!money && isMoneyItem && lastItem !== head) {
       var rawLast = rawValue(lastItem);
       var lmStrong = lastItem.querySelector('strong') ? lastItem.querySelector('strong').textContent.trim() : '';
-      var lm = /^(.*?\))\s*([^\s\d]+(?:\s[^\s\d]+)*?)\s*([\d][\d,\.]*)\s*$/.exec(rawLast); // v131: label-with-parenthetical first (see tm above)
+      var lm = /^(.*?\))[\s:]*([^\s\d]+(?:\s[^\s\d]+)*?)\s*([\d][\d,\.]*)\s*$/.exec(rawLast); // v131: label-with-parenthetical first (see tm above)
       if (lm) {
         money = lm[2] + ' ' + lm[3];
-        costLabel = (lm[1] || lmStrong).replace(/\s*\([^)]*\)/g, '').trim();
+        costLabel = (lm[1] || lmStrong).replace(/[:\s]+$/, '') /* v152: keep (partial); only a trailing colon goes */.trim();
       } else if (lmStrong && rawLast.indexOf(lmStrong) !== 0) {
         // v131: rawValue stripped the label, so everything before the
         // trailing amount is the currency — spaces included ("EUR €").
@@ -520,14 +540,14 @@
         var lmCur = lmAmt ? rawLast.slice(0, lmAmt.index).trim() : '';
         if (lmAmt && lmCur) {
           money = lmCur + ' ' + lmAmt[1];
-          costLabel = lmStrong.replace(/\s*\([^)]*\)/g, '').trim();
+          costLabel = lmStrong.replace(/[:\s]+$/, '') /* v152: keep (partial); only a trailing colon goes */.trim();
         }
       }
       if (!money) {
-        var lmLegacy = /^(.*?)\s*([^\s\d]+?)\s*([\d][\d,\.]*)\s*$/.exec(rawLast);
+        var lmLegacy = /^(.*?)[\s:]+([^\s\d]+?)\s*([\d][\d,\.]*)\s*$/.exec(rawLast);
         if (lmLegacy) {
           money = lmLegacy[2] + ' ' + lmLegacy[3];
-          costLabel = (lmLegacy[1] || lmStrong).replace(/\s*\([^)]*\)/g, '').trim();
+          costLabel = (lmLegacy[1] || lmStrong).replace(/[:\s]+$/, '') /* v152: keep (partial); only a trailing colon goes */.trim();
         }
       }
     }
@@ -551,6 +571,11 @@
       hero.querySelector('.rh-cost strong').textContent = money;
     }
     grid.insertBefore(hero, grid.firstChild);
+    // v153: cost-scope note(s) baked above the grid belong UNDER the hero.
+    var scopeAnchor = hero;
+    Array.prototype.forEach.call(card.querySelectorAll('.result-scope-note'), function (n) {
+      if (n.parentElement !== grid && n !== grid && !n.contains(grid)) { grid.insertBefore(n, scopeAnchor.nextSibling); scopeAnchor = n; } // v154: never insert a node into itself/its descendant
+    });
 
     // Promote the save / CSV / print buttons out of the header into their own row.
     var header = card.querySelector('.result-card > .flex, .result-card > div');
@@ -606,8 +631,8 @@
   // export (which enumerates .result-item) keeps working exactly as before.
   var RESULT_STRINGS = {
     en: { order: 'What to order', more: 'See details', share: 'Share list', copied: 'Copied ✓', listTitle: 'Order list', edit: 'Edit inputs', hide: 'Hide inputs' },
-    ku: { order: 'لیستا کڕینێ', more: 'هویرکارییان ببینە', share: 'لیستێ هاوبەش بکە', copied: 'هاتە کۆپیکرن ✓', listTitle: 'لیستا کڕینێ', edit: 'دەستکاریا تێخستنان', hide: 'ڤەشارتن' },
-    ks: { order: 'لیستی کڕین', more: 'وردەکاری ببینە', share: 'هاوبەشکردنی لیست', copied: 'کۆپی کرا ✓', listTitle: 'لیستی کڕین', edit: 'دەستکاری تێکردنەکان', hide: 'شاردنەوە' },
+    ku: { order: 'لیستا کڕینێ', more: 'هویرکارییان ببینە', share: 'لیستێ هاوبەش بکە', copied: 'هاتە کۆپیکرن ✓', listTitle: 'لیستا کڕینێ', edit: 'دەستکاریا تێخستنان', hide: 'ڤەشارتنا تێخستنان' },
+    ks: { order: 'لیستی کڕین', more: 'وردەکاری ببینە', share: 'هاوبەشکردنی لیست', copied: 'کۆپی کرا ✓', listTitle: 'لیستی کڕین', edit: 'دەستکاری تێخستنەکان', hide: 'شاردنەوە' },
     ar: { order: 'قائمة الشراء', more: 'عرض التفاصيل', share: 'مشاركة القائمة', copied: 'تم النسخ ✓', listTitle: 'قائمة الشراء', edit: 'تعديل المدخلات', hide: 'إخفاء المدخلات' }
   };
   function resultStrings() {
@@ -650,6 +675,16 @@
       if (/before wast/i.test(lbl) || it.querySelector('details.calculation-trail') || it.textContent.trim().length > 140) { more.push(it); return; }
       if (order.length < 6) order.push(it); else more.push(it);
     });
+    if (!order.length) {
+      // v153: no order-kind rows (mortar-free walls, notes-only results) still
+      // needs a shopping list — promote the shortest visible non-cost rows so
+      // Shopping List Copy/WhatsApp never silently no-op.
+      var visibleShort = items.filter(function (it) { return it.style.display !== 'none' && it.getAttribute('data-kind') !== 'cost' && !isCostItem(it); });
+      visibleShort.sort(function (a, b) { return a.textContent.trim().length - b.textContent.trim().length; });
+      visibleShort.slice(0, 3).forEach(function (it) { order.push(it); });
+      for (var vi = more.length - 1; vi >= 0; vi--) { if (order.indexOf(more[vi]) > -1) more.splice(vi, 1); }
+      order.sort(function (a, b) { return items.indexOf(a) - items.indexOf(b); });
+    }
     if (!order.length) return;
     var grid = order[0].parentElement;
     if (!grid) return;
@@ -710,6 +745,7 @@
       var text = buildOrderText();
       var done = function () { shareBtn.textContent = strings.copied; setTimeout(function () { shareBtn.textContent = strings.share; }, 1600); };
       if (navigator.share) navigator.share({ text: text }).catch(function () {});
+      else if (window.__copyTextCompat) window.__copyTextCompat(text).then(function (okFlag) { if (okFlag) done(); }, function () {}); // v155: execCommand fallback for insecure origins
       else if (navigator.clipboard) navigator.clipboard.writeText(text).then(done).catch(function () {});
       if (navigator.vibrate) navigator.vibrate(20);
     });
@@ -721,7 +757,7 @@
       var barsNote = doc.createElement('p');
       barsNote.className = 'order-note';
       barsNote.setAttribute('data-lang', 'orderBarsNote');
-      barsNote.textContent = t('orderBarsNote', 'Yards sell steel as standard 12 m commercial bars — the counts above are bars to order.');
+      barsNote.innerHTML = t('orderBarsNote', 'Yards sell steel as standard 12 m commercial bars — the counts above are bars to order.').replace(/(\d+(?:\.\d+)?\s*m)\b/, '<bdi dir="ltr">$1</bdi>'); // v153: keep "12 m" LTR inside RTL sentences
       rows.appendChild(barsNote);
     }
 
@@ -879,6 +915,7 @@
         if (soilSel && soilSel.value !== swellEl.value) soilSel.value = '';
       });
     }
+    if (soilSel && swellEl && soilSel.value === '' && swellEl.value === '20') { soilSel.value = '20'; swellEl.dataset.presetFilled = '1'; Array.prototype.forEach.call(soilSel.options, function (o) { o.defaultSelected = (o.value === '20'); }); } // v154+v155: boot swell 20% shows as Common earth/gravel +20% (not Custom) AND becomes the default-selected option, so Reset's dirty-check does not false-prompt on an untouched form
     var syncSoilPicks = function () {
       var back = doc.querySelector('input[name="earthwork-mode"][value="backfill"]');
       var picks = doc.getElementById('earthwork-soil-picks');
@@ -957,8 +994,9 @@
     }
     function beamSectionSVG(pre) {
       pre = pre || 'beam';
-      var w = specNum(pre + '-width-dim') || 300, d = specNum(pre + '-depth-dim') || 500;
-      var cover = specNum(pre + '-cover') || 40;
+      var w = specNum(pre + '-width-dim'), d = specNum(pre + '-depth-dim');
+      if (!w || !d) return ''; // v151: no fake example section before dimensions are typed
+      var cover = specNum(pre + '-cover') || 25; // v152: match the field default (cover is a main-bars field now, always visible)
       var bars = Math.max(2, Math.round(specNum(pre + '-bars') || 2));
       var dia = specNum(pre + '-diameter') || 12;
       var stirrups = (doc.getElementById(pre + '-include-stirrups') || {}).checked;
@@ -1003,7 +1041,8 @@
       // mode the diagram now reads number-len / number-wid instead of the
       // hidden spacing fields (user report).
       var pre = kind === 'slab' ? 'slab' : 'footing';
-      var Lm = specNum(pre + '-length') || 3, Wm = specNum(pre + '-width') || 2;
+      var Lm = specNum(pre + '-length'), Wm = specNum(pre + '-width');
+      if (!Lm || !Wm) return ''; // v151: no fake 3x2 m example before dimensions are typed
       var L = Lm * 1000, W = Wm * 1000;          // mm, like the spacing fields
       var dL = specNum(pre + '-diameter-len') || 12, dW = specNum(pre + '-diameter-wid') || 12;
       var spacingMode = true;
@@ -1012,20 +1051,21 @@
         if (chk && chk.value === 'number') spacingMode = false;
       } catch (e) {}
       var nVert, nHorz, labelTop, labelBottom;
+      var coverMm = specNum(pre + '-cover'); // v152: mirror the calc — counts run over the CLEAR length (dimension minus cover at both faces)
       var i, n;
       if (spacingMode) {
         var spL = specNum(pre + '-spacing-len') || 150, spW = specNum(pre + '-spacing-wid') || 150;
         // vertical lines run along the width → widthwise bars, distributed
         // along the length at spacing-wid; horizontal lines = lengthwise
         // bars, distributed along the width at spacing-len (same as calc).
-        nVert = Math.min(24, Math.max(1, Math.ceil(L / spW) + 1));
-        nHorz = Math.min(24, Math.max(1, Math.ceil(W / spL) + 1));
+        nVert = Math.min(24, Math.max(1, Math.ceil((L - 2 * coverMm) / spW - 1e-9) + 1)); // v152: clear-length counts like the calc
+        nHorz = Math.min(24, Math.max(1, Math.ceil((W - 2 * coverMm) / spL - 1e-9) + 1));
         labelTop = '\u00d8' + dL + ' @ ' + spL + ' mm';
         labelBottom = '\u00d8' + dW + ' @ ' + spW + ' mm';
       } else {
         var numL = Math.max(1, Math.round(specNum(pre + '-number-len') || 1));
         var numW = Math.max(1, Math.round(specNum(pre + '-number-wid') || 1));
-        nVert = Math.min(24, numL); nHorz = Math.min(24, numW);
+        nVert = Math.min(24, numW); nHorz = Math.min(24, numL); // v153: vertical lines are the WIDTHWISE bars (their count runs along the length) — number-wid; horizontal lines are lengthwise — number-len (labels already matched this)
         labelTop = numL + '-\u00d8' + dL;
         labelBottom = numW + '-\u00d8' + dW;
       }
@@ -1035,15 +1075,27 @@
       var x0 = 160 - rw / 2, y0 = 30 + (boxH - rh) / 2;
       var out = svgOpen('rebar grid');
       out += '<rect x="' + x0 + '" y="' + y0 + '" width="' + rw + '" height="' + rh + '" rx="3" class="spec-concrete"></rect>';
-      n = nVert;
-      for (i = 1; i <= n; i++) {
-        var gx = x0 + rw * i / (n + 1);
-        out += '<line x1="' + gx + '" y1="' + (y0 + 2) + '" x2="' + gx + '" y2="' + (y0 + rh - 2) + '" class="spec-bar-line"></line>';
-      }
-      n = nHorz;
-      for (i = 1; i <= n; i++) {
-        var gy = y0 + rh * i / (n + 1);
-        out += '<line x1="' + (x0 + 2) + '" y1="' + gy + '" x2="' + (x0 + rw - 2) + '" y2="' + gy + '" class="spec-bar-line alt"></line>';
+      /* v152: bars sit inside the cover inset (real run lengths are clear of
+         the cover) and a 2-layer slab draws the same grid again on top,
+         offset — the preview used to ignore both. */
+      var covPxX = Math.min(L > 0 ? rw * coverMm / L : 0, rw * 0.3);
+      var covPxY = Math.min(W > 0 ? rh * coverMm / W : 0, rh * 0.3);
+      var layerCount = kind === 'slab' ? Math.round(specNum('slab-layers') || 1) : 1;
+      var offX = Math.min(4, covPxX > 0 ? covPxX : rw * 0.05), offY = Math.min(4, covPxY > 0 ? covPxY : rh * 0.05); // v156: layer offset clamped to the cover inset so layer 2 never leaves the concrete border on small aspects
+      var lay, dx, dy;
+      for (lay = 0; lay < layerCount; lay++) {
+        dx = lay * offX; dy = lay * offY;
+        var op = lay > 0 ? ' opacity="0.55"' : '';
+        n = nVert;
+        for (i = 1; i <= n; i++) {
+          var gx = x0 + covPxX + (rw - 2 * covPxX) * i / (n + 1) + dx;
+          out += '<line x1="' + gx + '" y1="' + (y0 + covPxY + dy) + '" x2="' + gx + '" y2="' + (y0 + rh - covPxY + dy) + '" class="spec-bar-line"' + op + '></line>';
+        }
+        n = nHorz;
+        for (i = 1; i <= n; i++) {
+          var gy = y0 + covPxY + (rh - 2 * covPxY) * i / (n + 1) + dy;
+          out += '<line x1="' + (x0 + covPxX + dx) + '" y1="' + gy + '" x2="' + (x0 + rw - covPxX + dx) + '" y2="' + gy + '" class="spec-bar-line alt"' + op + '></line>';
+        }
       }
       out += specText(160, 16, labelTop);
       out += specText(160, 182, labelBottom);
@@ -1057,6 +1109,7 @@
         // v114: custom/BRC previews were deleted with their elements.
         if (kind === 'beam' || kind === 'column') steelBox.innerHTML = beamSectionSVG(kind);
         else steelBox.innerHTML = gridPlanSVG();
+        steelBox.style.display = steelBox.innerHTML ? '' : 'none'; // v151: hide the empty preview box entirely
       }
     }
     var drawQueued = false;

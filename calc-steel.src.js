@@ -44,8 +44,9 @@ window.__calcHandlers.steel = function (ctx) {
   if (!Number.isInteger(memberQuantity) || memberQuantity < 1) { showError(T.errRequiredFields); return; }
   if (costPerKg !== null && (!Number.isFinite(costPerKg) || costPerKg < 0)) { showError(T.errRequiredFields); return; }
 
-  // Lap splices are enabled by opening the collapsed "Lap splices" details.
-  const includeLap = !!document.getElementById('steel-lap-details')?.open;
+  // v151: lap splices are added ONLY when the explicit checkbox is ticked —
+  // merely opening the advanced section must never change the steel weight.
+  const includeLap = !!document.getElementById('steel-include-lap')?.checked;
   const standardBarLength = parseFloat(document.getElementById('steel-standard-bar-length').value);
   const lapSpliceFactor = parseFloat(document.getElementById('steel-lap-splice-factor').value);
 
@@ -148,11 +149,11 @@ window.__calcHandlers.steel = function (ctx) {
 
     breakdownRows.push({
       label: `${T.lengthwiseBars} (<bdi dir="ltr">Ø${diameterLen}mm</bdi>)`,
-      value: `${formatQty(barsAlongLength)} ${unitOf(barsAlongLength, T.barUnitOne, T.barsLabel)} · ${formatQty(weightAlongLength)} kg${wasteNote}`
+      value: `${formatQty(barsAlongLength)} ${unitOf(barsAlongLength, T.barUnitOne, T.barsLabel)} · ${formatQty(weightAlongLength)} ${T.kgUnit}${wasteNote}`
     });
     breakdownRows.push({
       label: `${T.widthwiseBars} (<bdi dir="ltr">Ø${diameterWid}mm</bdi>)`,
-      value: `${formatQty(barsAlongWidth)} ${unitOf(barsAlongWidth, T.barUnitOne, T.barsLabel)} · ${formatQty(weightAlongWidth)} kg${wasteNote}`
+      value: `${formatQty(barsAlongWidth)} ${unitOf(barsAlongWidth, T.barUnitOne, T.barsLabel)} · ${formatQty(weightAlongWidth)} ${T.kgUnit}${wasteNote}`
     });
     scheduleRows.push({ dia: diameterLen, shape: T.shapeStraight, count: barsAlongLength, cut: runLen, total: lenLapResult.totalLength });
     scheduleRows.push({ dia: diameterWid, shape: T.shapeStraight, count: barsAlongWidth, cut: runWid, total: widLapResult.totalLength });
@@ -189,7 +190,7 @@ window.__calcHandlers.steel = function (ctx) {
     addDiameter(diameter, lapResult.totalLength * memberQuantity);
     breakdownRows.push({
       label: `${T.mainBarDetails} (<bdi dir="ltr">Ø${diameter}mm</bdi>)`,
-      value: `${formatQty(numBars)} ${unitOf(numBars, T.barUnitOne, T.barsLabel)} · ${formatQty(mainWeight)} kg${wasteNote}`
+      value: `${formatQty(numBars)} ${unitOf(numBars, T.barUnitOne, T.barsLabel)} · ${formatQty(mainWeight)} ${T.kgUnit}${wasteNote}`
     });
     scheduleRows.push({ dia: diameter, shape: T.shapeStraight, count: numBars, cut: runLen, total: lapResult.totalLength });
 
@@ -202,18 +203,18 @@ window.__calcHandlers.steel = function (ctx) {
       const stirrupSpacing = parseFloat(document.getElementById(`${selectedElement}-stirrup-spacing`).value);
       const stirrupDiameter = parseFloat(document.getElementById(`${selectedElement}-stirrup-diameter`).value);
 
-      if ([elWidth, elDepth, cover, stirrupSpacing, stirrupDiameter].some(v => !Number.isFinite(v) || v <= 0) || elWidth <= 2 * cover + stirrupDiameter || elDepth <= 2 * cover + stirrupDiameter) {
+      if ([elWidth, elDepth, stirrupSpacing, stirrupDiameter].some(v => !Number.isFinite(v) || v <= 0) || !Number.isFinite(cover) || cover < 0 || elWidth <= 2 * cover + stirrupDiameter || elDepth <= 2 * cover + stirrupDiameter) { // v155: stirrup cover may be 0, like main-bar cover (>= 0)
         showError(T.errStirrups);
         return;
       }
       const singleStirrupLength = (2 * (elWidth - 2 * cover) + 2 * (elDepth - 2 * cover) + 2 * (10 * stirrupDiameter)) / 1000;
-      const numStirrups = Math.ceil((length * 1000) / stirrupSpacing) + 1;
+      const numStirrups = Math.ceil((length * 1000) / stirrupSpacing - 1e-9) + 1; // v156 float epsilon
       const stirrupTotalLength = numStirrups * singleStirrupLength;
       stirrupWeight = stirrupTotalLength * weightPerMeter(stirrupDiameter) * wastageFactor;
       addDiameter(stirrupDiameter, stirrupTotalLength * memberQuantity);
       breakdownRows.push({
         label: `${T.stirrupDetails} (<bdi dir="ltr">Ø${stirrupDiameter}mm</bdi>)`,
-        value: `${formatQty(numStirrups)} ${unitOf(numStirrups, T.barUnitOne, T.barsLabel)} · ${formatQty(stirrupWeight)} kg${wasteNote} · ${T.schedCutLen.split('(')[0].trim()} ${singleStirrupLength.toFixed(2)} m (2×10d)`
+        value: `${formatQty(numStirrups)} ${unitOf(numStirrups, T.barUnitOne, T.barsLabel)} · ${formatQty(stirrupWeight)} ${T.kgUnit}${wasteNote} · ${T.schedCutLen.split('(')[0].trim()} ${singleStirrupLength.toFixed(2)} m (2×10d)`
       });
       scheduleRows.push({
         dia: stirrupDiameter,
@@ -240,7 +241,7 @@ window.__calcHandlers.steel = function (ctx) {
      total 22. (Lap-spliced runs keep the pooled-metres estimate.) */
   const stockBarsByDia = {};
   {
-    const pooledBars = d => Math.ceil(byDiameter[d] / standardBarLength);
+    const pooledBars = d => Math.ceil((byDiameter[d] * wastageFactor) / standardBarLength - 1e-9); // v156 float epsilon // v152: stock counts include the wastage allowance (weights already did)
     if (includeLap && results.totalSplices > 0) {
       Object.keys(byDiameter).forEach(d => { stockBarsByDia[d] = pooledBars(d); });
     } else {
@@ -256,13 +257,32 @@ window.__calcHandlers.steel = function (ctx) {
       Object.keys(byDiameter).forEach(d => {
         const diaGroups = cutGroups[d];
         if (!diaGroups) { stockBarsByDia[d] = pooledBars(d); return; }
-        let stocks = 0;
-        Object.keys(diaGroups).forEach(k => {
-          const g = diaGroups[k];
-          const perStock = Math.floor((standardBarLength + 1e-9) / g.cut);
-          stocks += perStock > 0 ? Math.ceil(g.count / perStock) : Math.ceil(g.total / standardBarLength);
+        /* v153: pack ALL pieces of this diameter together (first-fit
+           decreasing) instead of ceiling each cut-length group separately —
+           remainders of different cut lengths now share a stock bar, so the
+           count stops jumping. Canonical single-group examples unchanged:
+           21 x 5.95 m -> 11 stocks, 31 x 3.95 m -> 11 stocks. */
+        const pieces = [];
+        { // v155: wastage apportioned across cut-length groups by largest remainder (was: ceil per group — 4+4 pieces at 5% ordered 5+5=10 instead of 9)
+          const groups = Object.keys(diaGroups).map(k => diaGroups[k]);
+          const target = Math.ceil(groups.reduce((sum, g) => sum + g.count, 0) * wastageFactor - 1e-9); // v156 float epsilon
+          groups.forEach(g => { const exact = g.count * wastageFactor; g._n = Math.floor(exact); g._rem = exact - g._n; });
+          let deficit = target - groups.reduce((sum, g) => sum + g._n, 0);
+          groups.sort((a, b) => b._rem - a._rem).forEach(g => { if (deficit > 0) { g._n += 1; deficit -= 1; } });
+          groups.forEach(g => { for (let i = 0; i < g._n; i++) pieces.push(g.cut); });
+        }
+        if (pieces.length > 20000) { stockBarsByDia[d] = pooledBars(d); return; } // pathological counts: pooled estimate
+        pieces.sort((a, b) => b - a);
+        const bins = [];
+        pieces.forEach(p => {
+          if (p > standardBarLength) { const fullBars = Math.floor(p / standardBarLength); const rem = p - fullBars * standardBarLength; for (let k = 0; k < fullBars; k++) bins.push(standardBarLength); if (rem > 1e-9) { let placedRem = false; for (let i = 0; i < bins.length; i++) { if (bins[i] + rem <= standardBarLength + 1e-9) { bins[i] += rem; placedRem = true; break; } } if (!placedRem) bins.push(rem); } return; } // v154+v155: an overlong piece must ORDER enough shop bars to make it (was 1: a 15 m piece ordered a single 12 m bar); full bars are spent, the last segment's offcut stays reusable by shorter pieces // v156: the tail segment FIRST tries an existing offcut bin (two 14 m pieces on 12 m stock order 3 bars, not 4)
+          let placed = false;
+          for (let i = 0; i < bins.length; i++) {
+            if (bins[i] + p <= standardBarLength + 1e-9) { bins[i] += p; placed = true; break; }
+          }
+          if (!placed) bins.push(p);
         });
-        stockBarsByDia[d] = stocks;
+        stockBarsByDia[d] = bins.length;
       });
     }
   }
@@ -274,13 +294,13 @@ window.__calcHandlers.steel = function (ctx) {
     };
   });
   lastCalcData.steel = {
-    nums: { weightKg: results.totalWeight, byDiameter: steelNumsByDia },
+    nums: { weightKg: results.totalWeight, byDiameter: steelNumsByDia, histDetail: `${elementName} · ${formatQty(results.totalWeight)} ${T.kgUnit}` }, // v154: history subtitle
     element: elementName,
     description: description,
     // v141 (user request): session table also shows bars to buy + total length.
-    bars: Object.keys(byDiameter).map(Number).sort((a, b) => b - a).map(d => `Ø${d}×${stockBarsByDia[d]}`).join(', ') + ` (${standardBarLength} m)`,
+    bars: '<bdi dir="ltr">' + Object.keys(byDiameter).map(Number).sort((a, b) => b - a).map(d => `Ø${d}×${stockBarsByDia[d]}`).join(', ') + ` (${standardBarLength} m)` + '</bdi>', // v153: keep LTR inside RTL session tables
     length: `${(Object.values(byDiameter).reduce((s, v) => s + v, 0) * wastageFactor).toFixed(2)} m`,
-    weight: `${formatQty(results.totalWeight)} kg`,
+    weight: `${formatQty(results.totalWeight)} ${T.kgUnit}`,
     cost: results.totalCost === null ? T.costNotEntered : `${currency}${formatMoney(results.totalCost, currency)}`,
     quoteLines: Object.keys(byDiameter).map(Number).sort((a, b) => b - a).map(d => {
       const meters = byDiameter[d];
@@ -289,13 +309,13 @@ window.__calcHandlers.steel = function (ctx) {
       return {
         key: `dia-${d}`,
         item: `Ø${d} mm`,
-        qty: `${formatQty(weight)} kg ≈ ${formatQty(barsToBuy)} ${unitOf(barsToBuy, T.barUnitOne, T.barsLabel)} (${standardBarLength} m)`,
+        qty: `${formatQty(weight)} ${T.kgUnit} ≈ ${formatQty(barsToBuy)} ${unitOf(barsToBuy, T.barUnitOne, T.barsLabel)} (${standardBarLength} m)`,
         unitPrice: costPerKg
       };
     })
   };
 
-  if (!window.__langRecalc) sessionResults.steel.push(lastCalcData.steel);
+  if (!window.__langRecalc) (window.__pushSessionResult || function (t, e) { sessionResults[t].push(e); })('steel', lastCalcData.steel); // v152: identical re-calculate replaces the last row instead of duplicating it
   renderSessionTable('steel');
 
   /* ---- flat result rows: breakdown (details) -> order by diameter ->
@@ -308,6 +328,13 @@ window.__calcHandlers.steel = function (ctx) {
     rows.push({ kind: 'detail', label: T.totalLapLengthAdded, value: `${results.totalLapLength.toFixed(2)} m` });
   }
 
+  /* v153: a single cut/run longer than one shop bar cannot come from one
+     stock bar — warn instead of silently counting it as one bar. */
+  const overLong = scheduleRows.filter(r => r.cut > standardBarLength + 1e-9);
+  if (overLong.length && !includeLap) { // v155: with lap splices ticked the splices already split the bar — warning would be noise
+    rows.push({ kind: 'order', label: fill(T.barTooLongWarn || 'A bar is longer than one standard shop bar', { n: standardBarLength }),
+                value: overLong.map(r => `<bdi dir="ltr">Ø${r.dia}×${r.cut.toFixed(2)} m</bdi>`).join(', ') });
+  }
   Object.keys(byDiameter).map(Number).sort((a, b) => b - a).forEach(d => {
     const meters = byDiameter[d];
     const weight = meters * weightPerMeter(d) * wastageFactor;
@@ -317,12 +344,12 @@ window.__calcHandlers.steel = function (ctx) {
       label: `<bdi dir="ltr">Ø${d} mm</bdi>`,
       // v138 (user request): "What to order" shows ONLY what to buy — weight
       // and shop bars. Placed-piece counts stay in the details schedule.
-      value: `${formatQty(weight)} kg ≈ ${formatQty(barsToBuy)} ${unitOf(barsToBuy, T.barUnitOne, T.barsLabel)} (${standardBarLength} m)`
+      value: `${formatQty(weight)} ${T.kgUnit} ≈ ${formatQty(barsToBuy)} ${unitOf(barsToBuy, T.barUnitOne, T.barsLabel)} (${standardBarLength} m)`
     });
   });
 
   rows.push({ kind: 'order', hero: true, label: T.totalWeight,
-              value: `${formatQty(results.totalWeight)} kg` });
+              value: `${formatQty(results.totalWeight)} ${T.kgUnit}` });
   rows.push({ kind: 'cost', label: T.totalCost, value: results.totalCost === null ? T.costNotEntered : `${currency}${formatMoney(results.totalCost, currency)}` });
 
   let resultsHTML = `
@@ -330,7 +357,7 @@ window.__calcHandlers.steel = function (ctx) {
       <div class="flex justify-between items-center mb-2">
         <h3 class="text-base font-bold header-title">${T.resultSteel} (${elementName})</h3>
         <div class="flex gap-2">
-          <button type="button" class="btn btn-secondary result-action-btn save-history-btn" hidden aria-hidden="true" tabindex="-1" title="${T.saveToHistoryTitle}">
+          <button type="button" class="btn btn-secondary result-action-btn save-history-btn" title="${T.saveToHistoryTitle}">
             <i data-lucide="save" class="w-4 h-4 pointer-events-none"></i>
             <span data-lang="saveBtn">${T.saveBtn}</span>
           </button>
@@ -346,6 +373,7 @@ window.__calcHandlers.steel = function (ctx) {
                                     <i data-lucide="file-text" class="w-4 h-4 pointer-events-none"></i>
                                     <span data-lang="quoteBtn">${T.quoteBtn}</span>
                                 </button>
+<button type="button" class="btn btn-secondary result-action-btn export-open-btn" data-scope="calc" title="${T.shareExportTitle}"><i data-lucide="share-2" class="w-4 h-4 pointer-events-none"></i><span data-lang="shareExportBtn">${T.shareExportBtn}</span></button>
         </div>
       </div>
       <div class="result-content">
@@ -370,18 +398,19 @@ window.__calcHandlers.steel = function (ctx) {
               </thead>
               <tbody>
                 ${scheduleRows.map((r, i) => `<tr>
-                  <td>${i + 1}</td>
-                  <td><bdi dir="ltr">Ø${r.dia} mm</bdi></td>
-                  <td>${r.shape}</td>
-                  <td>${formatQty(r.count)}</td>
-                  <td>${r.cut.toFixed(2)}</td>
-                  <td>${r.total.toFixed(2)}</td>
-                  <td>${formatQty(r.total * weightPerMeter(r.dia))}</td>
+                  <td data-label="${T.schedMark}">${i + 1}</td>
+                  <td data-label="${T.schedDia}"><bdi dir="ltr">Ø${r.dia} mm</bdi></td>
+                  <td data-label="${T.schedShape}">${r.shape}</td>
+                  <td data-label="${T.schedBars}">${formatQty(r.count)}</td>
+                  <td data-label="${T.schedCutLen}">${r.cut.toFixed(2)}</td>
+                  <td data-label="${T.schedTotalLen}">${r.total.toFixed(2)}</td>
+                  <td data-label="${T.schedWeight}">${formatQty(r.total * weightPerMeter(r.dia))}</td>
                 </tr>`).join('')}
               </tbody>
             </table>
           </div>
           <p class="text-xs mt-2" style="color: var(--muted);">${fill(T.schedNote, { n: memberQuantity })}</p>
+          ${includeLap && results.totalSplices > 0 ? `<p class="text-xs mt-1" style="color: var(--muted);">${T.lapScheduleNote}</p>` : ''} // v156: cut lengths exclude lap overlap — say so under the schedule
         </details>` : ''}
       </div>
     </div>`;
@@ -390,7 +419,7 @@ window.__calcHandlers.steel = function (ctx) {
   resultDiv.innerHTML = resultsHTML;
   resultDiv.classList.remove('hidden');
   window.lucide?.createIcons?.();
-  errorBox.classList.add('hidden');
+  if (!window.__langRecalc) errorBox.classList.add('hidden'); // v156: background settings/language refresh must not erase another tool's validation error (shared error box; mirrors the showError guard)
 
   // Smooth scroll to the result
   setTimeout(() => {

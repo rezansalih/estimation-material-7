@@ -83,6 +83,7 @@ for (const lang of LANGS) {
   const scanMixed = (label, table) => {
     for (const [k, v] of Object.entries(table)) {
       if (typeof v !== 'string') continue;
+      if (k === 'contactInstagramPlaceholder') continue; // v152: a Latin @handle format example, identical in every language by design
       const noPh = v.replace(/\{[a-z]+\}/g, '');          // drop {placeholders}
       for (const run of noPh.match(LATIN) || []) {
         if (!LATIN_OK.test(run)) mixed.push(`${label}.${k}: "${run}"`);
@@ -143,7 +144,7 @@ for (const lang of LANGS) {
   const { dom, errs } = await boot(lang);
   const d = dom.window.document;
   const html = d.documentElement;
-  ok(`${lang}: <html lang> correct`, html.getAttribute('lang') === lang, html.getAttribute('lang'));
+  ok(`${lang}: <html lang> correct`, html.getAttribute('lang') === (lang === 'ks' ? 'ckb' : lang), html.getAttribute('lang')); // v156: Sorani internal 'ks' maps to BCP-47 'ckb'
   ok(`${lang}: dir correct (${RTL[lang] ? 'rtl' : 'ltr'})`, html.getAttribute('dir') === (RTL[lang] ? 'rtl' : 'ltr'), html.getAttribute('dir'));
 
   let stale = 0, empty = 0; const staleList = [];
@@ -219,8 +220,8 @@ console.log('\n================ 4. BOTTOM BUTTONS ================');
   // v71: exactly one VISIBLE action (Share / Export sheet); the old four
   // remain as hidden plumbing the sheet dispatches to.
   const visible = rbtns.filter(b => !b.hasAttribute('hidden'));
-  ok('zero visible export actions on results (v74: Project Total only)', visible.length === 0 && row.hasAttribute('hidden'), `${visible.length} visible`);
-  ok('hidden plumbing present (Save / CSV / PDF / Summary)', ['save-history-btn', 'export-csv-btn', 'export-btn', 'quote-btn'].every(c => row.querySelector('.' + c)), `${rbtns.length} total`);
+  ok('v151: visible Save + Share/Export on results row', visible.length === 2 && visible.some(b => b.classList.contains('save-history-btn')) && visible.some(b => b.classList.contains('export-open-btn')) && !row.hasAttribute('hidden'), `${visible.length} visible`);
+  ok('hidden plumbing present (CSV / PDF / Summary)', ['export-csv-btn', 'export-btn', 'quote-btn'].every(c => { const b = row.querySelector('.' + c); return b && b.hasAttribute('hidden'); }), `${rbtns.length} total`);
   ok('export sheet exists (the one place export types live)', !!d.getElementById('export-overlay'));
   for (const b of rbtns) {
     const label = (b.textContent.trim()) || b.getAttribute('aria-label') || b.getAttribute('title');
@@ -387,7 +388,7 @@ console.log('\n================ 8. DIALECT DISTINCTNESS + LIVE LANGUAGE SWITCH =
   const banned = /ئەژمار|بەفیڕۆچوون|باوەڕییە/; // v135: هەژمار allowed in ks — user audit directs هەژمار دەکرێن/هەژمار نەکراون (supersedes v105-era ban, same change as calculations.test.js)
   const ksBad = Object.keys(T.ks).filter(k => banned.test(String(T.ks[k])));
   ok('ks (Sorani) free of Bahdini/broken words', ksBad.length === 0, ksBad.join(','));
-  ok('calculate verbs differ (ks ژمیر / ku هەژمار)', T.ks.calculateBtn === 'ژمیر بکە' && T.ku.calculateBtn === 'هەژمار بکە');
+  ok('calculate verbs differ (ks ژمێر / ku هەژمار)', T.ks.calculateBtn === 'ژمێر بکە' && T.ku.calculateBtn === 'هەژمار بکە');
   ok('bag rule: ks کیسە one+both (v135 user audit — Badini کیسک removed from ks); ku کیسک both (v131 user audit)', T.ks.bagsWord === 'کیسە' && T.ku.bagsWord === 'کیسک' && T.ks.bagUnitOne === 'کیسە' && T.ku.bagUnitOne === 'کیسک');
   const spot = ['calculateBtn', 'resetBtn', 'errorTitle', 'quoteBtn', 'wastageLabel', 'mortarMixRatio', 'sand', 'deleteTitle', 'homeBack', 'height'];
   const same = spot.filter(k => T.ku[k] === T.ks[k]);

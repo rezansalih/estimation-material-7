@@ -9,9 +9,9 @@ window.__calcHandlers.blocks = function (ctx) {
 
                 const blockOpt = document.getElementById('block-type').options[document.getElementById('block-type').selectedIndex];
                 const blockCustom = blockOpt.value === 'custom';
-                const blockLengthM = blockCustom ? Number(document.getElementById('block-custom-length').value) / 1000 : parseFloat(blockOpt.getAttribute('data-length')) / 1000;
-                const blockWidthM = blockCustom ? Number(document.getElementById('block-custom-width').value) / 1000 : parseFloat(blockOpt.getAttribute('data-width')) / 1000;
-                const blockHeightM = blockCustom ? Number(document.getElementById('block-custom-height').value) / 1000 : parseFloat(blockOpt.getAttribute('data-height')) / 1000;
+                const blockLengthM = blockCustom ? Number(document.getElementById('block-custom-length').value) / 100 : parseFloat(blockOpt.getAttribute('data-length')) / 1000;
+                const blockWidthM = blockCustom ? Number(document.getElementById('block-custom-width').value) / 100 : parseFloat(blockOpt.getAttribute('data-width')) / 1000;
+                const blockHeightM = blockCustom ? Number(document.getElementById('block-custom-height').value) / 100 : parseFloat(blockOpt.getAttribute('data-height')) / 1000;
                 
                 if ([blockLengthM, blockWidthM, blockHeightM].some(v => isNaN(v) || v <= 0)) {
                     showError(T.errBlockDims);
@@ -25,7 +25,8 @@ window.__calcHandlers.blocks = function (ctx) {
                 const blockCost = blockCostRaw === '' ? null : Number(blockCostRaw);
                 const cementCost = cementCostRaw === '' ? null : Number(cementCostRaw);
                 const sandCost = sandCostRaw === '' ? null : Number(sandCostRaw);
-                const includeMortar = document.getElementById('block-include-mortar').checked;
+                const jointType = document.getElementById('block-joint-type')?.value || 'mortar'; // v151: single joint dropdown decides
+                const includeMortar = jointType !== 'none';
                 const mortarRatioParts = document.getElementById('block-mortar-ratio').value.split(':').map(Number);
                 const cementDensity = Number(document.getElementById('block-cement-density').value);
                 if ([blockCost, cementCost, sandCost].filter(v => v !== null).some(v => !Number.isFinite(v) || v < 0)) { showError(T.errRequiredFields); return; }
@@ -34,7 +35,7 @@ window.__calcHandlers.blocks = function (ctx) {
 
                 const mode = document.querySelector('input[name="block-mode"]:checked').value;
                 let totalWallVolume, length, height, dimsWallWidth = null;
-                let totalOpeningVolumeForDisplay = 'N/A';
+                let totalOpeningVolumeForDisplay = T.naLabel || 'N/A'; // v153: localized
                 let hasOpenings = false;
 
                 // v118 (user request): openings can now be deducted in direct-volume
@@ -158,7 +159,7 @@ window.__calcHandlers.blocks = function (ctx) {
                 let blocksNeededUnwasted, mortarVolume = 0, mortarVolumeOrder = 0, cementBags = 0, sandVolume = 0, cementWeight = 0; let mixingWaterLitres = 0;
                 
                 // v70: total-volume mode counts one layer; dimensions mode derives layers from the wall width.
-                const mortarThicknessRaw = document.getElementById('block-mortar-thickness').value; const mortarThicknessM = includeMortar ? Number(mortarThicknessRaw) / 100 : 0; // v131: keep the raw text — Number('')===0 must error below, not silently zero the mortar
+                const mortarThicknessRaw = document.getElementById('block-mortar-thickness').value; const mortarThicknessM = !includeMortar ? 0 : (jointType === 'glue' ? 0.003 : Number(mortarThicknessRaw) / 100); // v154: thin-bed glue joints are 3 mm — count/leaves/gap use the real joint in every mode (was: the hidden mortar field's cm) // v131: keep the raw text — Number('')===0 must error below, not silently zero the mortar
                 const mortarDryFactor = includeMortar ? Number(document.getElementById('block-mortar-dry-factor').value) : 1;
                 const wallThicknessM = dimsWallWidth || volumeWallThicknessM || blockWidthM;
                 const glueMode = includeMortar && document.getElementById('block-joint-type')?.value === 'glue';
@@ -169,7 +170,7 @@ window.__calcHandlers.blocks = function (ctx) {
                 if (glueMode && (!Number.isFinite(glueRate) || glueRate <= 0 || !Number.isFinite(glueBagSize) || glueBagSize <= 0 ||
                     (gluePrice !== null && (!Number.isFinite(gluePrice) || gluePrice < 0)))) { showError(T.errRequiredFields); return; }
                 // v129: the mortar dry-factor is only validated when mortar is actually used (not glue, not excluded)
-                if (!Number.isFinite(mortarThicknessM) || mortarThicknessM < 0 || ((includeMortar && !glueMode) && (!Number.isFinite(mortarDryFactor) || mortarDryFactor < 1)) || (includeMortar && String(mortarThicknessRaw).trim() === '') || !Number.isFinite(wallThicknessM) || wallThicknessM <= 0) { showError(T.errRequiredFields); return; }
+                if (!Number.isFinite(mortarThicknessM) || mortarThicknessM < 0 || ((includeMortar && !glueMode) && (!Number.isFinite(mortarDryFactor) || mortarDryFactor < 1)) || (includeMortar && jointType !== 'glue' && String(mortarThicknessRaw).trim() === '') || !Number.isFinite(wallThicknessM) || wallThicknessM <= 0) { showError(T.errRequiredFields); return; }
                 /* v70: the wall width the user types already says how thick
                    the wall is — layers through the thickness are derived from
                    it automatically (no separate "leaves" question). */
@@ -186,16 +187,12 @@ window.__calcHandlers.blocks = function (ctx) {
                 const leaves = (mode === 'volume' && !volumeWallThicknessM) ? 1 : Math.max(1, Math.min(Math.round(wallThicknessM / (blockWidthM + mortarThicknessM)), leavesFit)); // v130: typed volume thickness derives leaves like dims (collar joint stays mortar, not blocks)
                 const netWallArea = totalWallVolume / wallThicknessM;
                 const unitFaceArea = (blockLengthM + mortarThicknessM) * (blockHeightM + mortarThicknessM);
-                // v147 (user-directed formula reset): order count by the simple
-                // market rule — 12 blocks per m² per leaf, plus wastage.
-                // Mortar below still uses the joint-based count so its volume
-                // stays sane for large-face (600 mm) block types.
-                blocksNeededUnwasted = netWallArea * 12 * leaves;
                 const mortarBlocksUnwasted = (netWallArea / unitFaceArea) * leaves;
+                blocksNeededUnwasted = mortarBlocksUnwasted; // v154: the count always follows the actual joint (dry 0 / glue 3 mm / mortar cm) — the fixed 12/m² market rate ignored later thickness & glue changes (40x20 face: 12.5/m² dry, ~11.6 @1 cm mortar, ~12.2 glue)
                 let glueKg = 0, glueBags = 0;
                 if (glueMode) {
                     glueKg = netWallArea * leaves * glueRate * wastageFactor;
-                    glueBags = Math.ceil(glueKg / glueBagSize);
+                    glueBags = Math.ceil(glueKg / glueBagSize - 1e-9); // v156 float epsilon
                 }
                 // v79: width not covered by the leaves (cavity/insulation) is not mortar
                 const wallGapM = Math.max(0, wallThicknessM - (leaves * blockWidthM + (leaves - 1) * mortarThicknessM)); // v129: joints only BETWEEN leaves
@@ -214,12 +211,12 @@ window.__calcHandlers.blocks = function (ctx) {
                         const cementVolume = (dryMortarVolume * mortarRatioParts[0]) / sumOfRatio;
                         sandVolume = (dryMortarVolume * mortarRatioParts[1]) / sumOfRatio;
                         cementWeight = cementVolume * cementDensity;
-                        cementBags = Math.ceil(cementWeight / getCementBagMass());
+                        cementBags = Math.ceil(cementWeight / getCementBagMass() - 1e-9); // v156 float epsilon
                     }
                     mixingWaterLitres = cementWeight * 0.6;
                 }
                 
-                const blocksNeeded = Math.ceil(blocksNeededUnwasted * wastageFactor);
+                const blocksNeeded = Math.ceil(blocksNeededUnwasted * wastageFactor - 1e-9); // v156 float epsilon (100*1.1 must stay 110)
                 const totalBlockCost = blockCost === null ? null : blocksNeeded * blockCost;
                 // Mortar/glue-off means no joint materials in the bill: their prices are not
                 // required for a complete total, and no zero cost rows are shown.
@@ -236,20 +233,21 @@ window.__calcHandlers.blocks = function (ctx) {
                 const totalCost = materialCostsComplete
                     ? totalBlockCost + (glueMode ? totalGlueCost : (includeMortar ? (totalCementCost || 0) + (totalSandCost || 0) : 0))
                     : null;
+                const partialCost = (totalBlockCost || 0) + (glueMode ? (totalGlueCost || 0) : (includeMortar ? (totalCementCost || 0) + (totalSandCost || 0) : 0)); // v149 (audit A5): entered prices only, shown when the grand total is incomplete
                 const currency = getCurrency();
                 const hollowGroutNote = ['hollow', 'thermo_20', 'thermo_15'].includes(blockOpt.value) ? T.hollowBlockNote : '';
 
                 lastCalcData.blocks = {
-                    nums: { blocks: blocksNeeded, cementBags: glueMode ? 0 : (includeMortar ? cementBags : 0), sand: (!glueMode && includeMortar) ? sandVolume : 0, glueBags: glueMode ? glueBags : 0 , cementBagKg: getCementBagMass(), glueBagKg: glueBagSize || 25 },
+                    nums: { histDetail: (length && height ? `${formatQty(length)}×${formatQty(height)} m · ` : '') + `${formatQty(blocksNeeded)} ${unitOf(blocksNeeded, T.pcUnitOne, T.piecesWord)}`, blocks: blocksNeeded, /* v154: histDetail */ cementBags: glueMode ? 0 : (includeMortar ? cementBags : 0), sand: (!glueMode && includeMortar) ? sandVolume : 0, glueBags: glueMode ? glueBags : 0 , cementBagKg: getCementBagMass(), glueBagKg: glueBagSize || 25 },
                     volume: `${totalWallVolume.toFixed(2)} m³`,
                     blocks: `${formatQty(blocksNeeded)} ${unitOf(blocksNeeded, T.pcUnitOne, T.piecesWord)}`,
-                    cement: glueMode ? `${formatQty(glueBags)} ${unitOf(glueBags, T.bagUnitOne, T.bagsWord)}` : (includeMortar ? `${formatQty(cementBags)} ${unitOf(cementBags, T.bagUnitOne, T.bagsWord)}` : 'N/A'),
-                    sand: (!glueMode && includeMortar) ? `${sandVolume.toFixed(2)} m³` : 'N/A',
+                    cement: glueMode ? `${formatQty(glueBags)} ${unitOf(glueBags, T.bagUnitOne, T.bagsWord)} · ${T.glueAdhesive}` : (includeMortar ? `${formatQty(cementBags)} ${unitOf(cementBags, T.bagUnitOne, T.bagsWord)}` : (T.naLabel || 'N/A')), // v153: glue bags are adhesive, not cement; N/A localized
+                    sand: (!glueMode && includeMortar) ? `${sandVolume.toFixed(2)} m³` : (T.naLabel || 'N/A'), // v153: localized
                     cost: materialCostsComplete ? `${currency}${formatMoney(totalCost, currency)}` : T.costNotEntered,
                     quoteLines: [
                         { key: 'blocks', item: T.totalBlocks, qty: `${formatQty(blocksNeeded)} ${unitOf(blocksNeeded, T.pcUnitOne, T.piecesWord)}`, unitPrice: blockCost },
                         ...(glueMode
-                            ? [{ key: 'glue', item: T.glueAdhesive, qty: `${formatQty(glueBags)} ${unitOf(glueBags, T.bagUnitOne, T.bagsWord)} (${formatQty(glueKg, 1)} kg)`, unitPrice: gluePrice }]
+                            ? [{ key: 'glue', item: T.glueAdhesive, qty: `${formatQty(glueBags)} ${unitOf(glueBags, T.bagUnitOne, T.bagsWord)} (${formatQty(glueKg, 1)} ${T.kgUnit})`, unitPrice: gluePrice }]
                             : (includeMortar ? [
                                 { key: 'cement', item: T.cementBags, qty: `${formatQty(cementBags)} ${unitOf(cementBags, T.bagUnitOne, T.bagsWord)}`, unitPrice: cementCost },
                                 { key: 'sand', item: T.sand, qty: `${sandVolume.toFixed(2)} m³`, unitPrice: sandCost }
@@ -257,7 +255,7 @@ window.__calcHandlers.blocks = function (ctx) {
                     ]
                 };
                 
-                if (!window.__langRecalc) sessionResults.blocks.push(lastCalcData.blocks);
+                if (!window.__langRecalc) (window.__pushSessionResult || function (t, e) { sessionResults[t].push(e); })('blocks', lastCalcData.blocks); // v152: identical re-calculate replaces the last row instead of duplicating it
                 renderSessionTable('blocks');
                 
                 const resultDiv = document.getElementById('blocks-result');
@@ -271,14 +269,14 @@ window.__calcHandlers.blocks = function (ctx) {
                 if (totalGlueCost !== null) rowsCost.push(costRow(T.glueAdhesive, `${currency}${formatMoney(totalGlueCost, currency)}`));
                 if (glueMode) {
                     mortarResultsHTML = `
-                        <div class="result-item flex items-center gap-2" data-kind="order"><i data-lucide="shopping-bag"></i><span><strong class="font-semibold block">${T.glueAdhesive}</strong> ${formatQty(glueKg, 1)} kg · ${formatQty(glueBags)} ${unitOf(glueBags, T.bagUnitOne, T.bagsWord)} × ${glueBagSize} kg</span></div>
+                        <div class="result-item flex items-center gap-2" data-kind="order"><i data-lucide="shopping-bag"></i><span><strong class="font-semibold block">${T.glueAdhesive}</strong> ${formatQty(glueKg, 1)} ${T.kgUnit} · ${formatQty(glueBags)} ${unitOf(glueBags, T.bagUnitOne, T.bagsWord)} × ${glueBagSize} ${T.kgUnit}</span></div>
                     `;
                     costResultsHTML = rowsCost.join('');
                 } else if (includeMortar && mortarVolume > 1e-6) {
                     mortarResultsHTML = `
                         <div class="result-item flex items-center gap-2" data-kind="detail"><i data-lucide="blending"></i><span><strong class="font-semibold block">${T.mortarVolume}</strong> ${mortarVolumeOrder.toFixed(3)} m³ <span class="text-xs opacity-75">(${mortarVolume.toFixed(3)} ${T.netWord} + ${(mortarVolumeOrder - mortarVolume).toFixed(3)} ${T.wasteWord})</span></span></div>
                         <div class="result-item flex items-center gap-2" data-kind="order"><i data-lucide="shopping-bag"></i><span><strong class="font-semibold block">${T.cementBags}</strong> ${formatQty(cementBags)} ${unitOf(cementBags, T.bagUnitOne, T.bagsWord)}</span></div>
-                        <div class="result-item flex items-center gap-2" data-kind="detail"><i data-lucide="scale"></i><span><strong class="font-semibold block">${T.cementWeight}</strong> ${cementWeight.toFixed(2)} kg</span></div>
+                        <div class="result-item flex items-center gap-2" data-kind="detail"><i data-lucide="scale"></i><span><strong class="font-semibold block">${T.cementWeight}</strong> ${cementWeight.toFixed(2)} ${T.kgUnit}</span></div>
                         <div class="result-item flex items-center gap-2" data-kind="order"><i data-lucide="waves"></i><span><strong class="font-semibold block">${T.sand}</strong> ${sandVolume.toFixed(2)} m³</span></div>
                         <div class="result-item flex items-center gap-2" data-kind="detail"><i data-lucide="droplets"></i><span><strong class="font-semibold block">${fill(T.mixingWaterEstimate, { r: '0.60' })}</strong> ${fill(T.trailWaterPerKg, { v: mixingWaterLitres.toFixed(1), r: 0.6 })}</span></div>
                     `;
@@ -292,7 +290,7 @@ window.__calcHandlers.blocks = function (ctx) {
                         <div class="flex justify-between items-center mb-2">
                             <h3 class="text-base font-bold header-title">${T.resultBlocks}</h3>
                              <div class="flex gap-2">
-                                <button type="button" class="btn btn-secondary result-action-btn save-history-btn" hidden aria-hidden="true" tabindex="-1" title="${T.saveToHistoryTitle}">
+                                <button type="button" class="btn btn-secondary result-action-btn save-history-btn" title="${T.saveToHistoryTitle}">
                                     <i data-lucide="save" class="w-4 h-4 pointer-events-none"></i>
                                     <span data-lang="saveBtn">${T.saveBtn}</span>
                                 </button>
@@ -308,6 +306,7 @@ window.__calcHandlers.blocks = function (ctx) {
                                     <i data-lucide="file-text" class="w-4 h-4 pointer-events-none"></i>
                                     <span data-lang="quoteBtn">${T.quoteBtn}</span>
                                 </button>
+<button type="button" class="btn btn-secondary result-action-btn export-open-btn" data-scope="calc" title="${T.shareExportTitle}"><i data-lucide="share-2" class="w-4 h-4 pointer-events-none"></i><span data-lang="shareExportBtn">${T.shareExportBtn}</span></button>
                              </div>
                         </div>
                         <div class="result-content">
@@ -320,7 +319,7 @@ window.__calcHandlers.blocks = function (ctx) {
 
                                  ${hasOpenings ? `<div class="result-item flex items-center gap-2 sm:col-span-2 text-start" data-kind="detail"><i data-lucide="scan"></i><span><strong class="font-semibold block">${T.totalOpeningVolume}</strong> ${totalOpeningVolumeForDisplay}</span></div>` : ''}
                                 ${hollowGroutNote ? `<div class="result-item flex items-center gap-2 sm:col-span-2 text-start" data-kind="detail"><i data-lucide="info"></i><span>${hollowGroutNote}</span></div>` : ''}
-                                <details class="calculation-trail card p-3 mt-2 sm:col-span-2 text-sm text-start"><summary class="font-semibold">${T.calculationDetails || 'Calculation details'}</summary><div class="mt-2 space-y-1"><div>${mode === 'volume' ? `${T.totalWallVolume}: ${totalWallVolume.toFixed(3)} m³` : `${T.totalWallVolume}: ${totalWallVolume.toFixed(3)} m³; ${T.wallWidth}: ${wallThicknessM.toFixed(3)} m`}</div><div>${T.totalBlocks}: ${blocksNeededUnwasted.toFixed(2)} ${T.trailBeforeWaste} + ${(blocksNeeded - blocksNeededUnwasted).toFixed(2)} ${T.wasteWord} = ${formatQty(blocksNeeded)} ${T.orderedWord}</div>${(includeMortar && !glueMode) ? `<div>${T.mortarVolume}: ${fill(T.trailNetToBatch, { a: mortarVolume.toFixed(3), b: mortarVolumeOrder.toFixed(3), c: (mortarVolumeOrder - mortarVolume).toFixed(3) })}; ${T.mortarDryFactor}: ${mortarDryFactor.toFixed(2)}; ${T.mortarMixRatio}: <bdi dir="ltr">${mortarRatioParts.join(':')}</bdi></div>` : ''}<div>${T.trailWallLeaves}: ${leaves}</div>${hasOpenings ? `<div>${T.totalOpeningVolume}: ${totalOpeningVolumeForDisplay}</div>` : ''}${hollowGroutNote ? `<div>${hollowGroutNote}</div>` : ''}${glueMode ? `<div>${T.glueAdhesive}: ${glueKg.toFixed(1)} kg → ${glueBags} × ${glueBagSize} kg</div><div>${T.glueJointNote}</div>` : ''}</div></details>
+                                <details class="calculation-trail card p-3 mt-2 sm:col-span-2 text-sm text-start"><summary class="font-semibold">${T.calculationDetails || 'Calculation details'}</summary><div class="mt-2 space-y-1"><div>${mode === 'volume' ? `${T.totalWallVolume}: ${totalWallVolume.toFixed(3)} m³` : `${T.totalWallVolume}: ${totalWallVolume.toFixed(3)} m³; ${T.wallWidth}: ${wallThicknessM.toFixed(3)} m`}</div><div>${T.totalBlocks}: ${blocksNeededUnwasted.toFixed(2)} ${T.trailBeforeWaste} + ${(blocksNeeded - blocksNeededUnwasted).toFixed(2)} ${T.wasteWord} = ${formatQty(blocksNeeded)} ${T.orderedWord}</div>${(includeMortar && !glueMode) ? `<div>${T.mortarVolume}: ${fill(T.trailNetToBatch, { a: mortarVolume.toFixed(3), b: mortarVolumeOrder.toFixed(3), c: (mortarVolumeOrder - mortarVolume).toFixed(3) })}; ${T.mortarDryFactor}: ${mortarDryFactor.toFixed(2)}; ${T.mortarMixRatio}: <bdi dir="ltr">${mortarRatioParts.join(':')}</bdi></div>` : ''}<div>${T.trailWallLeaves}: ${leaves}</div>${hasOpenings ? `<div>${T.totalOpeningVolume}: ${totalOpeningVolumeForDisplay}</div>` : ''}${hollowGroutNote ? `<div>${hollowGroutNote}</div>` : ''}${glueMode ? `<div>${T.glueAdhesive}: ${glueKg.toFixed(1)} ${T.kgUnit} → ${glueBags} × ${glueBagSize} ${T.kgUnit}</div><div>${T.glueJointNote}</div>` : ''}</div></details>
                                
                                 <div class="sm:col-span-2 mt-2 pt-2 border-t border-gray-700">
                                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-start">
@@ -329,14 +328,14 @@ window.__calcHandlers.blocks = function (ctx) {
                                  </div>
 
                                 <div class="col-span-2 text-center mt-2 pt-2 border-t border-gray-700 total-cost-print">
-                                     <strong class="font-bold text-lg header-title">${T.totalCost} ${materialCostsComplete ? `${currency}${formatMoney(totalCost, currency)}` : T.costNotEntered}</strong>
+                                     <strong class="font-bold text-lg header-title">${materialCostsComplete ? `${T.totalCost} ${currency}${formatMoney(totalCost, currency)}` : (partialCost > 0 ? `${T.partialSubtotal}: ${currency}${formatMoney(partialCost, currency)}` : `${T.totalCost} ${T.costNotEntered}`)}</strong>
                                  </div>
                             </div>
                          </div>
                     </div>`;
                 resultDiv.classList.remove('hidden');
                 window.lucide?.createIcons?.();
-                errorBox.classList.add('hidden');
+                if (!window.__langRecalc) errorBox.classList.add('hidden'); // v156: background settings/language refresh must not erase another tool's validation error (shared error box; mirrors the showError guard)
                 
                 // Smooth scroll to the result
                 setTimeout(() => {

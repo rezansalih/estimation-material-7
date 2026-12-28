@@ -88,6 +88,20 @@ if (vgDetEnd < 0) throw new Error('viewer-guard detector end not found');
 html = html.slice(0, vgNoticeStart) + html.slice(vgDetEnd + '</script>'.length);
 if (html.includes('viewer-guard') || html.includes('boot-guard')) throw new Error('viewer-guard leftover in onefile');
 
+// ---- 2d) v155: single-file trim — no service worker, no stale CSS comment --
+// A lone .html file has no sw.js beside it; registering one only 404s (and the
+// "external stylesheet" comment is wrong once the CSS is embedded above).
+const swCommentIdx = html.indexOf('/* ===== OFFLINE APP REGISTRATION ===== */');
+if (swCommentIdx < 0) throw new Error('SW registration block not found');
+const swScriptStart = html.lastIndexOf('<script>', swCommentIdx);
+const swScriptEnd = html.indexOf('</script>', swCommentIdx);
+if (swScriptStart < 0 || swScriptEnd < 0) throw new Error('SW block bounds not found');
+html = html.slice(0, swScriptStart) + html.slice(swScriptEnd + '</script>'.length);
+if (html.includes('serviceWorker.register')) throw new Error('SW register leftover in onefile');
+const cssComment = '<!-- App styling lives in ./new-style.css (the single-file build embeds its own copy of it). -->';
+if (!html.includes(cssComment)) throw new Error('css comment not found');
+html = html.split(cssComment).join('');
+
 // ---- 3) scripts inlined at end of body (defer-order preserved) ----------
 const jspdf = read('vendor/jspdf.umd.min.js');
 const app = read('app.js');

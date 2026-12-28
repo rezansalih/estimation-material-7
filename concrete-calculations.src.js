@@ -61,7 +61,7 @@
     cementWeightRequired = cementVolume * density;
     const cementWastageAllowance = cementWeightRequired * (wasteFactor - 1);
     const cementWeightWithWastage = cementWeightRequired + cementWastageAllowance;
-    const cementBags = Math.ceil(cementWeightWithWastage / bagKg);
+    const cementBags = Math.ceil(cementWeightWithWastage / bagKg - 1e-9); // v156: float epsilon (110.00000000000001 must not invent a 111th bag)
     const cementOrderWeight = cementBags * bagKg;
     const sandBaseQuantity = sandVolumeBeforeWaste;
     const aggregateBaseQuantity = aggregateVolumeBeforeWaste;

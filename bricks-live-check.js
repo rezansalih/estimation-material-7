@@ -133,11 +133,11 @@ const show = (label, r) => {
     const d2 = env2.dom.window.document;
     const sel = d2.getElementById('brick-type');
     sel.value = 'custom'; sel.dispatchEvent(new env2.dom.window.Event('change', { bubbles: true }));
-    d2.getElementById('brick-custom-length').value = '240';
-    d2.getElementById('brick-custom-width').value = '115';
-    d2.getElementById('brick-custom-height').value = '75';
+    d2.getElementById('brick-custom-length').value = '24'; // v153: custom sizes in cm
+    d2.getElementById('brick-custom-width').value = '11.5';
+    d2.getElementById('brick-custom-height').value = '7.5';
     const customResult = await click(env2);
-    show('[7] Custom brick 240 x 115 x 75 mm  (must equal the Local Iraqi preset)', customResult);
+    show('[7] Custom brick 24 x 11.5 x 7.5 cm  (must equal the Local Iraqi preset)', customResult);
     console.log('   identical to preset output:', customResult.text === preset);
     if (!customResult.shown || customResult.text !== preset) failures++;
   }
