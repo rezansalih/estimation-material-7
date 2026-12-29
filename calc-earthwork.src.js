@@ -3,7 +3,7 @@
 window.__calcHandlers = window.__calcHandlers || {};
 window.__calcHandlers.earthwork = function (ctx) {
   var localStorage = window.__meStorage;
-  const { translations, renderSessionTable, showError, sessionResults, lastCalcData, errorBox, formatQty } = ctx;
+  const { translations, renderSessionTable, showError, sessionResults, lastCalcData, errorBox, formatQty, getCurrency, formatMoney } = ctx; // v164: currency helpers for the optional earthwork price
                 const lang = localStorage.getItem('language') || 'en';
                 const T = translations[lang];
 
@@ -23,18 +23,23 @@ window.__calcHandlers.earthwork = function (ctx) {
                 const swellRaw = document.getElementById('earthwork-swell').value.trim();
                 const swellPct = swellRaw === '' ? NaN : Number(swellRaw);
                 if (![length, width, height].every(v => Number.isFinite(v) && v > 0) || !Number.isInteger(quantity) || quantity < 1) {
-                    showError(T.errEarthworkDims);
+                    showError(T.errEarthworkDims, ['earthwork-length', 'earthwork-width', 'earthwork-height', 'earthwork-quantity']);
                     return;
                 }
                 if (!Number.isFinite(truckCapacity) || truckCapacity <= 0) {
-                    showError(T.errEarthworkTruck);
+                    showError(T.errEarthworkTruck, ['earthwork-truck-capacity']);
                     return;
                 }
                 if (!Number.isFinite(swellPct) || swellPct < 0 || (mode === 'backfill' ? swellPct > 50 : swellPct > 100)) {
-                    showError(mode === 'backfill' ? T.errShrinkRange : T.errSwellRange);
+                    showError(mode === 'backfill' ? T.errShrinkRange : T.errSwellRange, ['earthwork-swell']); // v162 bug 5
                     return;
                 }
                 const volume = length * width * height * quantity;
+                const ewPriceRaw = String(document.getElementById('price-earthwork')?.value || '').trim(); // v164: optional excavation price (per m³, Project settings)
+                const ewPrice = ewPriceRaw === '' ? null : Number(ewPriceRaw);
+                const earthCost = (ewPrice !== null && Number.isFinite(ewPrice) && ewPrice >= 0) ? volume * ewPrice : null;
+                if (ewPriceRaw !== '' && (!Number.isFinite(ewPrice) || ewPrice < 0)) { showError(T.errRequiredFields, ['price-earthwork']); return; } // v165: a bad settings price rings its own field instead of silently pricing at nothing
+                const currency = getCurrency();
                 let looseVolume, totalLoads, factorUsed = swellPct;
                 if (mode === 'backfill') {
                     // compacted fill required = bank volume; loose material to order
@@ -50,12 +55,14 @@ window.__calcHandlers.earthwork = function (ctx) {
                 }
 
                 lastCalcData.earthwork = {
-                    nums: { volume: volume, loads: totalLoads, mode: mode, loose: looseVolume, histDetail: `${mode === 'backfill' ? T.backfillMode : T.excavationMode} · ${volume.toFixed(2)} m³` }, // v154: history subtitle
+                    nums: { volume: volume, loads: totalLoads, mode: mode, loose: looseVolume, cost: earthCost, costComplete: earthCost !== null, costCur: earthCost === null ? undefined : currency, histDetail: `${mode === 'backfill' ? T.backfillMode : T.excavationMode} · ${volume.toFixed(2)} m³` }, // v154: history subtitle
                     description: `${length} × ${width} × ${height} m${quantity > 1 ? ` × ${quantity}` : ''}`,
                     quantity: quantity,
                     volume: `${volume.toFixed(2)} m³`,
                     truckLoads: mode === 'backfill' ? `${formatQty(totalLoads)} (${truckCapacity} m³, ${T.shrinkWord} ${factorUsed}%)` : `${formatQty(totalLoads)} (${truckCapacity} m³, +${swellPct}%)`,
-                    quoteLines: [
+                    quoteLines: (ewPrice !== null && Number.isFinite(ewPrice) && ewPrice >= 0) ? [
+                        { key: 'volume', item: mode === 'backfill' ? T.backfillMode : T.excavationMode, qty: `${volume.toFixed(2)} m³`, unitPrice: ewPrice } // v165: the per-m³ settings price bills the volume in the Summary (was hardcoded to the unpriced loads line)
+                    ] : [
                         { key: 'loads', item: T.truckLoads, qty: `${formatQty(totalLoads)} × ${truckCapacity} m³`, unitPrice: null }
                     ]
                 };
@@ -86,14 +93,14 @@ window.__calcHandlers.earthwork = function (ctx) {
                                     <i data-lucide="printer" class="w-4 h-4 pointer-events-none"></i>
                                     <span data-lang="pdfBtn">${T.pdfBtn}</span>
                                 </button>
-<button type="button" class="btn btn-secondary result-action-btn quote-btn" hidden aria-hidden="true" tabindex="-1" title="${T.quoteBtn}">
+<button type="button" class="btn btn-secondary result-action-btn quote-btn" title="${T.quoteBtn}">
                                     <i data-lucide="file-text" class="w-4 h-4 pointer-events-none"></i>
                                     <span data-lang="quoteBtn">${T.quoteBtn}</span>
                                 </button>
 <button type="button" class="btn btn-secondary result-action-btn export-open-btn" data-scope="calc" title="${T.shareExportTitle}"><i data-lucide="share-2" class="w-4 h-4 pointer-events-none"></i><span data-lang="shareExportBtn">${T.shareExportBtn}</span></button>
                             </div>
                         </div>
-                        <div class="result-content">
+                        <div class="result-content">${window.__settingsPriceNote ? window.__settingsPriceNote(T, ['price-earthwork']) : '' /* v164: settings-price provenance note */}
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-start">
                                 <div class="result-item flex items-center gap-2" data-kind="detail">
                                     <i data-lucide="land-plot"></i>
@@ -116,6 +123,7 @@ window.__calcHandlers.earthwork = function (ctx) {
                                         ${formatQty(totalLoads)}
                                     </span>
                                 </div>
+                                ${earthCost !== null ? `<div class="result-item flex items-center gap-2" data-kind="cost"><i data-lucide="wallet"></i><span><strong class="font-semibold block">${T.totalCost}</strong> ${currency + formatMoney(earthCost, currency)}</span></div>` : '' /* v164: earthwork cost row when priced in Project settings */}
                                 <details class="calculation-trail card p-3 mt-2 sm:col-span-2 text-sm text-start"><summary class="font-semibold">${T.calculationDetails || 'Calculation details'}</summary><p class="mt-2">${earthTrailStr}</p></details>
                             </div>
                         </div>

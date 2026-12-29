@@ -149,7 +149,8 @@ async function run() {
   // per member 256.53 kg; x2 members x1.05 waste = 538.72 kg
   selectVal(d, 'steel-element-selector', 'slab');
   await tick(120);
-  pick(d, 'slab-mode', 'spacing');
+  const slabDiff = d.getElementById('slab-same-dir'); // v158: different bars each direction
+  slabDiff.checked = false; slabDiff.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   set(d, 'slab-length', 6.2); set(d, 'slab-width', 4.4);
   set(d, 'slab-cover', 40);
   set(d, 'slab-spacing-len', 150); set(d, 'slab-spacing-wid', 180);
@@ -346,6 +347,8 @@ async function run() {
   curSel.value = '$';
   curSel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   await tick(100);
+  d.getElementById('confirm-ok-btn')?.click(); // v164: accept the in-app currency confirm modal
+  await tick(60);
   ok(curSel.value === '$', 'currency switches to USD', curSel.value);
   d.querySelector('#blocks-result .quote-btn').click(); await tick(200);
   pins2 = d.querySelectorAll('#quote-items .quote-price');
@@ -353,10 +356,16 @@ async function run() {
   d.getElementById('quote-close-btn')?.click();
   curSel.value = 'other';
   curSel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  await tick(60);
+  d.getElementById('confirm-ok-btn')?.click(); // v164: accept the in-app currency confirm modal
+  await tick(60);
   ok(curSel.value === 'other', 'custom currency selectable', curSel.value);
   ok(!d.getElementById('custom-currency').classList.contains('hidden'), 'custom currency input shows');
   curSel.value = 'د.ع';
   curSel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  await tick(60);
+  d.getElementById('confirm-ok-btn')?.click(); // v164: accept the in-app currency confirm modal
+  await tick(60);
 
   // ============ CASE 15 — v114: staircase + one-way deleted by user =======
   // v87 added the staircase flight + bent-up (cranked) one-way bars with
@@ -370,6 +379,8 @@ async function run() {
   await tick(80);
   set(d, 'footing-length', 3); set(d, 'footing-width', 2); set(d, 'footing-cover', 40);
   set(d, 'footing-spacing-len', 150); selectVal(d, 'footing-diameter-len', '12');
+  const footDiff = d.getElementById('footing-same-dir'); // v158: different bars each direction
+  footDiff.checked = false; footDiff.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   set(d, 'footing-spacing-wid', 150); selectVal(d, 'footing-diameter-wid', '10');
   set(d, 'steel-member-quantity', 1);
   set(d, 'wastage', 5);

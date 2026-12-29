@@ -170,7 +170,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('all icons painted', d.querySelectorAll('i[data-lucide]').length === 0);
     // v116: user-chosen material icons (show-first proposals, picked per material).
     const tileImgs = [...d.querySelectorAll('.app-tile-icon img')];
-    ok('v117: home tiles show the 5 material icons (embedded data URIs — never broken on mobile)', tileImgs.length === 5 &&
+    ok('v160: home tiles show 5 material icons + grand-total tile (embedded data URIs — never broken on mobile)', tileImgs.length === 6 &&
        tileImgs.every(im => /^data:image\/png;base64,/.test(im.getAttribute('src') || '')),
        `(${tileImgs.length})`);
     const logoImg = d.querySelector('.brand-mark img, header img');
@@ -201,47 +201,37 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('no errors', errs.length === 0, errs.join(' | '));
   }
 
-  console.log('\n=== C. Guided steps ===');
-  for (const tool of ['concrete', 'blocks', 'bricks', 'steel']) {
+  console.log('\n=== C. Single-screen tools (v162: no wizard anywhere) ===');
+  for (const tool of ['concrete', 'blocks', 'bricks', 'steel', 'earthwork']) {
     const { dom, errs } = await boot();
     const d = dom.window.document;
     d.querySelector('.bn-item[data-goto="' + tool + '"]').click();
     await tick(200);
-    const wiz = d.querySelector('#' + tool + ' .wizard');
-    ok(tool + ': wizard built', !!wiz);
-    if (wiz) {
-      const steps = wiz.querySelectorAll('.wizard-step');
-      ok(tool + ': exactly 2 steps (v72: cost step deleted — prices live in Project settings)', steps.length === 2, `(${steps.length})`);
-      ok(tool + ': only step 1 visible', wiz.querySelectorAll('.wizard-step.is-current').length === 1 &&
-         steps[0].classList.contains('is-current'));
-      ok(tool + ': progress segments', wiz.querySelectorAll('.wp-seg').length === steps.length);
-      const nextBtn = wiz.querySelectorAll('.wizard-nav button')[1];
-      ok(tool + ': next label', /Next/i.test(nextBtn.textContent), nextBtn.textContent.trim());
-      if (tool === 'steel') {
-        // v121 (user bug report — stated reason the old walk changed): steel
-        // Step 2 used to open COMPLETELY BLANK when no element was chosen.
-        // Next without a selection must now stay on step 1 and say why.
-        nextBtn.click(); await tick(80);
-        ok('steel v121: Next with no element stays on step 1', steps[0].classList.contains('is-current') && !steps[1].classList.contains('is-current'));
-        ok('steel v121: "select an element" error is shown', !d.getElementById('error-box').classList.contains('hidden') && /select an element/i.test(d.getElementById('error-message').textContent), d.getElementById('error-message').textContent);
-        // choose an element the way the app does, then the walk works as before
-        const sel = d.getElementById('steel-element-selector');
-        sel.value = 'footing';
-        sel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
-        await tick(80);
-        ok('steel v121: selecting an element reveals the step-2 card', !d.getElementById('steel-step-2-card').classList.contains('hidden'));
-      }
-      nextBtn.click(); await tick(80);
-      ok(tool + ': advanced to step 2', steps[1].classList.contains('is-current'));
-      const backBtn = wiz.querySelectorAll('.wizard-nav button')[0];
-      backBtn.click(); await tick(80);
-      ok(tool + ': back to step 1', steps[0].classList.contains('is-current'));
-      // last step
-      for (let i = 1; i < steps.length; i++) { wiz.querySelectorAll('.wizard-nav button')[1].click(); await tick(60); }
-      ok(tool + ': last step shows Review', /review/i.test(wiz.querySelectorAll('.wizard-nav button')[1].textContent),
-         wiz.querySelectorAll('.wizard-nav button')[1].textContent.trim());
-    }
+    ok(tool + ': no wizard built (single-screen)', !d.querySelector('#' + tool + ' .wizard'));
+    ok(tool + ': all cards on one screen', d.querySelectorAll('#' + tool + ' .card').length >= 2);
+    ok(tool + ': action bar never wizard-hidden', !d.body.classList.contains('wiz-not-final'));
     ok(tool + ': no errors', errs.length === 0, errs.join(' | '));
+  }
+  { // v158: steel one screen — element buttons, no wizard, no Next (supersedes the v121 blank-step-2 walk)
+    const { dom, errs } = await boot();
+    const d = dom.window.document;
+    d.querySelector('.bn-item[data-goto="steel"]').click();
+    await tick(200);
+    ok('steel v158: no wizard built', !d.querySelector('#steel .wizard'));
+    ok('steel v158: four element buttons', d.querySelectorAll('#steel .steel-elem-btn').length === 4);
+    ok('steel v158: Slab selected by default (button + hidden select + form + layers row)',
+       d.getElementById('steel-element-selector').value === 'slab' &&
+       d.querySelector('.steel-elem-btn[data-element="slab"]').classList.contains('is-on') &&
+       !d.getElementById('steel-slab-inputs').classList.contains('hidden') &&
+       !d.getElementById('steel-layers-row').classList.contains('hidden'));
+    d.querySelector('.steel-elem-btn[data-element="beam"]').click();
+    await tick(80);
+    ok('steel v158: tapping Beam shows only the beam form',
+       d.getElementById('steel-element-selector').value === 'beam' &&
+       !d.getElementById('steel-beam-inputs').classList.contains('hidden') &&
+       d.getElementById('steel-slab-inputs').classList.contains('hidden') &&
+       d.getElementById('steel-layers-row').classList.contains('hidden'));
+    ok('steel v158: no errors on the one screen', errs.length === 0, errs.join(' | '));
   }
 
   console.log('\n=== D. Inputs still reachable & calculating ===');
@@ -279,11 +269,11 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
        ex.querySelectorAll('.export-doc').length === 4 && ex.querySelectorAll('.export-type').length === 6);
     ok('project scope preselected', ex.querySelector('.export-doc[data-doc="project"]').getAttribute('aria-checked') === 'true');
     ex.querySelector('.export-doc[data-doc="calc"]').click();
-    ok('calc scope: save/pdf/csv/whats enabled, print/copy disabled',
+    ok('v159 interim: calc scope save/pdf/csv/print/whats/copy all enabled',
        !ex.querySelector('[data-type="save"]').classList.contains('is-disabled') &&
        !ex.querySelector('[data-type="pdf"]').classList.contains('is-disabled') &&
-       ex.querySelector('[data-type="print"]').classList.contains('is-disabled') &&
-       ex.querySelector('[data-type="copy"]').classList.contains('is-disabled'));
+       !ex.querySelector('[data-type="print"]').classList.contains('is-disabled') &&
+       !ex.querySelector('[data-type="copy"]').classList.contains('is-disabled'));
     ex.querySelector('.export-doc[data-doc="project"]').click();
     ok('project scope: pdf/print/whats/copy enabled, save disabled',
        !ex.querySelector('[data-type="pdf"]').classList.contains('is-disabled') &&
@@ -333,7 +323,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     // v114: footing calc covers the hero/order/details structure checks
     set('footing-length', 3); set('footing-width', 2); set('footing-cover', '40');
     set('footing-spacing-len', 150); set('footing-diameter-len', 12);
-    set('footing-spacing-wid', 150); set('footing-diameter-wid', 10);
+    d.getElementById('footing-same-dir').checked = false; d.getElementById('footing-same-dir').dispatchEvent(new dom.window.Event('change', { bubbles: true })); set('footing-spacing-wid', 150); set('footing-diameter-wid', 10);
     set('wastage', 5);
     set('steel-cost', 1500);
     d.getElementById('mobile-calculate').click();
@@ -365,7 +355,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('member qty visible for footing', !d.getElementById('steel-member-qty-row').classList.contains('hidden'));
     set('footing-length', 3); set('footing-width', 2); set('footing-cover', '40');
     set('footing-spacing-len', 150); set('footing-diameter-len', 12);
-    set('footing-spacing-wid', 150); set('footing-diameter-wid', 10);
+    d.getElementById('footing-same-dir').checked = false; d.getElementById('footing-same-dir').dispatchEvent(new dom.window.Event('change', { bubbles: true })); set('footing-spacing-wid', 150); set('footing-diameter-wid', 10);
     set('steel-member-quantity', 1);
     d.getElementById('mobile-calculate').click();
     await tick(300);
@@ -392,7 +382,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     await tick(50);
     set('slab-length', 3); set('slab-width', 2); set('slab-cover', '40');
     set('slab-spacing-len', 150); set('slab-diameter-len', 12);
-    set('slab-spacing-wid', 150); set('slab-diameter-wid', 10);
+    d.getElementById('slab-same-dir').checked = false; d.getElementById('slab-same-dir').dispatchEvent(new dom.window.Event('change', { bubbles: true })); set('slab-spacing-wid', 150); set('slab-diameter-wid', 10);
     set('steel-member-quantity', 2);
     d.getElementById('mobile-calculate').click();
     await tick(300);
@@ -403,7 +393,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     set('steel-member-quantity', 1);
     set('slab-length', 6); set('slab-width', 4); set('slab-cover', '25');
     set('slab-spacing-len', 200); set('slab-diameter-len', 12);
-    set('slab-spacing-wid', 200); set('slab-diameter-wid', 12);
+    d.getElementById('slab-same-dir').checked = false; d.getElementById('slab-same-dir').dispatchEvent(new dom.window.Event('change', { bubbles: true })); set('slab-spacing-wid', 200); set('slab-diameter-wid', 12);
     set('slab-layers', 1);
     d.getElementById('mobile-calculate').click();
     await tick(300);
@@ -453,7 +443,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     d.getElementById('footing-cover').value = '40';
     d.getElementById('footing-spacing-len').value = '150';
     d.getElementById('footing-diameter-len').value = '12';
-    d.getElementById('footing-spacing-wid').value = '150';
+    d.getElementById('footing-same-dir').checked = false; d.getElementById('footing-same-dir').dispatchEvent(new dom.window.Event('change', { bubbles: true })); d.getElementById('footing-spacing-wid').value = '150';
     d.getElementById('footing-diameter-wid').value = '10';
     d.getElementById('steel-cost').value = '1500';
     d.getElementById('steel-include-lap').checked = true; d.getElementById('steel-include-lap').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
@@ -462,9 +452,10 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('steel result shown before reset', !d.getElementById('steel-result').classList.contains('hidden'));
     ok('session row exists before reset', d.querySelectorAll('#steel-table-body tr').length >= 1);
     d.querySelector('.reset-btn[data-form="steel"]').click();
+    d.getElementById('confirm-ok-btn')?.click(); // v164: accept the in-app confirm modal (no-op when no modal showed)
     await tick(150);
     ok('result hidden after reset', d.getElementById('steel-result').classList.contains('hidden'));
-    ok('element selector cleared', d.getElementById('steel-element-selector').value === '');
+    ok('v158: element selector back to default Slab after reset', d.getElementById('steel-element-selector').value === 'slab');
     ok('member quantity back to 1', d.getElementById('steel-member-quantity').value === '1');
     ok('cost cleared', d.getElementById('steel-cost').value === '');
     ok('bar length back to 12', d.getElementById('steel-standard-bar-length').value === '12');
@@ -487,6 +478,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     await tick(300);
     ok('bricks result shown before reset', !d.getElementById('bricks-result').classList.contains('hidden'));
     d.querySelector('.reset-btn[data-form="bricks"]').click();
+    d.getElementById('confirm-ok-btn')?.click(); // v164: accept the in-app confirm modal (no-op when no modal showed)
     await tick(150);
     ok('bricks result hidden after reset', d.getElementById('bricks-result').classList.contains('hidden'));
     ok('bricks fields cleared', d.getElementById('brick-wall-length').value === '');
@@ -557,6 +549,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
        (banner?.textContent || '').replace(/\s+/g, ' ').slice(0, 90));
     ok('calculation still runs (warning is not blocking)', !d.getElementById('bricks-result').classList.contains('hidden'));
     d.querySelector('.reset-btn[data-form="bricks"]').click();
+    d.getElementById('confirm-ok-btn')?.click(); // v164: accept the in-app confirm modal (no-op when no modal showed)
     await tick(150);
     ok('banner cleared on reset', !d.querySelector('.sanity-banner'));
     ok('no errors with sanity warnings', errs.length === 0, errs.join(' | '));
@@ -590,9 +583,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     const rowsBefore = d.querySelectorAll('#bricks-table-body tr').length;
     ok('session row exists (English words)', /bags|pcs/.test(d.querySelector('#bricks-table-body').textContent),
        d.querySelector('#bricks-table-body').textContent.replace(/\s+/g, ' ').slice(0, 80));
-    const sel = d.getElementById('language-selector');
-    sel.value = 'ar';
-    sel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    d.querySelector('.lang-btn[data-lang-code="ar"]').click(); // v161
     await tick(700);
     const res = d.getElementById('bricks-result');
     ok('result re-rendered in Arabic', /الطابوق المطلوب/.test(res.textContent),
@@ -620,14 +611,12 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     d.getElementById('footing-width').value = '2';
     d.getElementById('footing-spacing-len').value = '150';
     d.getElementById('footing-diameter-len').value = '12';
-    d.getElementById('footing-spacing-wid').value = '150';
+    d.getElementById('footing-same-dir').checked = false; d.getElementById('footing-same-dir').dispatchEvent(new dom.window.Event('change', { bubbles: true })); d.getElementById('footing-spacing-wid').value = '150';
     d.getElementById('footing-diameter-wid').value = '10';
     d.getElementById('mobile-calculate').click();
     await tick(300);
     ok('steel session row in English', /Footing/.test(d.querySelector('#steel-table-body').textContent));
-    const sel = d.getElementById('language-selector');
-    sel.value = 'ar';
-    sel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    d.querySelector('.lang-btn[data-lang-code="ar"]').click(); // v161
     await tick(700);
     const cell = d.querySelector('#steel-table-body').textContent;
     ok('steel element name localized', /أساس/.test(cell) && !/Footing/.test(cell),
@@ -651,6 +640,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     d.getElementById('beam-bars').value = '2';
     d.getElementById('beam-diameter').value = '12';
     d.getElementById('beam-cover').value = '40';
+    d.getElementById('beam-include-stirrups').checked = false; d.getElementById('beam-include-stirrups').dispatchEvent(new dom.window.Event('change', { bubbles: true })); // v159: stirrups default on (need section dims) — lap vectors isolate main bars + laps
     d.getElementById('steel-include-lap').checked = true; d.getElementById('steel-include-lap').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
     d.getElementById('mobile-calculate').click();
     await tick(300);
@@ -727,17 +717,18 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     elSel.value = 'footing';
     elSel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
     await tick(50);
-    const numMode = d.querySelector('input[name="footing-mode"][value="number"]');
-    numMode.checked = true;
-    numMode.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    const diffBox = d.getElementById('footing-same-dir'); // v158: per-direction Spacing|Count
+    diffBox.checked = false; diffBox.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    d.querySelector('[data-dir-btn="footing-len"][data-mode="number"]').click();
+    d.querySelector('[data-dir-btn="footing-wid"][data-mode="number"]').click();
     await tick(30);
     d.getElementById('footing-cover').value = '40';
     d.getElementById('footing-length').value = '3';
     d.getElementById('footing-width').value = '2';
     d.getElementById('footing-number-len').value = '14'; // v136: matches new spacing-mode count
-    d.getElementById('footing-diameter-len-alt').value = '12';
+    d.getElementById('footing-diameter-len').value = '12';
     d.getElementById('footing-number-wid').value = '21';
-    d.getElementById('footing-diameter-wid-alt').value = '10';
+    d.getElementById('footing-diameter-wid').value = '10';
     d.getElementById('mobile-calculate').click();
     await tick(300);
     const t = d.getElementById('steel-result').textContent;
@@ -831,7 +822,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     d.getElementById('footing-width').value = '2';
     d.getElementById('footing-spacing-len').value = '150';
     d.getElementById('footing-diameter-len').value = '12';
-    d.getElementById('footing-spacing-wid').value = '150';
+    d.getElementById('footing-same-dir').checked = false; d.getElementById('footing-same-dir').dispatchEvent(new dom.window.Event('change', { bubbles: true })); d.getElementById('footing-spacing-wid').value = '150';
     d.getElementById('footing-diameter-wid').value = '10';
     d.getElementById('mobile-calculate').click();
     await tick(300);
@@ -874,7 +865,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     d.getElementById('footing-cover').value = '40';
     d.getElementById('footing-spacing-len').value = '150';
     d.getElementById('footing-diameter-len').value = '12';
-    d.getElementById('footing-spacing-wid').value = '150';
+    d.getElementById('footing-same-dir').checked = false; d.getElementById('footing-same-dir').dispatchEvent(new dom.window.Event('change', { bubbles: true })); d.getElementById('footing-spacing-wid').value = '150';
     d.getElementById('footing-diameter-wid').value = '10';
     d.getElementById('mobile-calculate').click();
     await tick(300);
@@ -982,16 +973,18 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     d.getElementById('theme-toggle').click();
     await tick(60);
     ok('light mode restores status-bar color', metaEl.getAttribute('content') === '#f2f6f7');
-    let confirmCalls = 0;
-    dom.window.confirm = () => { confirmCalls++; return false; };
     const beforeRows = d.querySelectorAll('#bricks-table-section tbody tr').length;
     d.getElementById('clear-bricks-table').click();
     await tick(60);
-    ok('clear asks for confirmation; cancel keeps rows', confirmCalls === 1 && d.querySelectorAll('#bricks-table-section tbody tr').length === beforeRows, `calls=${confirmCalls} rows=${d.querySelectorAll('#bricks-table-section tbody tr').length}`);
-    dom.window.confirm = () => true;
+    ok('v164: clear asks via the in-app modal; not-yet-confirmed keeps rows', !d.getElementById('confirm-overlay').classList.contains('hidden') && d.querySelectorAll('#bricks-table-section tbody tr').length === beforeRows, `rows=${d.querySelectorAll('#bricks-table-section tbody tr').length}`);
+    d.getElementById('confirm-cancel-btn').click();
+    await tick(60);
+    ok('v164: modal Cancel keeps rows', d.querySelectorAll('#bricks-table-section tbody tr').length === beforeRows && d.getElementById('confirm-overlay').classList.contains('hidden'));
     d.getElementById('clear-bricks-table').click();
     await tick(60);
-    ok('confirmed clear empties the session table', d.querySelectorAll('#bricks-table-section tbody tr').length === 0);
+    d.getElementById('confirm-ok-btn').click();
+    await tick(60);
+    ok('v164: modal OK empties the session table', d.querySelectorAll('#bricks-table-section tbody tr').length === 0);
     // modal print runs the single combined PDF
     dom.window.confirm = () => true;
     d.getElementById('mobile-calculate').click();   // recalc bricks to restore result
@@ -1018,7 +1011,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     d.getElementById('footing-cover').value = '40';
     d.getElementById('footing-spacing-len').value = '150';
     d.getElementById('footing-diameter-len').value = '12';
-    d.getElementById('footing-spacing-wid').value = '150';
+    d.getElementById('footing-same-dir').checked = false; d.getElementById('footing-same-dir').dispatchEvent(new dom.window.Event('change', { bubbles: true })); d.getElementById('footing-spacing-wid').value = '150';
     d.getElementById('footing-diameter-wid').value = '10';
     d.getElementById('mobile-calculate').click();
     await tick(300);
@@ -1042,15 +1035,17 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     const flen = d.getElementById('footing-spacing-len');
     const typed = flen.value;
     ok('preset left values behind to protect', typed !== '' && typed !== flen.defaultValue, `typed=${typed}`);
-    let resetConfirmCalls = 0;
-    dom.window.confirm = () => { resetConfirmCalls++; return false; };
     d.querySelector('.reset-btn[data-form="steel"]').click();
     await tick(60);
-    ok('reset asks first; cancel keeps typed values', resetConfirmCalls === 1 && flen.value === typed, `calls=${resetConfirmCalls} value=${flen.value}`);
-    dom.window.confirm = () => true;
+    ok('v164: reset asks via the in-app modal first; values kept until OK', !d.getElementById('confirm-overlay').classList.contains('hidden') && flen.value === typed, `value=${flen.value}`);
+    d.getElementById('confirm-cancel-btn').click();
+    await tick(60);
+    ok('v164: modal Cancel keeps typed values', flen.value === typed && d.getElementById('confirm-overlay').classList.contains('hidden'));
     d.querySelector('.reset-btn[data-form="steel"]').click();
     await tick(60);
-    ok('confirmed reset restores the form', flen.value === flen.defaultValue, `value=${flen.value}`);
+    d.getElementById('confirm-ok-btn').click();
+    await tick(60);
+    ok('v164: confirmed (modal OK) reset restores the form', flen.value === flen.defaultValue, `value=${flen.value}`);
     ok('no errors in D13', errs.length === 0, errs.join(' | '));
   }
 
@@ -1081,6 +1076,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     d.getElementById('beam-length').value = '20';
     d.getElementById('beam-bars').value = '2';
     d.getElementById('beam-diameter').value = '12';
+    d.getElementById('beam-include-stirrups').checked = false; d.getElementById('beam-include-stirrups').dispatchEvent(new dom.window.Event('change', { bubbles: true })); // v159: stirrups default on — mains-only vector
     d.getElementById('mobile-calculate').click();
     await tick(300);
     d.getElementById('open-settings-btn').click();
@@ -1137,6 +1133,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     d.getElementById('beam-length').value = '20';
     d.getElementById('beam-bars').value = '2';
     d.getElementById('beam-diameter').value = '12';
+    d.getElementById('beam-include-stirrups').checked = false; d.getElementById('beam-include-stirrups').dispatchEvent(new dom.window.Event('change', { bubbles: true })); // v159: stirrups default on — mains-only vector
     d.getElementById('mobile-calculate').click();
     await tick(300);
     let openedUrl = '';
@@ -1148,7 +1145,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     d.getElementById('grandtotal-whatsapp-btn').click();
     await tick(120);
     const waText = decodeURIComponent(openedUrl.split('text=')[1] || '');
-    ok('whatsapp launches api.whatsapp.com with the order text', openedUrl.indexOf('https://api.whatsapp.com/send?text=') === 0, openedUrl.slice(0, 60));
+    ok('whatsapp launches wa.me with the order text (v162 unified)', openedUrl.indexOf('https://wa.me/?text=') === 0, openedUrl.slice(0, 60));
     ok('whatsapp order has date and currency header', /Date:/.test(waText) && /Currency:/.test(waText), waText.replace(/\n/g, ' | ').slice(0, 120));
     ok('whatsapp order totals cement with tonnes', /Cement Bags: \d+ bags \(\d+\.\d+ t\)/.test(waText), waText.replace(/\n/g, ' | ').slice(0, 200));
     ok('whatsapp order lists steel by diameter with bars', /Ø12 mm: \d+\.\d+ kg ≈ \d+ Bars/.test(waText), waText.replace(/\n/g, ' | ').slice(0, 300));
@@ -1191,6 +1188,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('result card visible before new project', !d.getElementById('earthwork-result').classList.contains('hidden'));
     dom.window.confirm = () => true;
     d.getElementById('new-project-btn').click();
+    d.getElementById('confirm-ok-btn')?.click(); // v164: accept the in-app confirm modal (no-op when no modal showed)
     await tick(150);
     const rowsAfter = [...d.querySelectorAll('[id$="-table-body"]')].reduce((sum, b) => sum + b.querySelectorAll('tr').length, 0);
     ok('new project wipes all five session tables', rowsAfter === 0, String(rowsAfter));
@@ -1212,6 +1210,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     await tick(150);
     d.getElementById('concrete-length').value = '9';
     d.querySelector('.reset-btn[data-form="concrete"]').click();
+    d.getElementById('confirm-ok-btn')?.click(); // v164: accept the in-app confirm modal (no-op when no modal showed)
     await tick(120);
     ok('reset restores the field default', d.getElementById('concrete-length').value === '', d.getElementById('concrete-length').value);
     // v112: a page restored from the back/forward cache must reset the app to
@@ -1342,8 +1341,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     const d = dom.window.document;
     const hint1 = d.querySelector('[data-lang="hintMixRatio"]');
     ok('ks hintMixRatio wraps ratio 1:6 in <bdi dir="ltr">', /<bdi dir="ltr">1:6<\/bdi>/.test(hint1.innerHTML), hint1.innerHTML.slice(0, 110));
-    const hint2 = d.querySelector('[data-lang="hintStirrupDiameter"]');
-    ok('ks hintStirrupDiameter wraps Ø8 in <bdi dir="ltr">', /<bdi dir="ltr">Ø8<\/bdi>/.test(hint2.innerHTML));
+    ok('v158: steel ? hints removed except cover', !d.querySelector('#steel [data-lang="hintStirrupDiameter"]') && !d.querySelector('#steel [data-lang="hintSpacing"]') && !!d.querySelector('#steel [data-lang="hintCover"]'));
     ok('reset buttons keep their icons after relabel', !!d.querySelector('button.reset-btn svg.lucide, button.reset-btn i[data-lucide]'));
     // concrete: ratio wrap + Sorani terms (wet volume, ordered; v140 nominal warning deleted)
     d.querySelector('.bn-item[data-goto="concrete"]').click();
@@ -1377,7 +1375,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     d.getElementById('footing-width').value = '2';
     d.getElementById('footing-spacing-len').value = '150';
     d.getElementById('footing-diameter-len').value = '12';
-    d.getElementById('footing-spacing-wid').value = '150';
+    d.getElementById('footing-same-dir').checked = false; d.getElementById('footing-same-dir').dispatchEvent(new dom.window.Event('change', { bubbles: true })); d.getElementById('footing-spacing-wid').value = '150';
     d.getElementById('footing-diameter-wid').value = '10';
     d.getElementById('mobile-calculate').click();
     await tick(300);
@@ -1411,21 +1409,19 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
 
   console.log('\n=== D10. Language picker names stay exactly as specified ===');
   {
-    const EXPECT = ['ENGLISH', 'KURDISH BADINI', 'KURDISH SORANI', 'ARABIC'];
+    const EXPECT = ['English', 'کوردی بادینی', 'کوردی سۆرانی', 'العربية']; // v161: direct buttons carry native names
     const norm = (t) => (t || '').replace(/\u00a0/g, ' ').trim();
     for (const lang of ['en', 'ku', 'ks', 'ar']) {
       const { dom, errs } = await boot(390, 844, lang);
       const d = dom.window.document;
-      const names = [...d.querySelectorAll('#language-selector option')].map(o => norm(o.textContent));
+      const names = [...d.querySelectorAll('.lang-btn .lang-btn-name')].map(o => norm(o.textContent));
       ok(`picker names exact in ${lang}`, JSON.stringify(names) === JSON.stringify(EXPECT), names.join(' | '));
-      ok(`picker keeps dir=ltr in ${lang}`, d.getElementById('language-selector').getAttribute('dir') === 'ltr' &&
-         [...d.querySelectorAll('#language-selector option')].every(o => o.getAttribute('dir') === 'ltr'));
+      ok(`picker keeps dir=ltr in ${lang}`, d.querySelector('.lang-list').getAttribute('dir') === 'ltr');
+      ok(`picker marks ${lang} active`, d.querySelector('.lang-btn.is-active')?.dataset.langCode === lang);
       // switching language must never rewrite the names
-      const sel = d.getElementById('language-selector');
-      sel.value = lang === 'en' ? 'ar' : 'en';
-      sel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+      d.querySelector(`.lang-btn[data-lang-code="${lang === 'en' ? 'ar' : 'en'}"]`).click();
       await tick(250);
-      const after = [...d.querySelectorAll('#language-selector option')].map(o => norm(o.textContent));
+      const after = [...d.querySelectorAll('.lang-btn .lang-btn-name')].map(o => norm(o.textContent));
       ok(`names unchanged after switch (from ${lang})`, JSON.stringify(after) === JSON.stringify(EXPECT), after.join(' | '));
       ok(`no errors in picker pass ${lang}`, errs.length === 0, errs.join(' | '));
     }
@@ -1567,10 +1563,8 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok(`${lang}: nav built`, !!brickNav);
     if (brickNav) brickNav.click();
     await tick(200);
-    const wiz = d.querySelector('#bricks .wizard');
-    ok(`${lang}: wizard built`, !!wiz);
-    ok(`${lang}: step label present`, !!wiz && /[^\s]/.test(wiz.querySelector('.wizard-meta span').textContent),
-       wiz ? wiz.querySelector('.wizard-meta span').textContent : '');
+    ok(`${lang}: no wizard (single-screen)`, !d.querySelector('#bricks .wizard'));
+    ok(`${lang}: step cards present`, d.querySelectorAll('#bricks [data-lang^="step"]').length >= 2);
     ok(`${lang}: no errors`, errs.length === 0, errs.join(' | '));
   }
 
@@ -1830,8 +1824,10 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     const horzLines = (svg.match(/class="spec-bar-line alt"/g) || []).length;
     ok('v121: 3×2 m @150 mm draws a real rebar grid (not 1+1 lines)', vertLines >= 10 && horzLines >= 10, `vert=${vertLines} horz=${horzLines}`);
     // number-of-bars mode reads number-len / number-wid (not the hidden spacing)
-    const numRadio = d.querySelector('input[name="footing-mode"][value="number"]');
-    numRadio.checked = true; numRadio.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    const diffBoxP = d.getElementById('footing-same-dir'); // v158: per-direction Spacing|Count
+    diffBoxP.checked = false; diffBoxP.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    d.querySelector('[data-dir-btn="footing-len"][data-mode="number"]').click();
+    d.querySelector('[data-dir-btn="footing-wid"][data-mode="number"]').click();
     await tick(120);
     setI('footing-number-len', 8); setI('footing-number-wid', 6);
     await tick(250);
@@ -1848,7 +1844,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     d.getElementById('calculate-blocks').click();
     await tick(200);
     const errText = d.getElementById('error-message').textContent;
-    ok('v121: thin wall shows the specific narrower-than-block error', /thinner than the selected block/i.test(errText), errText);
+    ok('v121: thin wall shows the specific narrower-than-block error', /less than the selected block/i.test(errText), errText); // v163: smoother wording per user critique
     // --- 3) order: sub-headings one level down + counts formatted 2,965-style ---
     setB('block-wall-length', 30); setB('block-wall-height', 3); setB('block-wall-width-input', 0.2);
     d.getElementById('calculate-blocks').click();
@@ -1875,13 +1871,18 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     await tick(80);
     cur.value = '$'; cur.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
     await tick(80);
-    let curWarn = '';
-    dom.window.confirm = (m) => { curWarn = String(m); return false; };
+    d.getElementById('confirm-ok-btn')?.click(); // v164: first switch also warns (price just entered) — accept it
+    await tick(80);
     cur.value = 'د.ع'; cur.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
     await tick(80);
-    ok('v151: declining the currency warning keeps the old currency + numbers', cur.value === '$' && /not converted/i.test(curWarn) && Number(pc.value) === 100, 'cur=' + cur.value + ' warn=' + curWarn.slice(0, 60));
-    dom.window.confirm = () => true;
+    const curWarn = d.getElementById('confirm-message')?.textContent || '';
+    ok('v164: currency switch shows the in-app modal warning', !d.getElementById('confirm-overlay').classList.contains('hidden') && /not converted/i.test(curWarn), 'warn=' + curWarn.slice(0, 60));
+    d.getElementById('confirm-cancel-btn').click();
+    await tick(80);
+    ok('v151: declining the currency warning keeps the old currency + numbers', cur.value === '$' && Number(pc.value) === 100, 'cur=' + cur.value);
     cur.value = 'د.ع'; cur.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await tick(80);
+    d.getElementById('confirm-ok-btn').click();
     await tick(120);
     ok('v149: currency switch no longer converts prices (audit A10)', Number(pc.value) === 100, 'price-cement-bag=' + pc.value);
     ok('v149: exchange-rate field removed', !d.getElementById('exchange-rate'));
@@ -1926,20 +1927,18 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     const d = dom.window.document;
     dom.window.confirm = () => true;
     const set = (id, v) => { const e = d.getElementById(id); e.value = String(v); e.dispatchEvent(new dom.window.Event('input', { bubbles: true })); };
-    // --- 3) mobile Calculate bar hidden before the final wizard step ---
+    // --- 3) v162 single-screen: the mobile Calculate bar is never wizard-hidden ---
     d.querySelector('.bn-item[data-goto="blocks"]').click();
     await tick(200);
-    ok('v122: action bar hidden on wizard step 1', d.body.classList.contains('wiz-not-final'));
-    const wiz122 = d.querySelector('#blocks .wizard');
-    wiz122.querySelectorAll('.wizard-nav button')[1].click();
-    await tick(120);
-    ok('v122: action bar back on the final wizard step', !d.body.classList.contains('wiz-not-final'));
-    // --- 2) Reset on Step 2 returns to Step 1 ---
+    ok('v162: no wizard on blocks (single-screen)', !d.querySelector('#blocks .wizard'));
+    ok('v162: action bar reachable immediately (no wiz-not-final)', !d.body.classList.contains('wiz-not-final'));
+    // --- 2) Reset clears the fields (single-screen: no Step 1 to return to) ---
     set('block-wall-length', 7); set('block-wall-height', 3); set('block-wall-width-input', 0.2);
     d.querySelector('#mobile-actions .ma-icon').click();
+    await tick(80);
+    d.getElementById('confirm-ok-btn')?.click(); // v164: accept the in-app confirm modal
     await tick(200);
-    ok('v122: Reset returns the wizard to Step 1', d.querySelectorAll('#blocks .wizard-step')[0].classList.contains('is-current') && !d.querySelectorAll('#blocks .wizard-step')[1].classList.contains('is-current'));
-    ok('v122: Reset still clears the fields', d.getElementById('block-wall-length').value === '');
+    ok('v162: Reset still clears the fields', d.getElementById('block-wall-length').value === '');
     // --- 1) openings wall-thickness in direct m³ mode ---
     const adv = d.querySelector('input[name="block-mode"][value="volume"]');
     adv.checked = true; adv.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
@@ -1975,10 +1974,10 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     d.querySelector('.bn-item[data-goto="blocks"]').click();
     await tick(150);
     const wl = d.getElementById('block-wall-length');
-    ok('v123: numeric input lives directly in .num-field (no .input-clear-wrap)', !!wl && wl.parentElement.classList.contains('num-field') && !wl.closest('.input-clear-wrap'), wl ? wl.parentElement.className : 'missing');
+    ok('v164: numeric input in .unit-wrap inside .num-field (no .input-clear-wrap)', !!wl && wl.parentElement.classList.contains('unit-wrap') && !!wl.closest('.num-field') && !wl.closest('.input-clear-wrap'), wl ? wl.parentElement.className : 'missing');
     ok('v123: numeric fields have no clear ✕ button', !d.querySelector('#blocks .num-field .input-clear-btn'), 'a clear btn sits inside a num-field');
     const wp = d.getElementById('block-wall-width-input');
-    ok('v123: width numeric field likewise stepper-only', !!wp && wp.parentElement.classList.contains('num-field') && !wp.closest('.input-clear-wrap'), wp ? wp.parentElement.className : 'missing');
+    ok('v164: width numeric field likewise stepper+unit badge only', !!wp && wp.parentElement.classList.contains('unit-wrap') && !!wp.closest('.num-field') && !wp.closest('.input-clear-wrap'), wp ? wp.parentElement.className : 'missing');
     const qp = d.getElementById('quote-project');
     ok('v123: plain text fields KEEP their clear ✕', !!qp && !!qp.parentElement.querySelector('.input-clear-btn'), qp ? qp.parentElement.className : 'missing');
     // --- 2) concrete Column/Beam labels survive a language switch ---
@@ -1989,13 +1988,12 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     typeSel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
     await tick(120);
     ok('v123: Column selection relabels the dimension inputs', /Column height/i.test(d.getElementById('concrete-length-label').textContent), d.getElementById('concrete-length-label').textContent);
-    const sel123 = d.getElementById('language-selector');
-    sel123.value = 'ku'; sel123.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    d.querySelector('.lang-btn[data-lang-code="ku"]').click(); // v161
     await tick(200);
     const lblKu = d.getElementById('concrete-length-label').textContent;
     ok('v123: Column labels survive the language switch (Badini)', /بلندییا ستوین/.test(lblKu), lblKu);
     ok('v123: Column width label survives too', /پانییا ستوین/.test(d.getElementById('concrete-width-label').textContent), d.getElementById('concrete-width-label').textContent);
-    sel123.value = 'en'; sel123.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    d.querySelector('.lang-btn[data-lang-code="en"]').click(); // v161
     await tick(200);
     ok('v123: back to English keeps the Column label', /Column height/i.test(d.getElementById('concrete-length-label').textContent), d.getElementById('concrete-length-label').textContent);
     typeSel.value = 'slab';
@@ -2004,7 +2002,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('v123: Slab selection restores the generic labels', /Length/i.test(d.getElementById('concrete-length-label').textContent), d.getElementById('concrete-length-label').textContent);
     // --- 3) numberOfElements copy matches Earthwork "same size" ---
     const switchTo = async (lang) => {
-      sel123.value = lang; sel123.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+      d.querySelector(`.lang-btn[data-lang-code="${lang}"]`).click(); // v161
       await tick(200);
     };
     const qtyLabel = () => d.querySelector('label[for="concrete-quantity"]').textContent;
@@ -2048,7 +2046,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     const readyRadio = d.querySelector('input[name="concrete-delivery"][value="ready"]');
     readyRadio.checked = true; readyRadio.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
     await tick(60);
-    ok('v151: ratio block hides in ready-mix delivery', d.querySelector('label[for="concrete-ratio"]').classList.contains('hidden'));
+    ok('v162 bug 2: grade select visible but locked (disabled) in ready-mix + plant-set note shown', !d.querySelector('label[for="concrete-ratio"]').classList.contains('hidden') && d.getElementById('concrete-ratio').disabled === true && !d.getElementById('concrete-grade-note').classList.contains('hidden') && /ready-mix plant/i.test(d.getElementById('concrete-grade-note').textContent), d.getElementById('concrete-grade-note').textContent);
     d.getElementById('calculate-concrete').click();
     await tick(400);
     ok('v151: ready-mix delivery shows the mixer trucks row', /Ready-mix mixer trucks/.test(cres.textContent), cres.textContent.replace(/\s+/g, ' ').slice(0, 160));
@@ -2058,6 +2056,11 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     d.getElementById('concrete-type').value = 'column';
     d.getElementById('concrete-type').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
     await tick(60);
+    const ratioSel162 = d.getElementById('concrete-ratio');
+    ratioSel162.value = 'custom'; ratioSel162.dispatchEvent(new dom.window.Event('change', { bubbles: true })); await tick(60);
+    ok('v151: custom ratio hides the grade note', d.getElementById('concrete-grade-note').classList.contains('hidden'));
+    ratioSel162.value = '1:2:4'; ratioSel162.dispatchEvent(new dom.window.Event('change', { bubbles: true })); await tick(60);
+    ok('v162 bug 1: leaving Custom un-hides the grade note', !d.getElementById('concrete-grade-note').classList.contains('hidden') && d.getElementById('concrete-grade-note').textContent.trim().length > 0, d.getElementById('concrete-grade-note').textContent);
     const shapeSel143 = d.getElementById('concrete-column-shape');
     ok('v143: column shape selector appears for columns', !!shapeSel143 && !d.getElementById('concrete-column-shape-wrap').classList.contains('hidden'));
     if (shapeSel143) { shapeSel143.value = 'circular'; shapeSel143.dispatchEvent(new dom.window.Event('change', { bubbles: true })); }
@@ -2139,7 +2142,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     d.getElementById('footing-cover').value = '40';
     d.getElementById('footing-spacing-len').value = '150';
     d.getElementById('footing-diameter-len').value = '12';
-    d.getElementById('footing-spacing-wid').value = '150';
+    d.getElementById('footing-same-dir').checked = false; d.getElementById('footing-same-dir').dispatchEvent(new dom.window.Event('change', { bubbles: true })); d.getElementById('footing-spacing-wid').value = '150';
     d.getElementById('footing-diameter-wid').value = '10';
     d.getElementById('mobile-calculate').click();
     await tick(300);
@@ -2184,7 +2187,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('drawer hosts settings + history only (v71: not Project Total)',
        !!menu.querySelector('#open-settings-btn') && !!menu.querySelector('#workspace-history-btn') &&
        !menu.querySelector('#header-grandtotal-btn') &&
-       !menu.querySelector('#language-selector') && !menu.querySelector('#theme-toggle') && !menu.querySelector('#site-tools-btn'));
+       !menu.querySelector('.lang-btn') && !menu.querySelector('#theme-toggle') && !menu.querySelector('#site-tools-btn')); // v161: picker buttons live in their own overlay
     // v113: the drawer was sorted by importance and Summary left it (every
     // result card carries its own Summary button); the destructive action is
     // separated and styled as a warning.
@@ -2199,7 +2202,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     d.getElementById('lang-indicator').click();
     await tick(80);
     const langOv = d.getElementById('language-overlay');
-    ok('lang chip opens the language popup', !langOv.classList.contains('hidden') && !!langOv.querySelector('#language-selector'));
+    ok('lang chip opens the language popup', !langOv.classList.contains('hidden') && langOv.querySelectorAll('.lang-btn').length === 4); // v161
     d.getElementById('language-overlay-close-btn').click();
     await tick(350);
     d.getElementById('open-settings-btn').click();
@@ -2426,7 +2429,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     await tick(120);
     d.querySelector('#export-overlay .export-type[data-type="whats"]')?.click();
     await tick(200);
-    ok('v126 WhatsApp pill (calc) opens api.whatsapp.com', openedUrl.startsWith('https://api.whatsapp.com/send?text='), openedUrl.slice(0, 80));
+    ok('v162 WhatsApp pill (calc) opens wa.me (unified)', openedUrl.startsWith('https://wa.me/?text='), openedUrl.slice(0, 80));
     ok('v151 WhatsApp text (calc) carries the FULL calculation, not the order list', decodeURIComponent(openedUrl.split('text=')[1] || '').includes('Cement') && !decodeURIComponent(openedUrl.split('text=')[1] || '').includes('Order list'), decodeURIComponent(openedUrl.split('text=')[1] || '').slice(0, 100));
     dom.window.openExport({ doc: 'list', tool: 'concrete' });
     await tick(120);
@@ -2441,6 +2444,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     setVal('concrete-ratio', '1:1.5:3');
     await tick(80);
     d.querySelector('.reset-btn[data-form="concrete"]').click();
+    d.getElementById('confirm-ok-btn')?.click(); // v164: accept the in-app confirm modal (no-op when no modal showed)
     await tick(250);
     ok('v126 reset: ratio back to 1:2:4', d.getElementById('concrete-ratio').value === '1:2:4');
     ok('v126 reset: grade note back to C20 text', (d.getElementById('concrete-grade-note')?.textContent || '').includes(T_en.gradeNoteC20.slice(0, 20)), (d.getElementById('concrete-grade-note')?.textContent || '').slice(0, 60));
@@ -2455,9 +2459,10 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     await tick(80);
     ok('v126 stirrup details open when checked', !d.getElementById('beam-stirrups-details').classList.contains('hidden'));
     d.querySelector('.reset-btn[data-form="steel"]').click();
+    d.getElementById('confirm-ok-btn')?.click(); // v164: accept the in-app confirm modal (no-op when no modal showed)
     await tick(250);
-    ok('v126 reset: stirrup checkbox unchecked', !beamStir.checked);
-    ok('v126 reset: stirrup details hidden again', d.getElementById('beam-stirrups-details').classList.contains('hidden'));
+    ok('v159 reset: stirrup checkbox back to checked default', beamStir.checked);
+    ok('v159 reset: stirrup details open again', !d.getElementById('beam-stirrups-details').classList.contains('hidden'));
 
     // --- reset: earthwork returns to excavation ---
     d.querySelector('.bn-item[data-goto="earthwork"]').click();
@@ -2466,6 +2471,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     bfRadio.checked = true; evChange(bfRadio);
     await tick(80);
     d.querySelector('.reset-btn[data-form="earthwork"]').click();
+    d.getElementById('confirm-ok-btn')?.click(); // v164: accept the in-app confirm modal (no-op when no modal showed)
     await tick(250);
     ok('v126 reset: earthwork back to excavation', d.querySelector('input[name="earthwork-mode"]:checked')?.value === 'excavation');
     ok('v126 reset: excavation labels restored', !d.getElementById('earthwork-swell-label-excav').classList.contains('hidden') && d.getElementById('earthwork-swell-label-backfill').classList.contains('hidden'));
@@ -2544,24 +2550,24 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     evOn(d.getElementById('grandtotal-overlay'));
     await tick(100);
     ok('v127 grand total: backdrop tap closes', d.getElementById('grandtotal-overlay').classList.contains('hidden'));
-    // reset dirty-check: preset-filled prices are not edits; radio changes are
-    let confirmCalls = 0;
-    dom.window.confirm = () => { confirmCalls++; return true; };
+    // reset dirty-check: preset-filled prices are not edits; radio changes are (v164: via the in-app modal)
     d.querySelector('.bn-item[data-goto="steel"]').click();
     await tick(200);
     const steelCost = d.getElementById('steel-cost');
     steelCost.value = '1500'; steelCost.dataset.presetPrice = '1';
     d.querySelector('.reset-btn[data-form="steel"]').click();
-    await tick(200);
-    ok('v127 reset: preset-filled price does not prompt', confirmCalls === 0, 'calls=' + confirmCalls);
+    await tick(120);
+    ok('v164 reset: preset-filled price does not prompt (no modal)', d.getElementById('confirm-overlay').classList.contains('hidden'), 'overlay visible=' + !d.getElementById('confirm-overlay').classList.contains('hidden'));
     d.querySelector('.bn-item[data-goto="earthwork"]').click();
     await tick(200);
     const bf = d.querySelector('input[name="earthwork-mode"][value="backfill"]');
     bf.checked = true; bf.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
     await tick(100);
     d.querySelector('.reset-btn[data-form="earthwork"]').click();
+    await tick(120);
+    ok('v164 reset: a lone radio change DOES prompt (modal shows)', !d.getElementById('confirm-overlay').classList.contains('hidden'));
+    d.getElementById('confirm-ok-btn').click();
     await tick(200);
-    ok('v127 reset: a lone radio change DOES prompt', confirmCalls >= 1, 'calls=' + confirmCalls);
     ok('v127: no page errors', errs.length === 0, errs.join(' | ').slice(0, 200));
   }
 
@@ -2601,7 +2607,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     await calcC();
     const ct128 = d.getElementById('concrete-result').textContent;
     ok('v128 C25-30 preset: w/c label 0.50', ct128.includes('(w/c \u2248 0.50)'), '');
-    ok('v128 C25-30 preset: trail line 0.5 L/kg', ct128.includes('(0.5 L per kg of cement batched)'), '');
+    ok('v159 C25-30 preset: trail line 0.50 L/kg (2dp like the label)', ct128.includes('(0.50 L per kg of cement batched)'), '');
     // 4) custom ratio: Arabic-Indic digits and decimal comma both calculate
     setSel128('concrete-ratio', 'custom');
     await tick(200);
@@ -2717,7 +2723,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     await tick(150);
     set131('footing-length', '3'); set131('footing-width', '2'); set131('footing-cover', '40');
     set131('footing-spacing-len', '150'); set131('footing-diameter-len', '12');
-    set131('footing-spacing-wid', '150'); set131('footing-diameter-wid', '10');
+    d.getElementById('footing-same-dir').checked = false; d.getElementById('footing-same-dir').dispatchEvent(new dom.window.Event('change', { bubbles: true })); set131('footing-spacing-wid', '150'); set131('footing-diameter-wid', '10');
     set131('steel-standard-bar-length', '');
     d.getElementById('mobile-calculate').click();
     await tick(500);
@@ -2754,6 +2760,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     // Reset must clear the cached calc (Summary must not resurrect it)
     ok('v131 bricks calc cached before Reset', !!dom.window.lastCalcData.bricks);
     d.querySelector('.reset-btn[data-form="bricks"]').click();
+    d.getElementById('confirm-ok-btn')?.click(); // v164: accept the in-app confirm modal (no-op when no modal showed)
     await tick(300);
     ok('v131 Reset clears lastCalcData for the tool', dom.window.lastCalcData.bricks == null && dom.window.lastCalcData.type == null);
     ok('v131 bricks: no page errors', errs.length === 0, errs.join(' | ').slice(0, 200));
@@ -2773,15 +2780,13 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     const vol = d.querySelector('input[name="brick-mode"][value="volume"]');
     vol.checked = true; vol.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
     await tick(200);
-    const wiz = d.querySelector('#bricks .wizard');
-    wiz.querySelectorAll('.wizard-nav button')[1].click();
-    await tick(200);
-    ok('v131 bricks wizard on Step 2 before New Project', d.querySelectorAll('#bricks .wizard-step')[1].classList.contains('is-current'));
+    ok('v162 bricks single-screen before New Project', !d.querySelector('#bricks .wizard'));
     d.getElementById('new-project-btn').click();
+    d.getElementById('confirm-ok-btn')?.click(); // v164: accept the in-app confirm modal (no-op when no modal showed)
     await tick(500);
     ok('v131 New Project restores excavation radio + label', d.querySelector('input[name="earthwork-mode"]:checked')?.value === 'excavation' && d.getElementById('earthwork-swell-label-backfill').classList.contains('hidden'));
     ok('v131 New Project restores dims radio + panel', d.querySelector('input[name="brick-mode"]:checked')?.value === 'dims' && d.getElementById('brick-dims-inputs') && !d.getElementById('brick-dims-inputs').classList.contains('hidden'));
-    ok('v131 New Project returns wizard to Step 1', d.querySelectorAll('#bricks .wizard-step')[0].classList.contains('is-current') && !d.querySelectorAll('#bricks .wizard-step')[1].classList.contains('is-current'));
+    ok('v162 New Project: still single-screen (no wizard)', !d.querySelector('#bricks .wizard'));
     ok('v131 new project: no page errors', errs.length === 0, errs.join(' | ').slice(0, 200));
   }
 

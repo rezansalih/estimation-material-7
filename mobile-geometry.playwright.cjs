@@ -9,7 +9,10 @@
    cannot see because it has no layout engine.
    Run standalone:  npm run test:mobile-geometry
    (needs the Playwright browser once:  npx playwright install chromium)
-   v127 extensions: wizard Step 2 (steel Beam, custom masonry), the Summary /
+   v127 extensions: wizard Step 2 (custom masonry; steel went one-screen in v158), the Summary /
+   v164 extensions: no // comment text ever renders in results, .num-field error
+   rings stay visible, steel mm placeholders >= 100, exactly one smooth scroll
+   per Calculate, and desktop scroll-margin clears the sticky header.
    Grand Total / Export sheets with backdrop-tap dismissal, and ar/ku RTL
    widths. checkSurface now scans the whole document so modal controls count. */
 const http = require('node:http');
@@ -128,25 +131,23 @@ async function checkSurface(page, label) {
             const r = el && el.closest('.num-field') ? el.closest('.num-field').getBoundingClientRect() : null;
             return {
               found: !!el,
-              parentIsNumField: !!el && el.parentElement.classList.contains('num-field'),
+              parentIsNumField: !!el && (el.parentElement.classList.contains('num-field') || (el.parentElement.classList.contains('unit-wrap') && !!el.closest('.num-field'))), /* v164: unit-badge wrap inside the num-field is the one sanctioned wrapper */
               doubleWrapped: !!(el && el.closest('.input-clear-wrap')),
               right: r ? Math.round(r.right) : -1,
               width: r ? Math.round(r.width) : -1,
             };
           });
-          ok(`${w}px blocks: numeric field single-wrapped with room to spare`,
+          ok(`${w}px blocks: numeric field single-wrapped (stepper + unit badge) with room to spare`,
              nf.found && nf.parentIsNumField && !nf.doubleWrapped && nf.right <= w + 1 && nf.width > 120,
              JSON.stringify(nf));
         }
-        /* v127: wizard Step 2 — tap Next into the widest second-step forms */
+        /* v127: step-2 widths; v158: steel one screen; v162: ALL tools single-screen — no Next */
         if (tool === 'steel') {
-          await page.evaluate(() => { const sel = document.getElementById('steel-element-selector'); sel.value = 'beam'; sel.dispatchEvent(new Event('change', { bubbles: true })); });
-          await page.waitForTimeout(150);
-          await page.click('.tab-content:not(.hidden) .wizard-nav .btn-primary');
+          await page.evaluate(() => { document.querySelector('.steel-elem-btn[data-element="beam"]').click(); });
           await page.waitForTimeout(300);
-          const s2vis = await page.evaluate(() => { const c = document.getElementById('steel-step-2-card'); return !!(c && c.offsetParent !== null); });
-          ok(`${w}px steel beam: Step 2 visible after Next`, s2vis);
-          await checkSurface(page, `${w}px steel beam step2`);
+          const s2vis = await page.evaluate(() => { const c = document.getElementById('steel-beam-inputs'); return !!(c && c.offsetParent !== null && !c.classList.contains('hidden')); });
+          ok(`${w}px steel beam: form visible on one screen (v158, no wizard)`, s2vis);
+          await checkSurface(page, `${w}px steel beam form`);
           await page.evaluate(() => { const sel = document.getElementById('steel-element-selector'); sel.value = 'column'; sel.dispatchEvent(new Event('change', { bubbles: true })); });
           await page.waitForTimeout(200);
           await checkSurface(page, `${w}px steel column step2`);
@@ -154,7 +155,7 @@ async function checkSurface(page, label) {
         if (tool === 'blocks' || tool === 'bricks') {
           await page.evaluate((id) => { const sel = document.getElementById(id); sel.value = 'custom'; sel.dispatchEvent(new Event('change', { bubbles: true })); }, tool === 'blocks' ? 'block-type' : 'brick-type');
           await page.waitForTimeout(150);
-          await page.click('.tab-content:not(.hidden) .wizard-nav .btn-primary');
+          await page.waitForTimeout(200); /* v162 single-screen: the custom-profile fields are on the same screen — no wizard Next */
           await page.waitForTimeout(300);
           await checkSurface(page, `${w}px ${tool} custom step2`);
         }
@@ -223,6 +224,76 @@ async function checkSurface(page, label) {
       await page.waitForTimeout(350);
       ok(`${w}px grand total sheet: backdrop tap closes`, await page.evaluate(() => document.getElementById('grandtotal-overlay').classList.contains('hidden')));
 
+
+      /* v164 assertions (user §7): comment-leak scan, num-field error visibility,
+         steel mm placeholders, single smooth scroll. Results for all tools were
+         produced above in this same context. */
+      const leak = await page.evaluate(() => {
+        const bad = /\/\/\s*v\d{2,4}\s*:|\/\*[\s\S]*?\*\//i; // v165: block-comment leaks count too (steel schedule)
+        const hits = [];
+        ['concrete', 'blocks', 'bricks', 'steel', 'earthwork'].forEach((id) => {
+          const el = document.getElementById(id + '-result');
+          if (el && bad.test(el.textContent || '')) hits.push(id);
+          if (el) el.querySelectorAll('details').forEach((det) => { if (bad.test(det.textContent || '')) hits.push(id + '-details'); });
+        });
+        return hits;
+      });
+      ok(`${w}px v164: no // comment text renders in any result card or details`, leak.length === 0, leak.join(','));
+      /* v165 assertions: settings grids stack; confirm sheet fits the phone */
+      await page.evaluate(() => { if (window.openTool) window.openTool('settings'); });
+      await page.waitForTimeout(350);
+      const setTracks = await page.evaluate(() => {
+        const g = document.querySelector('#global-settings-wrapper [class~="grid-cols-2"]');
+        if (!g) return -1;
+        return getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length;
+      });
+      ok(`${w}px v165: settings grids single-column`, setTracks === 1, 'tracks=' + setTracks);
+      const sheetFit = await page.evaluate(() => {
+        const o = document.getElementById('confirm-overlay');
+        o.classList.remove('hidden'); o.setAttribute('aria-hidden', 'false');
+        const r = document.querySelector('.confirm-sheet').getBoundingClientRect();
+        const out = { left: Math.round(r.left), right: Math.round(r.right), vw: window.innerWidth };
+        o.classList.add('hidden'); o.setAttribute('aria-hidden', 'true');
+        return out;
+      });
+      ok(`${w}px v165: confirm sheet inside viewport`, sheetFit.left >= -1 && sheetFit.right <= sheetFit.vw + 1, JSON.stringify(sheetFit));
+      await page.click('.bn-item[data-goto="steel"]'); await page.waitForTimeout(300);
+      const ph = await page.evaluate(() => {
+        const btn = document.querySelector('#steel .steel-elem-btn[data-element="beam"]'); if (btn) btn.click();
+        const g = (id) => { const e = document.getElementById(id); return e ? parseFloat(e.getAttribute('placeholder')) : NaN; };
+        return [g('beam-width-dim'), g('beam-depth-dim'), g('column-width-dim'), g('column-depth-dim')];
+      });
+      ok(`${w}px v164: steel beam/column dimension placeholders are mm (>=100)`, ph.every(v => Number.isFinite(v) && v >= 100), ph.join(','));
+      await page.click('.bn-item[data-goto="blocks"]'); await page.waitForTimeout(300);
+      await page.evaluate(() => {
+        const r = document.querySelector('input[name="block-mode"][value="area"]');
+        if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+        const a = document.getElementById('block-wall-area'); if (a) a.value = '';
+        const th = document.getElementById('block-area-thickness'); if (th) th.value = '';
+        document.getElementById('calculate-blocks')?.click();
+      });
+      await page.waitForTimeout(700);
+      const errState = await page.evaluate(() => {
+        const inp = document.getElementById('block-wall-area');
+        const wrap = inp ? inp.closest('.num-field') : null;
+        if (!inp || !wrap) return { ring: false, visible: false, marked: false };
+        const rect = wrap.getBoundingClientRect();
+        return { ring: wrap.classList.contains('num-error'), visible: rect.width > 0 && rect.height > 0, marked: inp.classList.contains('input-error') };
+      });
+      ok(`${w}px v164: .num-field error ring visible on validation failure`, errState.ring && errState.marked && errState.visible, JSON.stringify(errState));
+      await page.click('.bn-item[data-goto="concrete"]'); await page.waitForTimeout(300);
+      await page.evaluate(() => {
+        window.__scrollCalls = 0;
+        window.__origSIV = Element.prototype.scrollIntoView;
+        Element.prototype.scrollIntoView = function () { window.__scrollCalls++; };
+        const g = (id, v) => { const e = document.getElementById(id); if (e) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); } };
+        g('concrete-length', '5'); g('concrete-width', '4'); g('concrete-thickness', '0.15');
+        document.getElementById('calculate-concrete')?.click();
+      });
+      await page.waitForTimeout(900);
+      const scrollN = await page.evaluate(() => { const n = window.__scrollCalls || 0; if (window.__origSIV) Element.prototype.scrollIntoView = window.__origSIV; return n; });
+      ok(`${w}px v164: exactly one smooth scroll after Calculate`, scrollN === 1, 'scrollIntoView calls=' + scrollN);
+
       ok(`${w}px: no page errors`, errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -243,14 +314,43 @@ async function checkSurface(page, label) {
         await page.click('.app-tile[data-goto="steel"]');
         await page.waitForTimeout(300);
         await checkSurface(page, `${w}px ${lang} steel`);
-        await page.evaluate(() => { const sel = document.getElementById('steel-element-selector'); sel.value = 'beam'; sel.dispatchEvent(new Event('change', { bubbles: true })); });
-        await page.waitForTimeout(150);
-        await page.click('.tab-content:not(.hidden) .wizard-nav .btn-primary');
+        await page.evaluate(() => { document.querySelector('.steel-elem-btn[data-element="beam"]').click(); });
         await page.waitForTimeout(300);
-        await checkSurface(page, `${w}px ${lang} steel beam step2`);
+        await checkSurface(page, `${w}px ${lang} steel beam form`);
+        const padInfo = await page.evaluate(() => {
+          const els = [...document.querySelectorAll('.pro-input[data-unit]')].filter(e => e.offsetParent !== null).slice(0, 8);
+          return els.map(e => ({ u: e.getAttribute('data-unit'), pr: Math.round(parseFloat(getComputedStyle(e).paddingRight) || 0) }));
+        });
+        ok(`${w}px ${lang} v165: unit inputs reserve badge space (physical right padding)`, padInfo.length > 0 && padInfo.every(p => p.pr >= (p.u === 'kg/m\u00b3' ? 60 : 50)), JSON.stringify(padInfo.slice(0, 3)));
         ok(`${w}px ${lang}: no page errors`, errors.length === 0, errors.join(' | '));
         await ctx.close();
       }
+    }
+
+    /* v164: desktop — result scroll-margin clears the sticky header */
+    if (browser) {
+      const dctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const dpage = await dctx.newPage();
+      const derrs = [];
+      dpage.on('pageerror', (e) => derrs.push(String(e && e.message || e)));
+      await dpage.goto(base + '/index.html', { waitUntil: 'domcontentloaded' });
+      await dpage.waitForTimeout(1600);
+      await dpage.evaluate(() => { try { localStorage.setItem('introSeen', '1'); } catch (e) {} });
+      await dpage.reload({ waitUntil: 'domcontentloaded' });
+      await dpage.waitForTimeout(1500);
+      await dpage.evaluate(() => { if (window.openTool) window.openTool('concrete'); });
+      await dpage.waitForTimeout(600);
+      const marginInfo = await dpage.evaluate(() => {
+        const res = document.getElementById('concrete-result');
+        const hdr = document.querySelector('.app-header');
+        if (!res || !hdr) return null;
+        const mt = parseFloat(getComputedStyle(res).scrollMarginTop) || 0;
+        const hr = hdr.getBoundingClientRect();
+        return { marginTop: mt, headerBottom: Math.round(hr.bottom), headerHeight: Math.round(hr.height) };
+      });
+      ok('desktop v164: scroll-margin-top clears the sticky header', !!marginInfo && marginInfo.marginTop >= marginInfo.headerBottom, JSON.stringify(marginInfo));
+      ok('desktop v164: no page errors', derrs.length === 0, derrs.join(' | '));
+      await dctx.close();
     }
   } finally {
     if (browser) await browser.close().catch(() => {});

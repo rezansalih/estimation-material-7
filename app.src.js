@@ -52,9 +52,9 @@ window.__meStorage = (function () {
                 en: {
                     introGuide: "Welcome guide",
                     cementBagSize:'Cement bag size', bag25:'25 kg', bag40:'40 kg', bag50:'50 kg', slabSupport:'Slab support', groundSupported:'Ground-supported (no soffit formwork)', suspendedSlab:'Suspended slab (include soffit formwork)',
-                    resetFormLabel: "Reset form", themeToggleLabel: "Dark mode", closeLabel: "Close", languageLabel: "Language", swellFactorLabel: "Soil Swell Factor (%)", looseVolume: "Loose Volume (for hauling)", soffitFormwork: "Soffit Formwork (suspended slabs only)", appTitle: "Construction Material Estimator",workspaceSettings: "Project settings", workspaceHistory: "Recent calculations", mobileGuide: "Move through the steps with Next, then tap Calculate.", globalSettings: "Global Settings", calcHistory: "Calculation History", noHistory: "No calculation history yet",
+                    resetFormLabel: "Reset form", themeToggleLabel: "Dark mode", closeLabel: "Close", languageLabel: "Language", swellFactorLabel: "Soil Swell Factor (%)", looseVolume: "Loose Volume (for hauling)", soffitFormwork: "Soffit Formwork (suspended slabs only)", appTitle: "Construction Material Estimator",workspaceSettings: "Project settings", workspaceHistory: "Recent calculations", mobileGuide: "Fill in the form, then tap Calculate below.", globalSettings: "Global Settings", calcHistory: "Calculation History", noHistory: "No calculation history yet",
                     wastageLabel: "General Material Wastage (%)", currencySymbol: "Currency", customCurrencyLabel: "Custom currency",appDesigner: "Designed By Engineer Rezan Salih Noori",
-                    stepOf: "Step", nextStep: "Next", reviewStep: "Review & calculate",homeBack: "All tools", homeTip: "Results are estimates. Set your material wastage in Project settings before you start.", homeConcreteDesc: "Slabs, footings, beams and columns", homeBlocksDesc: "Cement block walls by area or volume", homeBricksDesc: "Brickwork with mortar and openings", homeSteelDesc: "Rebar weight, lengths, and bar counts by element", homeEarthworkDesc: "Excavation, backfill and truck loads",tabConcrete: "Concrete", tabBlocks: "Blocks", tabBricks: "Bricks", tabSteel: "Steel", tabEarthwork: "Earth Work",
+                    stepOf: "Step", nextStep: "Next", reviewStep: "Review & calculate",homeBack: "All tools", homeTip: "Results are estimates. Set your material wastage and local prices in Project settings before you start.", homeConcreteDesc: "Slabs, footings, beams and columns", homeBlocksDesc: "Cement block walls by area or volume", homeBricksDesc: "Brickwork with mortar and openings", homeSteelDesc: "Rebar weight, lengths, and bar counts by element", homeEarthworkDesc: "Excavation, backfill and truck loads",tabConcrete: "Concrete", tabBlocks: "Blocks", tabBricks: "Bricks", tabSteel: "Steel", tabEarthwork: "Earth Work",
                     errorTitle: "Error:", calculateBtn: "Calculate", resetBtn: "Reset", deductOpenings: "Manage Openings",concreteTitle: "Concrete Calculator", appType: "Concrete Element", mixRatio: "Cement : sand : coarse aggregate, by volume", slabOption: "Slab / Foundation", columnOption: "Column", beamOption: "Beam",
                     dryVolumeFactor: "Dry factor", advancedSettings: "Advanced settings", partialSubtotal: "Subtotal (partial)", byAreaToggle: "By Area (m²)", wallAreaGross: "Gross wall area (m²)", step1WallArea: "Wall Area", columnShape: "Column shape", rectColumn: "Rectangular", circColumn: "Circular", columnDiameter: "Diameter (m)", truckCapacity: "Ready-mix truck capacity (m³)", readyMixTrucks: "Ready-mix mixer trucks", priceReadyMix: "Ready-mix concrete (per m³)", readyMixOrdered: "Ready-mix concrete (ordered)", copiedToast: "Copied to clipboard", naLabel: "N/A", costScopeNoteReady: "Cost scope: the displayed total includes only entered ready-mix and formwork prices. It is not the full construction cost.", resetSummaryPrices: "Reset saved summary prices", contactMenuHeading: "Instagram / Social", introSkip: "Skip", glueRecommendNote: "AAC and thermo blocks are laid with thin-bed adhesive — switch Joint type to Thin-bed adhesive instead of cement mortar.", kgUnit: "kg", bagPriceWarn: "The cement price was entered for the previous bag size and is kept as-is — prices are not converted. Switch anyway?", dimPlaceholderSpan: "S", readyMixRoundNote: "rounded up to whole m³", barTooLongWarn: "A bar is longer than one standard {n} m shop bar", cementDensity: "Loose cement bulk density (kg/m³)", mortarMixRatio: "Mortar Mix Ratio (Cement:Sand)",
                     length: "Length (m)", width: "Width (m)", thickness: "Thickness / Depth (m)", height: "Height / Depth (m)",numberOfElements: "Number of Elements",
@@ -66,44 +66,44 @@ window.__meStorage = (function () {
                     formworkArea: "Formwork Area", formworkCostBreakdown: "Formwork Cost", slabFormwork: "Slab Edge Formwork", columnFormwork: "Column Side Formwork", beamFormwork: "Beam Sides & Bottom Formwork",
                     resultBlocks: "Block Estimation Result", totalBlocks: "Blocks Required", blockCost: "Block Cost",resultBricks: "Brick Estimation Result", totalBricks: "Bricks Required", brickCost: "Brick Cost",
                     resultSteel: "Steel Estimation Result", totalWeight: "Total Weight", clearHistory: "Clear History", saveBtn: "Save", csvBtn: "CSV", pdfBtn: "PDF", withWastage: "w/ wastage",netWord: "net", wasteWord: "waste", orderedWord: "ordered", pcsPerM2: "pcs/m²", formworkWord: "formwork", trailInputs: "Inputs", trailElements: "element(s)", trailTotalVolumeWord: "total volume", trailWetVolume: "Wet volume", trailDryVolume: "dry volume", trailDryFactorNote: "dry factor", trailCementBeforeWaste: "Cement required before wastage", trailCementWasteAllowance: "Cement wastage allowance", trailOrderQuantity: "order quantity", trailBagsOrdered: "{n} × {kg} kg bags = {w} kg ordered", trailMaterialLine: "{name}: {a} {u} before waste + {b} {u} allowance = {c} {u} ordered", trailPrice: "Price", trailBeforeWaste: "before waste", trailNetToBatch: "{a} m³ net → {b} m³ to batch (waste {c} m³)", trailCementOrdered: "{a} kg required → {b} × {kg} kg = {c} kg ordered (surplus {d} kg from rounding up to whole bags)", trailWaterPerKg: "≈{v} L ({r} L per kg of cement batched)", trailModeWord: "Mode", trailGrossVolume: "Gross volume", trailSwell: "Swell", trailTruckCapacity: "Truck capacity", trailEarthNote: "Rectangular estimate only; slopes, working room, backfill, compaction, and payload limits are not modeled.", mixModeNominal: "Nominal ratio", mixBasisLabel: "Concrete mix basis", mixModeCustom: "Custom nominal ratio", customProduct: "Custom site product", installApp: "Install app", calculationDetails: "Calculation details", backStep: "Back",
-                    numWindows: "Number of Windows", numDoors: "Number of Doors", totalOpeningVolume: "Total Opening Volume", totalWallVolume: "Total Wall Volume", byTotalVolume: "Using Total Volume", totalWallVolumeInput: "Total Wall Volume (m³)", totalVolumeInput: "Total Concrete Volume (m³)",includeMortar: "Use Mortar Thickness in Calculation", includeMortarBricks: "Use Mortar Thickness in Calculation", mortarVolume: "Volume of Mortar",cementWeight: "Weight of Cement",selectElement: "Element type", selectOption: "Choose element…", footing: "Footing", slab: "Slab", beam: "Beam", column: "Column", footingLength: "Footing Length (m)", footingWidth: "Footing Width (m)", slabLength: "Slab Length (m)", slabWidth: "Slab Width (m)", slabLayers: "Steel layers", spacing: "Spacing (mm)", beamLength: "Beam Length (m)", columnHeight: "Column Height (m)", totalLength: "Total Length of Steel",lengthwiseBars: "Bars along the length", widthwiseBars: "Bars along the width", bySpacing: "By Spacing", byNumberOfBars: "By Number of Bars", includeStirrups: "Include Stirrups Calculation", mainBars: "Main Bars", beamWidthDim: "Beam Width (mm)", beamDepthDim: "Beam Depth (mm)", concreteCover: "Concrete Cover (mm)", stirrupSpacing: "Stirrup Spacing (mm)", stirrupDiameter: "Stirrup Diameter (mm)", columnWidthDim: "Column Width (mm)", columnDepthDim: "Column Depth (mm)", mainBarDetails: "Main Bar Details", stirrupDetails: "Stirrup Details", summary: "Summary",standardBarLength: "Bar length in shops (m)", lapSpliceFactor: "Lap Splice Factor (e.g., 50d)", totalLapLengthAdded: "Total Lap Length Added", totalNumberOfSplices: "Total Number of Lap Splices",
+                    numWindows: "Number of Windows", numDoors: "Number of Doors", totalOpeningVolume: "Total Opening Volume", totalWallVolume: "Total Wall Volume", byTotalVolume: "Using Total Volume", totalWallVolumeInput: "Total Wall Volume (m³)", totalVolumeInput: "Total Concrete Volume (m³)",includeMortar: "Use Mortar Thickness in Calculation", includeMortarBricks: "Use Mortar Thickness in Calculation", mortarVolume: "Volume of Mortar",cementWeight: "Weight of Cement",selectElement: "Element type", selectOption: "Choose element…", footing: "Footing", slab: "Slab", beam: "Beam", column: "Column", footingLength: "Footing Length (m)", footingWidth: "Footing Width (m)", slabLength: "Slab Length (m)", slabWidth: "Slab Width (m)", slabLayers: "Steel layers", spacing: "Spacing (mm)", beamLength: "Beam Length (m)", columnHeight: "Column Height (m)", totalLength: "Total Length of Steel",lengthwiseBars: "Bars along the length", widthwiseBars: "Bars along the width", sameBarsBoth: "Same bars both directions", bySpacing: "By Spacing", byNumberOfBars: "By Number of Bars", includeStirrups: "Include Stirrups Calculation", mainBars: "Main Bars", beamWidthDim: "Beam Width (mm)", beamDepthDim: "Beam Depth (mm)", concreteCover: "Concrete Cover (mm)", stirrupSpacing: "Stirrup Spacing (mm)", stirrupDiameter: "Stirrup Diameter (mm)", columnWidthDim: "Column Width (mm)", columnDepthDim: "Column Depth (mm)", mainBarDetails: "Main Bar Details", stirrupDetails: "Stirrup Details", summary: "Summary",standardBarLength: "Bar length in shops (m)", lapSpliceFactor: "Lap Splice Factor (e.g., 50d)", totalLapLengthAdded: "Total Lap Length Added", totalNumberOfSplices: "Total Number of Lap Splices",
 sessionResults: "Session Results", clearTable: "Clear Table", confirmClearTable: "Delete all rows in this table?", confirmReset: "Reset all fields in this tool?", grandTotalBtn: "Project Grand Total", grandTotalTitle: "Combined purchase order", grandTotalHint: "Adds up cement, sand, aggregate, steel, blocks, bricks, adhesive, formwork and earthwork from every tool in the current session.", grandTotalEmpty: "No calculations in this session yet — calculate in any tool first.", gtPerDiameter: "Steel by diameter", gtSourceNote: "Aggregated from the current session tables of all five tools.", shareBtn: "Share / Copy", newProjectTitle: "Start a new project", newProjectHint: "Deletes every row in all five session tables so the next job starts clean.",  confirmNewProject: "Delete all session rows and start a new project?", updateToast: "Update available", updateReload: "Reload", excavationMode: "Excavation (swell)", backfillMode: "Backfill (compaction)", compactionFactorLabel: "Compaction shrinkage (%)", compactedVolume: "Required compacted volume", looseOrder: "Loose material to order", hintCompaction: "How much the loose soil shrinks when compacted. 10–20% is common.",tableHeaderDims: "Dimensions", tableHeaderCement: "Cement", tableHeaderSand: "Sand", tableHeaderAggregate: "Aggregate", tableHeaderCost: "Cost", tableHeaderBlocks: "Blocks", tableHeaderBricks: "Bricks", tableHeaderElement: "Element", tableHeaderWeight: "Weight", tableHeaderQty: "Quantity", tableHeaderVolume: "Volume", tableHeaderVolumeDim: "Volume / Dimensions", tableHeaderTotalVolume: "Total Volume", cumulativeTotal: "Cumulative Total",
-                    saveToHistoryTitle: "Save to History", exportCsvTitle: "Export to CSV", exportPdfTitle: "Export to PDF",loadTitle: "Load", deleteTitle: "Delete", swipeHint: "Swipe table to view more", step1Dimensions: "Dimensions & Quantity", step1WallDims: "Wall Dimensions", step1WallVolume: "Wall Volume", pricesTitle: "Local Material Prices", pricesHint: "Set your local rates once here \u2014 every calculator fills its price fields from these values automatically.", priceCementBag: "Cement (per bag)", priceSand: "Sand (per m\u00b3)", priceAggregate: "Aggregate (per m\u00b3)", priceRebar: "Rebar (per kg)", priceBlock: "Block (per piece)", priceBrick: "Brick (per piece)", priceGlue: "Glue (per bag)", priceFormwork: "Formwork (per m\u00b2)", step2Mix: "Mix Specifications", step2Material: "Material Specifications",step1General: "General Settings", step2Details: "Element Details", step1Excavation: "Excavation Details", step2Haulage: "Haulage & Soil", selectDiameter: "Select Diameter", truckLoads: "Truck Loads", truckCapacityLabel: "Truck Capacity (m³)", menuLabel: "Menu", menuTitle: "Menu", menuClose: "Close", offlineReady: "Offline Ready", advancedDirectM3: "Direct (m³)", hintAdvancedVolume: "Skip the wall dimensions and type the total wall volume directly — only if you already know it.", soilTypeLabel: "Soil type", soilCustom: "Custom swell %", soilSandy: "Sandy soil · +12% swell", soilCommon: "Common earth / gravel · +20%", soilClay: "Dense clay · +30%", soilRock: "Blasted rock · +50%", downloadPdf: "Download PDF", hintCalcModeConcrete: "Use the element's dimensions, or switch to total volume if you already know it.", customRatioPlaceholder: "Custom cement:sand:coarse aggregate ratio", customLenPlaceholder: "Length (cm)", customThickPlaceholder: "Thickness (cm)", customHeightPlaceholder: "Height (cm)", swellPlaceholder: "sand ~12, gravel ~15, clay ~30, rock ~50", swellPlaceholderBackfill: "sand ~10, subbase ~15, soil ~20", earthworkModeLabel: "Earthwork mode", homeScreenLabel: "Choose a calculator", errWastage: "Wastage percentage must be between 0 and 50.",errTotalVolumeSingle: "Please enter a valid total volume for a single element.", errNumElements: "Number of elements must be a positive number.", errDimensions: "Please enter valid dimensions.", errBlockDims: "Please ensure all block dimensions are valid numbers.", errTotalVolume: "Please enter a valid total volume.", errDimsWallWidth: "Please enter valid dimensions and wall thickness.", errOpeningExceeds: "An opening cannot be larger than the wall, and the total opening volume cannot exceed the gross wall volume.", errBrickDims: "Please ensure all brick dimensions are valid numbers.", errSelectElement: "Please select an element first.", errLapSplice: "Please enter valid, positive values for lap splice settings.", errSpacingInputs: "Please fill all spacing inputs with valid numbers.", errNumberInputs: "Please fill all number inputs with valid numbers.", errMainBars: "Please enter valid length, number of bars, and diameter for main bars.", errStirrups: "Please fill all stirrup fields with valid positive numbers.", errRequiredFields: "Please fill in all required fields with valid positive numbers.", errEarthworkDims: "Please enter valid dimensions and a valid number of elements.", errEarthworkTruck: "Please enter the truck capacity in m³ (a positive number).", errSwellRange: "Soil swell percentage must be between 0 and 100.", errShrinkRange: "Compaction shrinkage percentage must be between 0 and 50.", errWallNarrowerBlock: "Wall thickness is thinner than the selected block — choose a thinner block or a thicker wall.", errWallNarrowerBrick: "Wall thickness is thinner than the selected brick — choose a thinner brick or a thicker wall.", dimPlaceholderL: "L", dimPlaceholderW: "W", dimPlaceholderH: "H", dimPlaceholderTD: "T/D"
+                    saveToHistoryTitle: "Save to History", exportCsvTitle: "Export to CSV", exportPdfTitle: "Export to PDF",loadTitle: "Load", deleteTitle: "Delete", swipeHint: "Swipe table to view more", step1Dimensions: "Dimensions & Quantity", step1WallDims: "Wall Dimensions", step1WallVolume: "Wall Volume", pricesTitle: "Local Material Prices", pricesHint: "Set your local rates once here \u2014 every calculator fills its price fields from these values automatically.", priceCementBag: "Cement (per bag)", priceSand: "Sand (per m\u00b3)", priceAggregate: "Aggregate (per m\u00b3)", priceRebar: "Rebar (per kg)", priceBlock: "Block (per piece)", priceBrick: "Brick (per piece)", priceGlue: "Glue (per bag)", priceFormwork: "Formwork (per m\u00b2)", step2Mix: "Mix Specifications", step2Material: "Material Specifications",step1General: "General Settings", step2Details: "Element Details", step1Excavation: "Excavation Details", step2Haulage: "Haulage & Soil", selectDiameter: "Select Diameter", truckLoads: "Truck Loads", truckCapacityLabel: "Truck Capacity (m³)", menuLabel: "Menu", menuTitle: "Menu", menuClose: "Close", offlineReady: "Offline Ready", advancedDirectM3: "Direct (m³)", hintAdvancedVolume: "Skip the wall dimensions and type the total wall volume directly — only if you already know it.", soilTypeLabel: "Soil type", soilCustom: "Custom swell %", soilSandy: "Sandy soil · +12% swell", soilCommon: "Common earth / gravel · +20%", soilClay: "Dense clay · +30%", soilRock: "Blasted rock · +50%", downloadPdf: "Download PDF", hintCalcModeConcrete: "Use the element's dimensions, or switch to total volume if you already know it.", customRatioPlaceholder: "Custom cement:sand:coarse aggregate ratio", customLenPlaceholder: "Length (cm)", customThickPlaceholder: "Thickness (cm)", customHeightPlaceholder: "Height (cm)", swellPlaceholder: "sand ~12, gravel ~15, clay ~30, rock ~50", swellPlaceholderBackfill: "sand ~10, subbase ~15, soil ~20", earthworkModeLabel: "Earthwork mode", homeScreenLabel: "Choose a calculator", errWastage: "Wastage percentage must be between 0 and 50.",errTotalVolumeSingle: "Please enter a valid total volume for a single element.", errNumElements: "Number of elements must be a positive number.", errDimensions: "Please enter valid dimensions.", errBlockDims: "Please ensure all block dimensions are valid numbers.", errTotalVolume: "Please enter a valid total volume.", errDimsWallWidth: "Please enter valid dimensions and wall thickness.", errOpeningExceeds: "An opening cannot be larger than the wall, and the total opening volume cannot exceed the gross wall volume.", errBrickDims: "Please ensure all brick dimensions are valid numbers.", errSelectElement: "Please select an element first.", errLapSplice: "Please enter valid, positive values for lap splice settings.", errSpacingInputs: "Please fill all spacing inputs with valid numbers.", errNumberInputs: "Please fill all number inputs with valid numbers.", errMainBars: "Please enter valid length, number of bars, and diameter for main bars.", errStirrups: "Please fill all stirrup fields with valid positive numbers.", errRequiredFields: "Please fill in all required fields with valid positive numbers.", errEarthworkDims: "Please enter valid dimensions and a valid number of elements.", errEarthworkTruck: "Please enter the truck capacity in m³ (a positive number).", errSwellRange: "Soil swell percentage must be between 0 and 100.", errShrinkRange: "Compaction shrinkage percentage must be between 0 and 50.", errWallNarrowerBlock: "Wall thickness is less than the selected block — choose a thinner block or a thicker wall.", errWallNarrowerBrick: "Wall thickness is less than the selected brick — choose a thinner brick or a thicker wall.", dimPlaceholderL: "L", dimPlaceholderW: "W", dimPlaceholderH: "H", dimPlaceholderTD: "T/D"
                 },
                 ku: {
                     introGuide: "رێنمایا بخێرهاتنێ",
                     cementBagSize:'قەبارێ کیسکێ چیمەنتۆیێ', bag25:'٢٥ کگم', bag40:'٤٠ کگم', bag50:'٥٠ کگم', slabSupport: 'پشتگیریا بانێ', groundSupported: 'بانێ ل سەر ئاخێ (بێ قاڵبێ ژێرێ)', suspendedSlab: 'بانێ هەلاویستی (ب قاڵبێ ژێرێ)',
-                    resetFormLabel: "ڕیسێتکرنا فۆرمێ", themeToggleLabel: "مۆدا تاری", closeLabel: "گرتن", languageLabel: "زمان", swellFactorLabel: "ڕێژەیا ئاوسانا ئاخێ (%)", looseVolume: "قەبارێ ئاخا سست (بۆ ڤەگوهاستنێ)", soffitFormwork: "قاڵبێ بنێ بانی (تنێ بۆ بانێن هەلاویستی)", appTitle: "خەمڵێنەرێ کەرەستێن بیناسازی",workspaceSettings: "رێکخستنێن پرۆژەی", workspaceHistory: "هەژمارێن دوماهیێ", mobileGuide: "گاڤ ب گاڤ بچە پێش، پاشی کلیک ل «هەژمار بکە» بکە.", globalSettings: "رێکخستنێن گشتی", calcHistory: "مێژوویا هەژمارکرنێ", noHistory: "هێشتا چ هەژمارکرن نینن",
+                    resetFormLabel: "ڕیسێتکرنا فۆرمێ", themeToggleLabel: "مۆدا تاری", closeLabel: "گرتن", languageLabel: "زمان", swellFactorLabel: "ڕێژەیا ئاوسانا ئاخێ (%)", looseVolume: "قەبارێ ئاخا سست (بۆ ڤەگوهاستنێ)", soffitFormwork: "قاڵبێ بنێ بانی (تنێ بۆ بانێن هەلاویستی)", appTitle: "خەمڵێنەرێ کەرەستێن بیناسازی",workspaceSettings: "رێکخستنێن پرۆژەی", workspaceHistory: "هەژمارێن دوماهیێ", mobileGuide: "فۆڕمێ تژی بکە، پاشی کلیک ل «هەژمار بکە» بکە ل ژێرێ.", globalSettings: "رێکخستنێن گشتی", calcHistory: "مێژوویا هەژمارکرنێ", noHistory: "هێشتا چ هەژمارکرن نینن",
                     wastageLabel: "ڕێژا گشتی یا بەفیڕۆچوونێ (%)", currencySymbol: "دراڤ", customCurrencyLabel: "دراڤێ تایبەت",appDesigner: "دیزاین ژلایێ ئەندازیار ڕێزان صالح نوری",
-                    stepOf: "گاڤ", nextStep: "پاشتر", reviewStep: "پێداچوون و هەژمارکرن",homeBack: "هەمی ئامێر", homeTip: "ئەنجام تنێ خەمڵاندنن. بەری دەستپێکێ ڕێژا بەفیڕۆچوونێ د رێکخستنێن پرۆژەی دا دەستنیشان بکە.", homeConcreteDesc: "بان، بناغە، جسر و ستوین", homeBlocksDesc: "دیوارێن بلۆکێ چیمەنتۆ ب ڕووبەر یان قەبارە", homeBricksDesc: "دیوارێن خشتی دگەل خەلتە و ڤالاهیان", homeSteelDesc: "کێشا شیشێ، درێژی و ژمارا شیشان لدیڤ ئەندامی", homeEarthworkDesc: "کۆلین، پڕکرن و بارێن بارەهەلگران",tabConcrete: "کۆنکریت", tabBlocks: "بلۆک", tabBricks: "خشت", tabSteel: "شیش", tabEarthwork: "کارێ ئەردی", errorTitle: "خەلەتی:", calculateBtn: "هەژمار بکە", resetBtn: "ڕیسێت بکە", deductOpenings: "رێکخستنا ڤالاهیان",concreteTitle: "هەژمارکەرێ کۆنکریتی", appType: "جورێ ئەندامێ کۆنکریتی", mixRatio: "چیمەنتۆ : خیز : حەسو لدیڤ قەبارەی", slabOption: "بان / بناغە", columnOption: "ستوین", beamOption: "جسر", dryVolumeFactor: "فاکتەرێ قەبارێ هشک", advancedSettings: "رێکخستنێن پێشکەفتی", partialSubtotal: "کۆیەکا بەشەکی (ناتەواو)", byAreaToggle: "ب رێکا ڕووبەری (م²)", wallAreaGross: "ڕووبەرێ گشتی یێ دیواری (م²)", step1WallArea: "ڕووبەرێ دیواری", columnShape: "شێوێ ستوینێ", rectColumn: "چوارگۆشە", circColumn: "بازنەیی", columnDiameter: "تیرێ بازنێ (م)", truckCapacity: "قەبارێ تراکێ کۆنکریتێ (م³)", readyMixTrucks: "تراکێن کۆنکریتێ", priceReadyMix: "کۆنکریتێ ئامادە (بۆ هەر م³)", readyMixOrdered: "کۆنکریتێ ئامادە (داخوازکری)", copiedToast: "هاتە کۆپیکرن", naLabel: "نینە", costScopeNoteReady: "سنوورێ بهایان: کۆیا دیارکری تنێ بهایێ نڤیسی یێ کۆنکریتێ ئامادە و قاڵبە. بهایێ تەواوێ بیناسازیێ نینە.", resetSummaryPrices: "پاککرنا بهایێن هەلگرتی یێن خولاسەیێ", contactMenuHeading: "ئینستاگرام / سۆشیال", introSkip: "بهێلە", glueRecommendNote: "بلۆکێن AAC و تەرمەستۆن ب چەسپێ تەنک دهێنە دانان — جورێ خەلتەی بکە «چەسپێ تەنک» نەک خەلتەیا چیمەنتۆی.", kgUnit: "کگم", bagPriceWarn: "بهایێ چیمەنتۆی ب قەبارێ بەرێ یێ کیسکی هاتییە دانان و وەکی خۆ دمینیت — بها ناهێنە گوهۆڕین. هەر بگوهۆڕین؟", dimPlaceholderSpan: "سپان", readyMixRoundNote: "هاتییە نێزیککرن بۆ م³ یێ تەواو", barTooLongWarn: "شیشەک درێژترە ژ شیشەکا ئاسایی یا {n} مەتری", cementDensity: "چڕیا چیمەنتۆیێ سست (کگم/م³)", mortarMixRatio: "ڕێژا تێکەلا خەلتەی (چیمەنتۆ:خیز)", length: "درێژی (م)", width: "پانی (م)", thickness: "ستووری / قووڵی (م)", height: "بلندی / قووڵی (م)",numberOfElements: "ژمارا ئەندامان (هەمان قەبارە)",
-                    blocksTitle: "هەژمارکەرێ بلۆکێن چیمەنتۆی", calcMode: "هەژمارکرن ب رێکا", byDimensions: "ب رێکا پیڤانێن ئەندامی", blockType: "جورێ بلۆکێ", wallWidth: "ستوورییا دیواری (م)", modeDimensions: "پێوان", dimPlaceholderT: "س", jointNone: "بێ خەلتە (هشک)", openingsThicknessHintBrick: "د مۆدێ ڕاستەوخۆ م³ دا: ڤالاهی ب ڤێ ستووریێ دهێنە ژێبرن. ڤالا = پانیا ئێک خشتی.", currencySwitchWarn: "بهایێن تە تێخستی ژمارێن وان د دراڤێ نوودا دمینن — ناهێنە گوهۆڕین. هەر بگوهۆڕین؟", concreteCustomRatio: "ڕێژەیا تایبەت", concreteDeliveryLabel: "گەیاندنا کۆنکریتێ", concreteSiteMix: "تێکەلیا ل جهی (چیمەنتۆ، خیز، حەسو)", concreteReadyMix: "کۆنکریتێ ئامادە (تراک)", includeLapSplice: "تێخستنا لێکدانا شیشان د هەژمارێ دا", shareExportBtn: "هاوبەشکرن / هەناردە", shareExportTitle: "ڤێ ئەنجامێ هاوبەش بکە یان هەناردە بکە", wallLength: "درێژیا دیواری (م)", wallHeight: "بلندیا دیواری (م)", solidBlock20: "تژی (٤٠×٢٠×٢٠سم)", solidBlock15: "تژی (٤٠×٢٠×١٥سم)", hollowBlock: "ڤالا (٤٠×٢٠×٢٠سم)", lightweightBlock: "سڤک (٦٠×٢٠×١٠سم)",bricksTitle: "هەژمارکەرێ خشتان", brickType: "جورێ خشتی", standardBrick: "ستاندارد (٢١٥×١٠٢.٥×٦٥مم)", engineeringBrick: "ئەندازیاری (٢١٥×١٠٢.٥×٧٣مم)", romanBrick: "ڕۆمانی (٢٩٠×٩٠×٤٠مم)", hollowBrick: "خشتێ ڤالا (٣٠×١٢×١٢ سم)", localBrick: "خشتێ عێراقی IQS 25 (٢٤×١١.٥×٧.٥سم)", mortarThickness: "ستوورییا خەلتەی (سم)",steelTitle: "هەژمارکەرێ شیشێ", diameter: "تیرە (مم)", numberOfBars: "ژمارا شیشان",barsLabel: "شیش", memberQuantity: "ژمارا ئەندامان (هەمان قەبارە)", lapSplicesAdvanced: "لێکدانا شیشان (بۆ شیشێن درێژ)", perMember: "بۆ هەر ئەندامەکێ", helpBtn: "یارمەتی", presetBtn: "بهایێن ئاسایی تژی بکە", presetFilled: "✓ تژی بوو!", stepperDecrease: "کێمکرن", stepperIncrease: "زێدەکرن", calculatorsNav: "هەژمارکەر", sanityIntro: "ڤان بهایان بپشکنە:", sanityUnusual: "نائاسایی یە — تکایە بپشکنە", hintSpacing: "دووریا ناڤبەرا دو شیشانە — ژ ناڤەندا ئێکێ بۆ ناڤەندا یا تر.", hintDiameter: "ستووریا تاکە شیشەکێ.", hintCalcMode: "ب ناڤبەر ژمارا شیشان ژ دووریێ دەردکەڤیت. ب ژمارا شیشان: ئەو ژمارا تو دنڤیسی بکاردئینیت.", hintCover: "کۆنکریتێ نێڤ شیشێ و ڕوویا دەرڤەی — شیشێ دپارێزیت. 20–50 مم ئاسایی یە لدیڤ جۆرێ ئەندامی.", hintStirrupSpacing: "دووریا ناڤبەرا دو ئێترییانە.", hintStirrupDiameter: "ستووریا ئێترییێ. Ø8 ئاسایی یە.", hintBarLength: "درێژیا تاکە شیشەکێ وەک دوکان دفرۆشیت — ب شێوەیەکێ گشتی 12 م. بۆ هەژمارتنا شیشان.", hintLapFactor: "شیشێن ژ شیشێن دوکانان درێژتر ل سەر ئێک دهێنە دانان (لێکدان). 50d واتە لێکدان = 50 × تیرەیا شیشێ.", hintMemberQty: "ژمارا ئەندامێن هەمان جور — وەک 5 بناغەیێن وەکی ئێک.",hintTruck: "ئەوا ئێک بارەهەلگر دگریت ب م³.", hintSwell: "ئاخا کۆلای زێدەتر دبیت. 20% یا بنەڕەتی یە ل ڤێرە؛ 25–30% ژی ئاسایی یە.", hintMortar: "ستووریا خەلتەی نێڤ بلۆکان/خشتان.", hintDryFactor: "خەلتەیا هشک کێمتر دبیت دەمێ ئاڤ تێ دهێتە کرن. 1.33 ئاسایی یە.", hintMixRatio: "چەند خیز بۆ هەر بەشێ چیمەنتۆی. 1:3 تا 1:6 بۆ خەلتەی ئاسایی یە.", hintCementDensity: "کێشا م³ چیمەنتۆیێ سست. 1440 کگم/م³ ئاسایی یە.", hintNumberOfBars: "ژمارا شیشێن بڕی یێن د ڤێ ئاراستەیێ دا دهێنە دانان.", intro1Title: "پێوانە بگرە", intro1Body: "ئەوا دڤێت ساز بکەی پێوانە بگرە — درێژی، پانی و بلندی، ب مەتر.", intro2Title: "بنڤیسە", intro2Body: "ماددە هەلبژێرە و ژمارێن خۆ بنڤیسە. د دوودڵی؟ کلیک ل ؟ بکە.", intro3Title: "کڕین", intro3Body: "کلیک ل «هەژمار بکە» بکە. ژمارا مەزن ئەوا پێدڤی یە؛ «لیستا کڕینێ» لیستا کڕینا تەیە. پاشکەفت بکە، چاپ بکە یان هاوبەش بکە.", introNext: "پاشتر", introStart: "دەستپێبکە", barSchedule: "لیستا شیشان و بڕینێن وان", schedMark: "نیشانە", schedDia: "تیرە", schedShape: "شێوە", schedBars: "ژمارا شیشان", schedCutLen: "درێژیا بڕینێ (م)", schedTotalLen: "درێژیا گشتی (م)", schedWeight: "کێشا ساف (کگم)", shapeStraight: "ڕاست", shapeRing: "ئێترییا داخراو", shrinkWord: "کەمبوون", soilExport: "ئاخا زێدە بۆ دەرئینانێ", soilImport: "ماددەیا پڕکرنێ بۆ ئینانێ", schedNote: "لیستا بڕینێ بۆ ئێک ئەندام (ب گشتی {n} ئەندام) — درێژیێن ساف پێش بەفیڕۆچوونێ. لیستا داخوازکرنێ بەفیڕۆچوون تێدایە.", lapScheduleNote: "درێژیا بڕینێ ڤەهەژارتنا لێکدانێ ناگرێت؛ کۆ گشتی درێژیا لێکدانێن هاتییە پێڤەکرن تێدایە.",        orderBarsNote: "دوکاندار شیشێ ب شیشێن بازرگانی دفرۆشن — ژمارا سەری ژمارا شیشێن بۆ کڕینێ نە.", hintGlue: "چەسپێ تەخا تەنک بۆ بلۆکا تەرمەستۆنی و AAC، ب ستووریا 2–3 مم. نزیکەی 4 کگم بۆ هەر م² ژ دیواری.",glueJointLabel: "جورێ خەلتەی", glueMortar: "خەلتەیا چیمەنتۆی (ئاسایی)", glueThinBed: "چەسپا تەخا تەنک", glueRate: "چەسپ بۆ هەر م² ژ دیواری (کگم)", glueBag: "قەبارا کیسکا چەسپێ (کگم)", glueCost: "بهایێ هەر کیسکا چەسپێ", glueAdhesive: "چەسپ (کەرەستێ چەسپاندنێ)", thermoBlock20: "بلۆکا تەرمەستۆن یا ڤالا (٦٠×٢٠×٢٠ سم)", thermoBlock15: "بلۆکا تەرمەستۆن یا ڤالا (٦٠×٢٠×١٥ سم)", aacBlock20: "بلۆکێ سڤک AAC (٦٠×٢٠×٢٠ سم)", aacBlock15: "بلۆکێ سڤک AAC (٦٠×٢٠×١٥ سم)", gradeOptC15: "C15 · صبة نظافة (1:3:6)", gradeOptC20: "C20 · کۆنکریتێ عادی (1:2:4)", gradeOptC25: "C25–C30 · بەهێزیا بەرز (1:1.5:3)", gradeNoteC15: "تێکەلیا لاواز بۆ صبة نظافة و پڕکرن — بۆ کارێ ئینشائی (هەلگر) نینە.", gradeNoteC20: "کۆنکریتێ عادی بۆ بناغە و دیوار و بان. نزیکەی 300–350 کگم چیمەنتۆ بۆ هەر م³.", gradeNoteC25: "بەهێزیا بەرز بۆ ستوین و جسر و بان. نزیکەی 375–400 کگم چیمەنتۆ بۆ هەر م³.",quoteBtn: "خولاسە", quoteTitle: "خولاسا ماددەیان", quoteDateLabel: "بەروار", quoteProject: "ناڤێ پرۆژەی", quoteClient: "ناڤێ کڕیاری", quoteContractor: "ناڤێ بەلێندەری / ئەندازیاری", quoteContact: "پەیوەندی", contactInstagramLabel: "ناڤێ ئینستاگرامێ", contactInstagramPlaceholder: "@your.name", contactInstagramOpen: "ڤەکە", contactInstagramHint: "ئەڤ ناڤە د بنێ بەڵگەیێن تو هاوبەش دکەی دهێتە نڤیسین (خولاسە، PDF، واتساب).", quoteNotesLabel: "تێبینی", quoteItemCol: "دانە", quoteQtyCol: "بڕ", quotePriceCol: "بهایێ یەکێ", quoteAmountCol: "بڕا پارەی", quoteTotalLabel: "کۆیا گشتی", quoteSignContractor: "ئیمزایا بەلێندەری", quoteSignClient: "ئیمزایا کڕیاری", quoteCloseBtn: "گرتن", quotePriceHint: "بهایێ یەکێ یێ ل سەر ڕێککەفتی بۆ هەر دانەیەکێ بنڤیسە — بڕ و کۆیا گشتی ب شێوەیەکێ خۆکار تژی دبن.", quoteNoItems: "سەرەتا هەژمار بکە، پاشی خولاسێ ڤەکە.", quoteWhatsappBtn: "شاندن بۆ واتساپ", quoteWhatsappDone: "پەیام هاتە کۆپیکرن ✓", quotePrintBtn: "چاپ", valueCol: "بەها", generatedByLine: "هاتیە دروستکرن ژلایێ {app} · {date}", bagsWord: "کیسک", piecesWord: "دانە", pcUnitOne: "دانە", bagUnitOne: "کیسک", barUnitOne: "شیش", glueJointNote: "درزا چەسپێ: 3 مم (تەنک)", trailWallLeaves: "چین د دیواری دا", wallGapNote: "{v} سم ژ ستووریا دیواری ب قەبارا هەلبژارتی نەهاتییە گرتن — پیڤانان بپشکنە (د بڕێن ماددەیان دا نینە).", exportTitle: "هنارتن", exportOpenBtn: "هاوبەشکرن / هنارتن", exportWhatLabel: "چ بهێتە هنارتن", exportHowLabel: "چەوانیا شاندنێ", docCalc: "ئەڤ هەژمارکرنە", docList: "لیستا کڕینێ", docSummary: "خولاسە (ب بها)", docProject: "پرۆژە ب تەمامی", typeSave: "پاشکەفتکرن د مێژوویێ دا", typePdf: "PDF", typeCsv: "CSV", typePrint: "چاپکرن", typeWhats: "واتساب", typeCopy: "کۆپی",
+                    stepOf: "گاڤ", nextStep: "پاشتر", reviewStep: "پێداچوون و هەژمارکرن",homeBack: "هەمی ئامێر", homeTip: "ئەنجام تنێ خەمڵاندنن. بەری دەستپێکێ ڕێژا بەفیڕۆچوونێ و بهایێن ناڤخۆیی د رێکخستنێن پرۆژەی دا دەستنیشان بکە.", homeConcreteDesc: "بان، بناغە، جسر و ستوین", homeBlocksDesc: "دیوارێن بلۆکێ چیمەنتۆ ب ڕووبەر یان قەبارە", homeBricksDesc: "دیوارێن خشتی دگەل خەلتە و ڤالاهیان", homeSteelDesc: "کێشا شیشێ، درێژی و ژمارا شیشان لدیڤ ئەندامی", homeEarthworkDesc: "کۆلین، پڕکرن و بارێن بارەهەلگران",tabConcrete: "کۆنکریت", tabBlocks: "بلۆک", tabBricks: "خشت", tabSteel: "شیش", tabEarthwork: "کارێ ئەردی", errorTitle: "خەلەتی:", calculateBtn: "هەژمار بکە", resetBtn: "ڕیسێت بکە", deductOpenings: "رێکخستنا ڤالاهیان",concreteTitle: "هەژمارکەرێ کۆنکریتی", appType: "جورێ ئەندامێ کۆنکریتی", mixRatio: "چیمەنتۆ : خیز : حەسو لدیڤ قەبارەی", slabOption: "بان / بناغە", columnOption: "ستوین", beamOption: "جسر", dryVolumeFactor: "فاکتەرێ قەبارێ هشک", advancedSettings: "رێکخستنێن پێشکەفتی", partialSubtotal: "کۆیەکا بەشەکی (ناتەواو)", byAreaToggle: "ب رێکا ڕووبەری (م²)", wallAreaGross: "ڕووبەرێ گشتی یێ دیواری (م²)", step1WallArea: "ڕووبەرێ دیواری", columnShape: "شێوێ ستوینێ", rectColumn: "چوارگۆشە", circColumn: "بازنەیی", columnDiameter: "تیرێ بازنێ (م)", truckCapacity: "قەبارێ تراکێ کۆنکریتێ (م³)", readyMixTrucks: "تراکێن کۆنکریتێ", priceReadyMix: "کۆنکریتێ ئامادە (بۆ هەر م³)", readyMixOrdered: "کۆنکریتێ ئامادە (داخوازکری)", copiedToast: "هاتە کۆپیکرن", naLabel: "نینە", costScopeNoteReady: "سنوورێ بهایان: کۆیا دیارکری تنێ بهایێ نڤیسی یێ کۆنکریتێ ئامادە و قاڵبە. بهایێ تەواوێ بیناسازیێ نینە.", resetSummaryPrices: "پاککرنا بهایێن هەلگرتی یێن خولاسەیێ", contactMenuHeading: "ئینستاگرام / سۆشیال", introSkip: "بهێلە", glueRecommendNote: "بلۆکێن AAC و تەرمەستۆن ب چەسپێ تەنک دهێنە دانان — جورێ خەلتەی بکە «چەسپێ تەنک» نەک خەلتەیا چیمەنتۆی.", kgUnit: "کگم", bagPriceWarn: "بهایێ چیمەنتۆی ب قەبارێ بەرێ یێ کیسکی هاتییە دانان و وەکی خۆ دمینیت — بها ناهێنە گوهۆڕین. هەر بگوهۆڕین؟", dimPlaceholderSpan: "سپان", readyMixRoundNote: "هاتییە نێزیککرن بۆ م³ یێ تەواو", barTooLongWarn: "شیشەک درێژترە ژ شیشەکا ئاسایی یا {n} مەتری", cementDensity: "چڕیا چیمەنتۆیێ سست (کگم/م³)", mortarMixRatio: "ڕێژا تێکەلا خەلتەی (چیمەنتۆ:خیز)", length: "درێژی (م)", width: "پانی (م)", thickness: "ستووری / قووڵی (م)", height: "بلندی / قووڵی (م)",numberOfElements: "ژمارا ئەندامان (هەمان قەبارە)",
+                    blocksTitle: "هەژمارکەرێ بلۆکێن چیمەنتۆی", calcMode: "هەژمارکرن ب رێکا", byDimensions: "ب رێکا پیڤانێن ئەندامی", blockType: "جورێ بلۆکێ", wallWidth: "ستوورییا دیواری (م)", modeDimensions: "پێوان", dimPlaceholderT: "س", jointNone: "بێ خەلتە (هشک)", openingsThicknessHintBrick: "د مۆدێ ڕاستەوخۆ م³ دا: ڤالاهی ب ڤێ ستووریێ دهێنە ژێبرن. ڤالا = پانیا ئێک خشتی.", currencySwitchWarn: "بهایێن تە تێخستی ژمارێن وان د دراڤێ نوودا دمینن — ناهێنە گوهۆڕین. هەر بگوهۆڕین؟", concreteCustomRatio: "ڕێژەیا تایبەت", concreteDeliveryLabel: "گەیاندنا کۆنکریتێ", concreteSiteMix: "تێکەلیا ل جهی (چیمەنتۆ، خیز، حەسو)", concreteReadyMix: "کۆنکریتێ ئامادە (تراک)", includeLapSplice: "تێخستنا لێکدانا شیشان د هەژمارێ دا", shareExportBtn: "هاوبەشکرن / هەناردە", shareExportTitle: "ڤێ ئەنجامێ هاوبەش بکە یان هەناردە بکە", wallLength: "درێژیا دیواری (م)", wallHeight: "بلندیا دیواری (م)", solidBlock20: "تژی (٤٠×٢٠×٢٠سم)", solidBlock15: "تژی (٤٠×٢٠×١٥سم)", hollowBlock: "ڤالا (٤٠×٢٠×٢٠سم)", lightweightBlock: "سڤک (٦٠×٢٠×١٠سم)",bricksTitle: "هەژمارکەرێ خشتان", brickType: "جورێ خشتی", standardBrick: "ستاندارد (٢١٥×١٠٢.٥×٦٥مم)", engineeringBrick: "ئەندازیاری (٢١٥×١٠٢.٥×٧٣مم)", romanBrick: "ڕۆمانی (٢٩٠×٩٠×٤٠مم)", hollowBrick: "خشتێ ڤالا (٣٠×١٢×١٢ سم)", localBrick: "خشتێ عێراقی IQS 25 (٢٤×١١.٥×٧.٥سم)", mortarThickness: "ستوورییا خەلتەی (سم)",steelTitle: "هەژمارکەرێ شیشێ", diameter: "تیرە (مم)", numberOfBars: "ژمارا شیشان",barsLabel: "شیش", memberQuantity: "ژمارا ئەندامان (هەمان قەبارە)", lapSplicesAdvanced: "لێکدانا شیشان (بۆ شیشێن درێژ)", perMember: "بۆ هەر ئەندامەکێ", helpBtn: "یارمەتی", presetBtn: "بهایێن ئاسایی تژی بکە", presetFilled: "✓ تژی بوو!", stepperDecrease: "کێمکرن", stepperIncrease: "زێدەکرن", calculatorsNav: "هەژمارکەر", sanityIntro: "ڤان بهایان بپشکنە:", sanityUnusual: "نائاسایی یە — تکایە بپشکنە", hintSpacing: "دووریا ناڤبەرا دو شیشانە — ژ ناڤەندا ئێکێ بۆ ناڤەندا یا تر.", hintDiameter: "ستووریا تاکە شیشەکێ.", hintCalcMode: "ب ناڤبەر ژمارا شیشان ژ دووریێ دەردکەڤیت. ب ژمارا شیشان: ئەو ژمارا تو دنڤیسی بکاردئینیت.", hintCover: "کۆنکریتێ نێڤ شیشێ و ڕوویا دەرڤەی — شیشێ دپارێزیت. 20–50 مم ئاسایی یە لدیڤ جۆرێ ئەندامی.", hintStirrupSpacing: "دووریا ناڤبەرا دو ئێترییانە.", hintStirrupDiameter: "ستووریا ئێترییێ. Ø8 ئاسایی یە.", hintBarLength: "درێژیا تاکە شیشەکێ وەک دوکان دفرۆشیت — ب شێوەیەکێ گشتی 12 م. بۆ هەژمارتنا شیشان.", hintLapFactor: "شیشێن ژ شیشێن دوکانان درێژتر ل سەر ئێک دهێنە دانان (لێکدان). 50d واتە لێکدان = 50 × تیرەیا شیشێ.", hintMemberQty: "ژمارا ئەندامێن هەمان جور — وەک 5 بناغەیێن وەکی ئێک.",hintTruck: "ئەوا ئێک بارەهەلگر دگریت ب م³.", hintSwell: "ئاخا کۆلای زێدەتر دبیت. 20% یا بنەڕەتی یە ل ڤێرە؛ 25–30% ژی ئاسایی یە.", hintMortar: "ستووریا خەلتەی نێڤ بلۆکان/خشتان.", hintDryFactor: "خەلتەیا هشک کێمتر دبیت دەمێ ئاڤ تێ دهێتە کرن. 1.33 ئاسایی یە.", hintMixRatio: "چەند خیز بۆ هەر بەشێ چیمەنتۆی. 1:3 تا 1:6 بۆ خەلتەی ئاسایی یە.", hintCementDensity: "کێشا م³ چیمەنتۆیێ سست. 1440 کگم/م³ ئاسایی یە.", hintNumberOfBars: "ژمارا شیشێن بڕی یێن د ڤێ ئاراستەیێ دا دهێنە دانان.", intro1Title: "پێوانە بگرە", intro1Body: "ئەوا دڤێت ساز بکەی پێوانە بگرە — درێژی، پانی و بلندی، ب مەتر.", intro2Title: "بنڤیسە", intro2Body: "ماددە هەلبژێرە و ژمارێن خۆ بنڤیسە. د دوودڵی؟ کلیک ل ؟ بکە.", intro3Title: "کڕین", intro3Body: "کلیک ل «هەژمار بکە» بکە. ژمارا مەزن ئەوا پێدڤی یە؛ «لیستا کڕینێ» لیستا کڕینا تەیە. پاشکەفت بکە، چاپ بکە یان هاوبەش بکە.", introNext: "پاشتر", introStart: "دەستپێبکە", barSchedule: "لیستا شیشان و بڕینێن وان", schedMark: "نیشانە", schedDia: "تیرە", schedShape: "شێوە", schedBars: "ژمارا شیشان", schedCutLen: "درێژیا بڕینێ (م)", schedTotalLen: "درێژیا گشتی (م)", schedWeight: "کێشا ساف (کگم)", shapeStraight: "ڕاست", shapeRing: "ئێترییا داخراو", shrinkWord: "کەمبوون", soilExport: "ئاخا زێدە بۆ دەرئینانێ", soilImport: "ماددەیا پڕکرنێ بۆ ئینانێ", schedNote: "لیستا بڕینێ بۆ ئێک ئەندام (ب گشتی {n} ئەندام) — درێژیێن ساف پێش بەفیڕۆچوونێ. لیستا داخوازکرنێ بەفیڕۆچوون تێدایە.", lapScheduleNote: "درێژیا بڕینێ ڤەهەژارتنا لێکدانێ ناگریت؛ کۆیا گشتی درێژیا لێکدانێن هاتییە پێڤەکرن تێدایە.",        orderBarsNote: "دوکاندار شیشێ ب شیشێن بازرگانی دفرۆشن — ژمارا سەری ژمارا شیشێن بۆ کڕینێ نە.", hintGlue: "چەسپێ تەخا تەنک بۆ بلۆکا تەرمەستۆنی و AAC، ب ستووریا 2–3 مم. نزیکەی 4 کگم بۆ هەر م² ژ دیواری.",glueJointLabel: "جورێ خەلتەی", glueMortar: "خەلتەیا چیمەنتۆی (ئاسایی)", glueThinBed: "چەسپێ تەخا تەنک", glueRate: "چەسپ بۆ هەر م² ژ دیواری (کگم)", glueBag: "قەبارا کیسکا چەسپێ (کگم)", glueCost: "بهایێ هەر کیسکا چەسپێ", glueAdhesive: "چەسپ (کەرەستێ چەسپێندنێ)", thermoBlock20: "بلۆکا تەرمەستۆن یا ڤالا (٦٠×٢٠×٢٠ سم)", thermoBlock15: "بلۆکا تەرمەستۆن یا ڤالا (٦٠×٢٠×١٥ سم)", aacBlock20: "بلۆکێ سڤک AAC (٦٠×٢٠×٢٠ سم)", aacBlock15: "بلۆکێ سڤک AAC (٦٠×٢٠×١٥ سم)", gradeOptC15: "C15 · صبة نظافة (1:3:6)", gradeOptC20: "C20 · کۆنکریتێ عادی (1:2:4)", gradeOptC25: "C25–C30 · بەهێزیا بەرز (1:1.5:3)", gradeNoteC15: "تێکەلیا لاواز بۆ صبة نظافة و پڕکرن — بۆ کارێ ئینشائی (هەلگر) نینە.", gradeNoteC20: "کۆنکریتێ عادی بۆ بناغە و دیوار و بان. نزیکەی 300–350 کگم چیمەنتۆ بۆ هەر م³.", gradeNoteC25: "بەهێزیا بەرز بۆ ستوین و جسر و بان. نزیکەی 375–400 کگم چیمەنتۆ بۆ هەر م³.",quoteBtn: "خولاسە", quoteTitle: "خولاسا ماددەیان", quoteDateLabel: "بەروار", quoteProject: "ناڤێ پرۆژەی", quoteClient: "ناڤێ کڕیاری", quoteContractor: "ناڤێ بەلێندەری / ئەندازیاری", quoteContact: "پەیوەندی", contactInstagramLabel: "ناڤێ ئینستاگرامێ", contactInstagramPlaceholder: "@your.name", contactInstagramOpen: "ڤەکە", contactInstagramHint: "ئەڤ ناڤە د بنێ بەڵگەیێن تو هاوبەش دکەی دهێتە نڤیسین (خولاسە، PDF، واتساب).", quoteNotesLabel: "تێبینی", quoteItemCol: "دانە", quoteQtyCol: "بڕ", quotePriceCol: "بهایێ یەکێ", quoteAmountCol: "بڕا پارەی", quoteTotalLabel: "کۆیا گشتی", quoteSignContractor: "ئیمزایا بەلێندەری", quoteSignClient: "ئیمزایا کڕیاری", quoteCloseBtn: "گرتن", quotePriceHint: "بهایێ یەکێ یێ ل سەر ڕێککەفتی بۆ هەر دانەیەکێ بنڤیسە — بڕ و کۆیا گشتی ب شێوەیەکێ خۆکار تژی دبن.", quoteNoItems: "سەرەتا هەژمار بکە، پاشی خولاسێ ڤەکە.", quoteWhatsappBtn: "شاندن بۆ واتساپ", quoteWhatsappDone: "پەیام هاتە کۆپیکرن ✓", quotePrintBtn: "چاپ", valueCol: "بەها", generatedByLine: "هاتیە دروستکرن ژلایێ {app} · {date}", bagsWord: "کیسک", piecesWord: "دانە", pcUnitOne: "دانە", bagUnitOne: "کیسک", barUnitOne: "شیش", glueJointNote: "درزا چەسپێ: 3 مم (تەنک)", trailWallLeaves: "چین د دیواری دا", wallGapNote: "{v} سم ژ ستووریا دیواری ب قەبارا هەلبژارتی نەهاتییە گرتن — پیڤانان بپشکنە (د بڕێن ماددەیان دا نینە).", exportTitle: "هنارتن", exportOpenBtn: "هاوبەشکرن / هنارتن", exportWhatLabel: "چ بهێتە هنارتن", exportHowLabel: "چەوانیا شاندنێ", docCalc: "ئەڤ هەژمارکرنە", docList: "لیستا کڕینێ", docSummary: "خولاسە (ب بها)", docProject: "پرۆژە ب تەمامی", typeSave: "پاشکەفتکرن د مێژوویێ دا", typePdf: "PDF", typeCsv: "CSV", typePrint: "چاپکرن", typeWhats: "واتساب", typeCopy: "کۆپی",
                     earthworkTitle: "هەژمارکەرێ کارێ ئەردی", resultEarthwork: "ئەنجامێ هەژمارا کارێ ئەردی", excavationVolume: "قەبارێ گشتیێ کۆلینێ", numberOfWalls: "ژمارا ئەندامان (هەمان قەبارە)",
                     resultConcrete: "ئەنجامێ هەژمارا کۆنکریتی", totalVolume: "قەبارێ گشتی", cementBags: "کیسکێن چیمەنتۆی", sand: "خیز", aggregate: "حەسو", cementCost: "بهایێ چیمەنتۆی", sandCost: "بهایێ خیزێ", aggregateCost: "بهایێ حەسو", totalCost: "کۆیا گشتی (خەمڵاندی)", formworkArea: "ڕووبەرێ قاڵبی", formworkCostBreakdown: "بهایێ قاڵبی", slabFormwork: "ڕووبەرێ قاڵبێ دەورێ بانێ", columnFormwork: "ڕووبەرێ قاڵبی یێ لایێن ستوینێ", beamFormwork: "ڕووبەرێ قاڵبی یێ لای و بنێ جسری",
-                    resultBlocks: "ئەنجامێ هەژمارا بلۆکان", totalBlocks: "بلۆکێن پێدڤی", blockCost: "بهایێ بلۆکان",resultBricks: "ئەنجامێ هەژمارا خشتان", totalBricks: "خشتێن پێدڤی", brickCost: "بهایێ خشتان", resultSteel: "ئەنجامێ هەژمارا شیشی", totalWeight: "کێشا گشتی", clearHistory: "پاککرنا مێژوویێ", saveBtn: "پاشکەفت", csvBtn: "CSV", pdfBtn: "PDF", withWastage: "دگەل بەفیڕۆچوونێ",netWord: "ساف", wasteWord: "بەفیڕۆچوون", orderedWord: "داخوازکری", pcsPerM2: "دانە/م²", formworkWord: "قاڵب", trailInputs: "تێخستن", trailElements: "ئەندام", trailTotalVolumeWord: "قەبارێ گشتی", trailWetVolume: "قەبارێ تەڕ", trailDryVolume: "قەبارێ هشک", trailDryFactorNote: "فاکتەرێ قەبارێ هشک", trailCementBeforeWaste: "چیمەنتۆیێ پێدڤی پێش بەفیڕۆچوون", trailCementWasteAllowance: "زیادەیا بەفیڕۆچوونا چیمەنتۆیێ", trailOrderQuantity: "بڕێ داخوازکرنێ", trailBagsOrdered: "{n} × {kg} کگم کیسک = {w} کگم داخوازکری", trailMaterialLine: "{name}: {a} {u} پێش بەفیڕۆچوون + {b} {u} زیادە = {c} {u} داخوازکری", trailPrice: "بەها", trailBeforeWaste: "پێش بەفیڕۆچوون", trailNetToBatch: "{a} م³ ساف → {b} م³ بۆ تێکەلکرنێ (بەفیڕۆچوون {c} م³)", trailCementOrdered: "{a} کگم پێدڤی → {b} × {kg} کگم = {c} کگم داخوازکری (زیادە {d} کگم ژ تەمامکرنا کیسکان)", trailWaterPerKg: "≈{v} لتر ({r} لتر بۆ هەر کگم چیمەنتۆیێ)", trailModeWord: "مۆد", trailGrossVolume: "قەبارێ گشتی", trailSwell: "ئاوسان", trailTruckCapacity: "قەبارێ بارەهەلگری", trailEarthNote: "تنێ خەمڵاندنەکا چوارگۆشەیە؛ لێژی، جهێ کاری، پڕکرن، کۆمپاکتکرن و سنوورێن بارێ تێدا نەهاتینە هەژمارێ.", mixModeNominal: "ڕێژەیا ناڤلێکری", mixBasisLabel: "بنەمایا تێکەلییا کۆنکریتێ", mixModeCustom: "ڕێژەیا ناڤلێکری یا تایبەت", customProduct: "کەرەستێ تایبەت یێ جهێ کاری", installApp: "ئەپێ دابەزینە", calculationDetails: "هویرکارییێن هەژمارکرنێ", backStep: "زڤڕین", numWindows: "ژمارا پەنجەرەیان", numDoors: "ژمارا دەرگایان", totalOpeningVolume: "کۆیا قەبارێ ڤالاهیان", totalWallVolume: "قەبارێ گشتیێ دیواری", byTotalVolume: "ب رێکا قەبارێ گشتی", totalWallVolumeInput: "قەبارێ گشتیێ دیواری (م³)", totalVolumeInput: "قەبارێ گشتیێ کۆنکریتی (م³)",includeMortar: "ستووریا خەلتەی بکاربهێنە د هەژمارکرنێ دا", includeMortarBricks: "ستووریا خەلتەی بکاربهێنە د هەژمارکرنێ دا", mortarVolume: "قەبارێ خەلتەی",cementWeight: "کێشا چیمەنتۆی",selectElement: "جورێ ئەندامی", selectOption: "جوری هەلبژێرە…", footing: "بناغە", slab: "بان", beam: "جسر", column: "ستوین", footingLength: "درێژیا بناغەی (م)", footingWidth: "پانیا بناغەی (م)", slabLength: "درێژیا بانێ (م)", slabWidth: "پانییا بانێ (م)", slabLayers: "چینێن شیشی", spacing: "ناڤبەر (مم)", beamLength: "درێژیا جسری (م)", columnHeight: "بلندیا ستوینێ (م)", totalLength: "کۆیا درێژیا شیشی",lengthwiseBars: "شیشێن تەریب دگەل درێژیێ", widthwiseBars: "شیشێن تەریب دگەل پانیێ", bySpacing: "لدیڤ ناڤبەرێ", byNumberOfBars: "لدیڤ ژمارا شیشان", includeStirrups: "هەژمارکرنا ئێترییان تێدا بیت", mainBars: "شیشێن سەرەکی", beamWidthDim: "پانیا جسری (مم)", beamDepthDim: "قوولیا جسری (مم)", concreteCover: "بەرگێ کۆنکریتی (مم)", stirrupSpacing: "ناڤبەرا ئێترییان (مم)", stirrupDiameter: "تیرێ ئێتری (مم)", columnWidthDim: "پانیا ستوینێ (مم)", columnDepthDim: "قووڵیا ستوینێ (مم)", mainBarDetails: "هویرکاریێن شیشێن سەرەکی", stirrupDetails: "هویرکاریێن ئێترییان", summary: "کورتە",standardBarLength: "درێژیا شیشێ د دوکانێ (م)", lapSpliceFactor: "فاکتەرێ لێکدانێ (وەک ٥٠d)", totalLapLengthAdded: "کۆیا درێژیا لێکدانێ", totalNumberOfSplices: "کۆیا ژمارا لێکدانان",
+                    resultBlocks: "ئەنجامێ هەژمارا بلۆکان", totalBlocks: "بلۆکێن پێدڤی", blockCost: "بهایێ بلۆکان",resultBricks: "ئەنجامێ هەژمارا خشتان", totalBricks: "خشتێن پێدڤی", brickCost: "بهایێ خشتان", resultSteel: "ئەنجامێ هەژمارا شیشی", totalWeight: "کێشا گشتی", clearHistory: "پاککرنا مێژوویێ", saveBtn: "پاشکەفت", csvBtn: "CSV", pdfBtn: "PDF", withWastage: "دگەل بەفیڕۆچوونێ",netWord: "ساف", wasteWord: "بەفیڕۆچوون", orderedWord: "داخوازکری", pcsPerM2: "دانە/م²", formworkWord: "قاڵب", trailInputs: "تێخستن", trailElements: "ئەندام", trailTotalVolumeWord: "قەبارێ گشتی", trailWetVolume: "قەبارێ تەڕ", trailDryVolume: "قەبارێ هشک", trailDryFactorNote: "فاکتەرێ قەبارێ هشک", trailCementBeforeWaste: "چیمەنتۆیێ پێدڤی پێش بەفیڕۆچوون", trailCementWasteAllowance: "زیادەیا بەفیڕۆچوونا چیمەنتۆیێ", trailOrderQuantity: "بڕێ داخوازکرنێ", trailBagsOrdered: "{n} × {kg} کگم کیسک = {w} کگم داخوازکری", trailMaterialLine: "{name}: {a} {u} پێش بەفیڕۆچوون + {b} {u} زیادە = {c} {u} داخوازکری", trailPrice: "بەها", trailBeforeWaste: "پێش بەفیڕۆچوون", trailNetToBatch: "{a} م³ ساف → {b} م³ بۆ تێکەلکرنێ (بەفیڕۆچوون {c} م³)", trailCementOrdered: "{a} کگم پێدڤی → {b} × {kg} کگم = {c} کگم داخوازکری (زیادە {d} کگم ژ تەمامکرنا کیسکان)", trailWaterPerKg: "≈{v} لتر ({r} لتر بۆ هەر کگم چیمەنتۆیێ)", trailModeWord: "مۆد", trailGrossVolume: "قەبارێ گشتی", trailSwell: "ئاوسان", trailTruckCapacity: "قەبارێ بارەهەلگری", trailEarthNote: "تنێ خەمڵاندنەکا چوارگۆشەیە؛ لێژی، جهێ کاری، پڕکرن، کۆمپاکتکرن و سنوورێن بارێ تێدا نەهاتینە هەژمارێ.", mixModeNominal: "ڕێژەیا ناڤلێکری", mixBasisLabel: "بنەمایا تێکەلییا کۆنکریتێ", mixModeCustom: "ڕێژەیا ناڤلێکری یا تایبەت", customProduct: "کەرەستێ تایبەت یێ جهێ کاری", installApp: "ئەپێ دابەزینە", calculationDetails: "هویرکارییێن هەژمارکرنێ", backStep: "زڤڕین", numWindows: "ژمارا پەنجەرەیان", numDoors: "ژمارا دەرگایان", totalOpeningVolume: "کۆیا قەبارێ ڤالاهیان", totalWallVolume: "قەبارێ گشتیێ دیواری", byTotalVolume: "ب رێکا قەبارێ گشتی", totalWallVolumeInput: "قەبارێ گشتیێ دیواری (م³)", totalVolumeInput: "قەبارێ گشتیێ کۆنکریتی (م³)",includeMortar: "ستووریا خەلتەی بکاربهێنە د هەژمارکرنێ دا", includeMortarBricks: "ستووریا خەلتەی بکاربهێنە د هەژمارکرنێ دا", mortarVolume: "قەبارێ خەلتەی",cementWeight: "کێشا چیمەنتۆی",selectElement: "جورێ ئەندامی", selectOption: "جوری هەلبژێرە…", footing: "بناغە", slab: "بان", beam: "جسر", column: "ستوین", footingLength: "درێژیا بناغەی (م)", footingWidth: "پانیا بناغەی (م)", slabLength: "درێژیا بانێ (م)", slabWidth: "پانییا بانێ (م)", slabLayers: "چینێن شیشی", spacing: "ناڤبەر (مم)", beamLength: "درێژیا جسری (م)", columnHeight: "بلندیا ستوینێ (م)", totalLength: "کۆیا درێژیا شیشی",lengthwiseBars: "شیشێن تەریب دگەل درێژیێ", widthwiseBars: "شیشێن تەریب دگەل پانیێ", sameBarsBoth: "هەمان شیشان بۆ هەردوو ئالان", bySpacing: "لدیڤ ناڤبەرێ", byNumberOfBars: "لدیڤ ژمارا شیشان", includeStirrups: "هەژمارکرنا ئێترییان تێدا بیت", mainBars: "شیشێن سەرەکی", beamWidthDim: "پانیا جسری (مم)", beamDepthDim: "قوولیا جسری (مم)", concreteCover: "بەرگێ کۆنکریتی (مم)", stirrupSpacing: "ناڤبەرا ئێترییان (مم)", stirrupDiameter: "تیرێ ئێتری (مم)", columnWidthDim: "پانیا ستوینێ (مم)", columnDepthDim: "قووڵیا ستوینێ (مم)", mainBarDetails: "هویرکاریێن شیشێن سەرەکی", stirrupDetails: "هویرکاریێن ئێترییان", summary: "کورتە",standardBarLength: "درێژیا شیشێ د دوکانێ (م)", lapSpliceFactor: "فاکتەرێ لێکدانێ (وەک ٥٠d)", totalLapLengthAdded: "کۆیا درێژیا لێکدانێ", totalNumberOfSplices: "کۆیا ژمارا لێکدانان",
 sessionResults: "ئەنجامێن ڤێ روونشتنێ", clearTable: "پاککرنا خشتەی", confirmClearTable: "هەمی ڕیزێن ڤی خشتەی ژێببەین؟", confirmReset: "هەمی خانێن ڤی ئامرازی ژێببەین؟", grandTotalBtn: "کۆیا گشتی یا پرۆژەی", grandTotalTitle: "لیستا کڕینا تێکەلی", grandTotalHint: "چیمەنتۆ، خیز، حەسو، شیش، بلۆک، خشت، چەسپ، قاڵب و کارێ ئەردی یێن هەر ئامرازەکی د ڤێ روونشتنێ دا دهێنە کۆکرن.", grandTotalEmpty: "هێشتا هەژمارکرنەک د ڤێ روونشتنێ دا نینە — سەرەتا د هەر ئامرازەکی دا هەژمار بکە.", gtPerDiameter: "شیش لدیڤ تیرەی", gtSourceNote: "ژ خشتێن روونشتنا نوکە یێن هەر پێنج ئامرازان دهێنە کۆکرن.", shareBtn: "هاوبەشکرن / کۆپی", newProjectTitle: "پرۆژەیەکێ نوو", newProjectHint: "هەمی ڕیزێن پێنج خشتێن روونشتنێ دسڕیت تا کارێ بهێت پاک دەستپێبکەت.",  confirmNewProject: "هەمی ڕیزێن روونشتنێ ژێببەین و پرۆژەیەکێ نوو دەستپێبکەین؟", updateToast: "وەشانەکا نوێ ئامادەیە", updateReload: "نوێکرن", excavationMode: "کۆلین (ئاوسان)", backfillMode: "پڕکرن (کۆمپاکتکرن)", compactionFactorLabel: "ڕێژا کەمبوونا کۆمپاکتکرنێ (%)", compactedVolume: "قەبارا کۆمپاکتکری یا پێدڤی", looseOrder: "ماددەیا سستی پێدڤی بۆ کڕین", hintCompaction: "ئاخا سست چەند کێمتر دبیت دەمێ کۆمپاکت دهێتە کرن. 10–20% ئاسایی یە.",tableHeaderDims: "پیڤان", tableHeaderCement: "چیمەنتۆ", tableHeaderSand: "خیز", tableHeaderAggregate: "حەسو", tableHeaderCost: "بها", tableHeaderBlocks: "بلۆک", tableHeaderBricks: "خشت", tableHeaderElement: "ئەندام", tableHeaderWeight: "کێش", tableHeaderQty: "بڕ", tableHeaderVolume: "قەبارە", tableHeaderVolumeDim: "قەبارە / پیڤان", tableHeaderTotalVolume: "قەبارێ گشتی", cumulativeTotal: "کۆیا گشتی", saveToHistoryTitle: "پاشکەفتکرن د مێژوویێ دا", exportCsvTitle: "هنارتن بۆ CSV", exportPdfTitle: "هنارتن بۆ PDF",loadTitle: "بارکرن", deleteTitle: "ژێبرن", swipeHint: "خشتێ ڕابکێشە بۆ دیتنا پتر", step1Dimensions: "پیڤان و بڕ", step1WallDims: "پیڤانێن دیواری", step1WallVolume: "قەبارێ دیواری", pricesTitle: "بهایێ ماددەیێن ناڤخۆیی", pricesHint: "ل ڤێرە نرخێن خۆ ل ئێک جهی دابنە — هەمی هەژمارکەر خانەیێن نرخ ب هەمان بەها ب شێوەیێ خۆکار تژی دکەن.", priceCementBag: "چیمەنتۆ (بۆ هەر کیسک)", priceSand: "خیز (بۆ هەر م³)", priceAggregate: "حەسو (بۆ هەر م³)", priceRebar: "شیش (بۆ هەر کگم)", priceBlock: "بلۆک (بۆ هەر پارچە)", priceBrick: "خشت (بۆ هەر پارچە)", priceGlue: "چەسپ (بۆ هەر کیسک)", priceFormwork: "قاڵب (بۆ هەر م²)", step2Mix: "تایبەتمەندیێن تێکەلیێ", step2Material: "تایبەتمەندیێن ماددەیێ",step1General: "ڕێکخستنێن گشتی", step2Details: "هویرکاریێن ئەندامی", step1Excavation: "هویرکاریێن کۆلینێ", step2Haulage: "بارەهەلگر و ئاخ", selectDiameter: "تیرێ هەلبژێرە", truckLoads: "بارێن بارەهەلگرێ", truckCapacityLabel: "قەبارێ بارەهەلگری (م³)", menuLabel: "مێنو", menuTitle: "مێنو", menuClose: "گرتن", offlineReady: "ئامادەیە بێ ئینتەرنێت", advancedDirectM3: "ڕاستەوخۆ م³", hintAdvancedVolume: "پیڤانێن دیواری دەرباز بکە و قەبارا گشتی یا دیواری ڕاستەوخۆ بنڤیسە — تنێ ئەگەر تو دزانی.", soilTypeLabel: "جورێ ئاخێ", soilCustom: "ڕێژا تایبەت %", soilSandy: "ئاخا خیزاوی · +12%", soilCommon: "ئاخا ئاسایی / حەسو · +20%", soilClay: "ئاخا تەقن (گلا چڕ) · +30%", soilRock: "بەردێ تەقاندی · +50%", downloadPdf: "داگرتنا PDF", hintCalcModeConcrete: "پیڤانێن ئەندامی بکاربهێنە، یان ب قەبارێ گشتی بگوهۆڕە ئەگەر تو دزانی.", customRatioPlaceholder: "ڕێژەیا تایبەت: چیمەنتۆ:خیز:حەسو", customLenPlaceholder: "درێژی (سم)", customThickPlaceholder: "ستووری (سم)", customHeightPlaceholder: "بلندی (سم)", swellPlaceholder: "خیز ~12، حەسو ~15، گل ~30، بەرد ~50", swellPlaceholderBackfill: "خیز ~10، ژێربنە ~15، ئاخ ~20", earthworkModeLabel: "مۆدێ کارێ ئەردی", homeScreenLabel: "هەژمارکەرەکی هەلبژێرە", errWastage: "ڕێژا بەفیڕۆچوونێ پێدڤیە دناڤبەرا ٠ و ٥٠ دا بیت.",errTotalVolumeSingle: "هیڤییە قەبارەکێ گشتی یێ دروست بۆ تاکە ئەندامەکێ بنڤیسە.", errNumElements: "ژمارا ئەندامان پێدڤیە ژمارەیەکا دروست و پۆزەتیڤ (زێدەتر ژ سفرێ) بیت.", errDimensions: "هیڤییە پیڤانێن دروست بنڤیسە.", errBlockDims: "پشتڕاستبە کو هەمی پیڤانێن بلۆکی ژمارەیێن دروستن.", errTotalVolume: "هیڤییە قەبارەکێ گشتی یێ دروست بنڤیسە.", errDimsWallWidth: "هیڤییە پیڤانێن دروست و ستووریا دیواری بنڤیسە.", errOpeningExceeds: "چ ڤالاهیەک نابیت ژ دیواری مەزنتر بیت و قەبارێ گشتی یێ ڤالاهیان نابیت ژ قەبارێ دیواری پتر بیت.", errBrickDims: "پشتڕاستبە کو هەمی پیڤانێن خشتی ژمارەیێن دروستن.", errSelectElement: "هیڤییە دەستپێکێ ئەندامەکێ هەلبژێرە.", errLapSplice: "هیڤییە بهایێن دروست و پۆزەتیڤ (زێدەتر ژ سفرێ) بۆ رێکخستنێن لێکدانێ بنڤیسە.", errSpacingInputs: "هیڤییە هەمی خانەیێن ناڤبەران ب ژمارەیێن دروست تژی بکە.", errNumberInputs: "هیڤییە هەمی خانەیێن ژماران ب ژمارەیێن دروست تژی بکە.", errMainBars: "هیڤییە درێژی و ژمارا شیشان و تیرەیا دروست بۆ شیشێن سەرەکی بنڤیسە.", errStirrups: "هیڤییە هەمی خانەیێن ئێترییان ب ژمارەیێن دروست و پۆزەتیڤ (زێدەتر ژ سفرێ) تژی بکە.", errRequiredFields: "هیڤییە هەمی خانەیێن پێدڤی ب ژمارەیێن دروست و پۆزەتیڤ (زێدەتر ژ سفرێ) تژی بکە.", errEarthworkDims: "هیڤییە پیڤانێن دروست و ژمارەیەکا دروست یا ئەندامان بنڤیسە.", errEarthworkTruck: "هیڤییە ئەوا ئێک بارەهەلگر دگریت ب م³ بنڤیسە (ژمارەیەکا پۆزەتیڤ).", errSwellRange: "ڕێژەیا ئاوسانا ئاخێ پێدڤیە دناڤبەرا ٠ و ١٠٠ دا بیت.", errShrinkRange: "ڕێژەیا کەمبوونا کۆمپاکتکرنێ پێدڤیە دناڤبەرا ٠ و ٥٠ دا بیت.", errWallNarrowerBlock: "ستوورییا دیواری ژ ستوورییا بلۆکێ هەلبژارتی تەنگترە — بلۆکەکێ تەنگتر یان دیوارەکێ پانتر هەلبژێرە.", errWallNarrowerBrick: "ستوورییا دیواری ژ ستوورییا خشتێ هەلبژارتی تەنگترە — خشتەکێ تەنگتر یان دیوارەکێ پانتر هەلبژێرە.", dimPlaceholderL: "د", dimPlaceholderW: "پ", dimPlaceholderH: "ب", dimPlaceholderTD: "س/ق"
                 },
                 ks: {
                     introGuide: "ڕێنمایی بەخێربێیت",
-                    cementBagSize:'قەبارەی کیسەی چیمەنتۆ', bag25:'٢٥ کگ', bag40:'٤٠ کگ', bag50:'٥٠ کگ', slabSupport:'پشتگیری تەختە', groundSupported:'تەختەی پشتبەستوو بە زەوی (بێ قاڵبی ژێرەوە)', suspendedSlab:'تەختەی هەڵواسراو (لەگەڵ قاڵبی ژێرەوە)',
-                    resetFormLabel: "ڕیسێتکردنی فۆرم", themeToggleLabel: "دۆخی تاریک", closeLabel: "داخستن", languageLabel: "زمان", swellFactorLabel: "ڕێژەی ئاوسانی خاک (%)", looseVolume: "قەبارەی خاکی شل (بۆ گواستنەوە)", soffitFormwork: "قاڵبی ژێرەوەی سەقف (تەنها بۆ سەقفی هەڵواسراو)", appTitle: "ژمێرکەری کەرەستەی بیناسازی",workspaceSettings: "ڕێکخستنەکانی پڕۆژە", workspaceHistory: "ژمێرکردنەکانی دوایی", mobileGuide: "بە هەنگاوی دواتر بڕۆ، پاشان لەسەر «ژمێر بکە» کلیک بکە.", globalSettings: "ڕێکخستنە گشتییەکان", calcHistory: "مێژووی ژمێرکردنەکان", noHistory: "هیچ مێژوویەکی ژمێرکردن نییە",
+                    cementBagSize:'قەبارەی کیسەی چیمەنتۆ', bag25:'٢٥ کگم', bag40:'٤٠ کگ', bag50:'٥٠ کگ', slabSupport:'پشتگیری تەختە', groundSupported:'تەختەی پشتبەستوو بە زەوی (بێ قاڵبی ژێرەوە)', suspendedSlab:'تەختەی هەڵواسراو (لەگەڵ قاڵبی ژێرەوە)',
+                    resetFormLabel: "ڕیسێتکردنی فۆرم", themeToggleLabel: "دۆخی تاریک", closeLabel: "داخستن", languageLabel: "زمان", swellFactorLabel: "ڕێژەی ئاوسانی خاک (%)", looseVolume: "قەبارەی خاکی شل (بۆ گواستنەوە)", soffitFormwork: "قاڵبی ژێرەوەی سەقف (تەنها بۆ سەقفی هەڵواسراو)", appTitle: "ژمێرکەری کەرەستەی بیناسازی",workspaceSettings: "ڕێکخستنەکانی پڕۆژە", workspaceHistory: "ژمێرکردنەکانی دوایی", mobileGuide: "فۆڕمەکە پڕ بکەوە، پاشان لەسەر «ژمێر بکە» لە خوارەوە کلیک بکە.", globalSettings: "ڕێکخستنە گشتییەکان", calcHistory: "مێژووی ژمێرکردنەکان", noHistory: "هیچ مێژوویەکی ژمێرکردن نییە",
                     wastageLabel: "ڕێژەی گشتیی زەواڵ (%)", currencySymbol: "دراو", customCurrencyLabel: "دراوی تایبەت",saveBtn: "پاشەکەوت",appDesigner: "دیزاین لەلایەن ئەندازیار ڕێزان ساڵح نووری",
-                    stepOf: "هەنگاو", nextStep: "دواتر", reviewStep: "پێداچوونەوە و ژمێرکردن",homeBack: "هەموو ئامرازەکان", homeTip: "ئەنجامەکان تەنها خەمڵاندنن. پێش دەستپێکردن ڕێژەی زەواڵ لە ڕێکخستنەکانی پڕۆژە دیاری بکە.", homeConcreteDesc: "تەختە، بناغە، جسر و ستوون", homeBlocksDesc: "دیواری بلۆکی چیمەنتۆ بە ڕووبەر یان قەبارە", homeBricksDesc: "دیواری خشت لەگەڵ مۆرتەر و کراوەکان", homeSteelDesc: "کێشی شیش، درێژی و ژمارەی شیشەکان بەپێی ئەندام", homeEarthworkDesc: "هەڵکەندن، پڕکردنەوە و بارەکانی بارھەڵگر",tabConcrete: "کۆنکریت", tabBlocks: "بلۆک", tabBricks: "خشت", tabSteel: "شیش", tabEarthwork: "کاری زەوی", errorTitle: "هەڵە:", calculateBtn: "ژمێر بکە", resetBtn: "ڕیسێت", deductOpenings: "بەڕێوەبردنی کراوەکان",concreteTitle: "ژمێرکەری کۆنکریت", appType: "جۆری ئەندامی کۆنکریتی", mixRatio: "چیمەنتۆ : خۆڵ : چەو، بەپێی قەبارەی", slabOption: "تەختە / بناغە", columnOption: "ستوون", beamOption: "جسر", dryVolumeFactor: "فاکتەری قەبارەی وشک", advancedSettings: "ڕێکخستنە پێشکەوتووەکان", partialSubtotal: "کۆی بەشەکی (ناتەواو)", byAreaToggle: "بەپێی ڕووبەر (م²)", wallAreaGross: "ڕووبەری گشتی دیوار (م²)", step1WallArea: "ڕووبەری دیوار", columnShape: "شێوەی ستوون", rectColumn: "چوارگۆشە", circColumn: "بازنەیی", columnDiameter: "تیرەی بازنەکە (م)", truckCapacity: "قەبارەی تراکی کۆنکریت (م³)", readyMixTrucks: "تراکەکانی کۆنکریت", priceReadyMix: "کۆنکریتی ئامادە (بۆ هەر م³)", readyMixOrdered: "کۆنکریتی ئامادە (داواکراو)", copiedToast: "کۆپی کرا", naLabel: "نییە", costScopeNoteReady: "سنووری تێچوون: کۆی پیشاندراو تەنها نرخی نووسراوی کۆنکریتی ئامادە و قاڵبە. نرخی تەواوی بیناسازی نییە.", resetSummaryPrices: "ڕێکخستنەوەی نرخە هەڵگیراوەکانی پوختە", contactMenuHeading: "ئینستاگرام / سۆشیاڵ", introSkip: "تێپەڕێ", glueRecommendNote: "بلۆکی AAC و تەرمەستۆن بە چەسپی تەنک دادەنرێن — جۆری هێل بکە «چەسپی تەنک» نەک مۆرتەری چیمەنت.", kgUnit: "کگم", bagPriceWarn: "نرخی چیمەنتۆ بۆ قەبارەی پێشووی کیسەکە داخڵکراوە و وەک خۆی دەمێنێتەوە — نرخەکان ناگۆڕدرێن. هەر بیگۆڕین؟", dimPlaceholderSpan: "سپان", readyMixRoundNote: "بۆ م³ی تەواو بەرزکراوەتەوە", barTooLongWarn: "شیشێک لە یەک شیشی ستانداردی {n} م درێژترە", cementDensity: "چڕی سستی چیمەنتۆ (کگم/م³)", mortarMixRatio: "ڕێژەی تێکەڵەی مۆرتەر (چیمەنتۆ:خۆڵ)", length: "درێژی (م)", width: "پانی (م)", thickness: "ئەستووری / قووڵی (م)", height: "بەرزی / قووڵی (م)",numberOfElements: "ژمارەی ئەندامەکان (هەمان قەبارە)",
-                    blocksTitle: "ژمێرکەری بلۆکی چیمەنتۆ", calcMode: "ژمێرکردن بەپێی", byDimensions: "بەپێی پێوانەکانی ئەندام", blockType: "جۆری بلۆک", wallWidth: "ئەستووری دیوار (م)", modeDimensions: "پێوانە", dimPlaceholderT: "ئ", jointNone: "بێ مۆرتەر (وشک)", openingsThicknessHintBrick: "لە دۆخی ڕاستەوخۆ م³: کراوەکان بەم ئەستوورییە کەم دەکرێنەوە. بەتاڵ = پانی یەک خشت.", currencySwitchWarn: "نرخە داخڵکراوەکان ژمارەکانیان لە دراوە نوێکەدا دەمێنێتەوە — ناگۆڕدرێن. هەر بگۆڕە؟", concreteCustomRatio: "ڕێژەی تایبەت", concreteDeliveryLabel: "گەیاندنی کۆنکریت", concreteSiteMix: "تێکەڵ بەپێی شوێن (چیمەنتۆ، لم، چەو)", concreteReadyMix: "کۆنکریتی ئامادە (تراک)", includeLapSplice: "دانانی تێهەڵکێشی شیشەکان لە ژماردندا", shareExportBtn: "هاوبەشکردن / هەناردەکردن", shareExportTitle: "ئەم ئەنجامە هاوبەش بکە یان هەناردە بکە", wallLength: "درێژی دیوار (م)", wallHeight: "بەرزی دیوار (م)", solidBlock20: "تۆکمە (٤٠×٢٠×٢٠سم)", solidBlock15: "تۆکمە (٤٠×٢٠×١٥سم)", hollowBlock: "بەتاڵ (٤٠×٢٠×٢٠سم)", lightweightBlock: "کێش سووک (٦٠×٢٠×١٠سم)",bricksTitle: "ژمێرکەری خشت", brickType: "جۆری خشت", standardBrick: "ستاندارد (٢١٥×١٠٢.٥×٦٥مم)", engineeringBrick: "ئەندازیاری (٢١٥×١٠٢.٥×٧٣مم)", romanBrick: "ڕۆمانی (٢٩٠×٩٠×٤٠مم)", hollowBrick: "خشتی بۆش (٣٠×١٢×١٢ سم)", localBrick: "خشتی عێراقی IQS 25 (٢٤×١١.٥×٧.٥سم)", mortarThickness: "ئەستووری مۆرتەر (سم)",steelTitle: "ژمێرکەری شیش", diameter: "تیرە (مم)", numberOfBars: "ژمارەی شیشەکان",barsLabel: "شیشەکان", memberQuantity: "ژمارەی ئەندامەکان (هەمان قەبارە)", lapSplicesAdvanced: "تێهەڵکێشی شیشەکان (بۆ شیشە درێژەکان)", perMember: "بۆ هەر ئەندامێک", helpBtn: "یارمەتی", presetBtn: "بەهای باوەڕپێکراوەکان پڕبکەرەوە", presetFilled: "✓ پڕکرایەوە!", stepperDecrease: "کەمکردنەوە", stepperIncrease: "زیادکردن", calculatorsNav: "ژمێرکەرەکان", sanityIntro: "ئەم بەهایانە بپشکنە:", sanityUnusual: "ئاسایی نییە — تکایە بپشکنە", hintSpacing: "دووری نێوان دو شیشەوە — لە ناوەندی یەکێکەوە بۆ ناوەندی ئەوی تر.", hintDiameter: "ئەستووری یەک شیشە.", hintCalcMode: "بەپێی مەودا ژمارەی شیشەکان لە دوورییەوە دێت. بەپێی ژمارە: ژمارەی تۆ دەنووسیت.", hintCover: "کۆنکریت نێوان شیش و ڕووی دەرەوەوە — شیشەکە دەپارێزێت. 20–50 مم ئاساییە بەپێی ئەندامەکە.", hintStirrupSpacing: "دووری نێوان دو ئەتارییەوە.", hintStirrupDiameter: "ئەستووری ئەتارییەکە. Ø8 ئاساییە.", hintBarLength: "درێژی یەک شیش وەک لە دووکان دەفرۆشرێت — زۆرجار 12 م. بۆ ژمارەی شیشەکانی کڕین.", hintLapFactor: "شیشە درێژەکان لەگەڵ یەکتر دەکێشرێنەوە. 50d یعنی کێشانەوە 50 × تیرەی شیشە.", hintMemberQty: "ژمارەی ئەندامەکانی هەمان جۆر — وەک 5 بناغەی هەمان.",hintTruck: "ئەوەی یەک بارھەڵگر دەگرێت بە م³.", hintSwell: "خاکی هەڵکەندراو گەورەتر دەبێت. 20% بنەڕەتییە لێرە؛ 25–30%یش ئاساییە.", hintMortar: "ئەستووری هێلی مۆرتەر نێوان بلۆک/خشتەکان.", hintDryFactor: "مۆرتەری وشک کەم دەبێت کاتێ ئاو زیاد دەکرێت. 1.33 ئاساییە.", hintMixRatio: "چەند خۆڵ بە هەر بەشێکی چیمەنتۆ دەچێت. 1:3 تا 1:6 بۆ مۆرتەر ئاساییە.", hintCementDensity: "کێشی م³ چیمەنتۆی سست. 1440 کگم/م³ ئاساییە.", hintNumberOfBars: "ژمارەی شیشە بڕدراوەکان لەم ئاڕاستەیە.", intro1Title: "پێوانە بکە", intro1Body: "ئەوەی دەتەوێت بیناسازی بکەیت پێوانە بکە — درێژی، پانی و بەرزی، بە مەتر.", intro2Title: "بنووسە", intro2Body: "ماددەکە هەڵبژێرە و ژمارەکانت بنووسە. دوودڵیت؟ ؟ دابگرە.", intro3Title: "کڕین", intro3Body: "«ژمێر بکە» دابگرە. ژمارە گەورەکە ئەوەی پێویستە؛ «ئەوەی دەیکڕیت» لیستی کڕینەکەتە. پاشەکەوتی بکە، چاپی بکە یان هاوبەشی بکە.", introNext: "دواتر", introStart: "دەستپێبکە", barSchedule: "لیستی شیشەکان و بڕینەکان", schedMark: "نیشانە", schedDia: "تیرە", schedShape: "شێوە", schedBars: "ژمارەی شیشەکان", schedCutLen: "درێژی بڕین (م)", schedTotalLen: "درێژی گشتی (م)", schedWeight: "کێشی ساف (کگ)", shapeStraight: "ڕاست", shapeRing: "ئەتاری داخراو", shrinkWord: "کەمبوون", soilExport: "خاکی زیادە بۆ دەرکردن", soilImport: "ماددەی پڕکردنەوە بۆ هێنان", schedNote: "لیستی بڕینە بۆ یەک ئەندام ({n} ئەندام لە کۆدا) — درێژی ساف پێش زەواڵ. لیستی داواکردن زەواڵی تێدایە.", lapScheduleNote: "درێژیی بڕین تێهەڵکێش لەخۆناگرێت؛ کۆی گشتی درێژیی تێهەڵکێشە زیادکراوەکان لەخۆدەگرێت.",        orderBarsNote: "دووکانەکان شیشەکان بە شیشە بازرگانییەکان دەفرۆشن — ژمارەکانی سەرەوە ژمارەی شیشە کڕینەکەن.", hintGlue: "چەسپی چینی تەنک بۆ بلۆکی تەرمەستۆن و AAC، بە ئەستووری ٢–٣ مم. نزیکەی ٤ کگم بۆ هەر م² لە دیوار.",glueJointLabel: "جۆری هێل", glueMortar: "مۆرتەری چیمەنتی (دەستکرد)", glueThinBed: "چەسپی چینی تەنک", glueRate: "چەسپ بۆ هەر م² لە دیوار (کگم)", glueBag: "قەبارەی کیسەی چەسپ (کگم)", glueCost: "نرخی هەر کیسەی چەسپ", glueAdhesive: "چەسپ (مادەی چەسپاندن)", thermoBlock20: "بلۆکی تەرمەستۆنی بەتاڵ (٦٠×٢٠×٢٠ سم)", thermoBlock15: "بلۆکی تەرمەستۆنی بەتاڵ (٦٠×٢٠×١٥ سم)", aacBlock20: "بلۆکی ئۆتۆکلاڤ AAC (٦٠×٢٠×٢٠ سم)", aacBlock15: "بلۆکی ئۆتۆکلاڤ AAC (٦٠×٢٠×١٥ سم)", gradeOptC15: "C15 · صبة نظافة (1:3:6)", gradeOptC20: "C20 · کۆنکریتی ئاسایی (1:2:4)", gradeOptC25: "C25–C30 · بەهێزی بەرز (1:1.5:3)", gradeNoteC15: "تێکەڵەی لاواز بۆ صبة نظافة و پڕکردنەوە — بۆ کاری هەڵگر نییە.", gradeNoteC20: "کۆنکریتی ئاسایی بۆ بناغە و دیوار و تەختە. نزیکەی ٣٠٠–٣٥٠ کگم چیمەنت بۆ هەر م³.", gradeNoteC25: "بەهێزی بەرز بۆ ستوون و جسر و تەختە. نزیکەی ٣٧٥–٤٠٠ کگم چیمەنت بۆ هەر م³.",quoteBtn: "پوختە", quoteTitle: "پوختەی مادە", quoteDateLabel: "بەروار", quoteProject: "ناوی پڕۆژە", quoteClient: "ناوی کڕیار", quoteContractor: "ناوی بەڵێندەر / ئەندازیار", quoteContact: "پەیوەندی", contactInstagramLabel: "ناوی ئینستاگرام", contactInstagramPlaceholder: "@your.name", contactInstagramOpen: "بکەرەوە", contactInstagramHint: "ئەم ناوە لە خوارەوەی ئەو بەڵگانەی هاوبەشی دەکەیت دەنووسرێت (پوختە، PDF، واتساپ).", quoteNotesLabel: "تێبینی", quoteItemCol: "دانە", quoteQtyCol: "بڕ", quotePriceCol: "نرخی یەکە", quoteAmountCol: "بڕی پارە", quoteTotalLabel: "کۆی گشتی", quoteSignContractor: "واژووی بەڵێندەر", quoteSignClient: "واژووی کڕیار", quoteCloseBtn: "داخستن", quotePriceHint: "نرخی یەکەی ڕێککەوتوو بنووسە بۆ هەر دانەیەک — بڕەکان و کۆی گشتی بە شێوەی خۆکار پڕ دەبنەوە.", quoteNoItems: "سەرەتا ژمێر بکە، پاشان پوختەکە بکەرەوە.", quoteWhatsappBtn: "ناردن بە واتساب", quoteWhatsappDone: "پەیامەکە کۆپی کرا ✓", quotePrintBtn: "چاپ", valueCol: "بەها", generatedByLine: "دروستکراوە لەلایەن {app} · {date}", bagsWord: "کیسە", piecesWord: "دانە", pcUnitOne: "دانە", bagUnitOne: "کیسە", barUnitOne: "شیشە", glueJointNote: "هێلی چەسپ: 3 مم (تەنک)", trailWallLeaves: "چینەکان لە دیواردا", wallGapNote: "{v} سم لە ئەستووریی دیوارەکە بە قەبارەی هەڵبژێردراو نەگیراوەتەوە — پێوانەکان بپشکنە (لە بڕەکانی مادەدا نییە).", exportTitle: "هەناردەکردن", exportOpenBtn: "هاوبەشکردن / هەناردە", exportWhatLabel: "چی هەناردە بکەم", exportHowLabel: "چۆنیەتی ناردن", docCalc: "ئەم ژمێرکردنە", docList: "لیستی کڕین", docSummary: "پوختە (بە نرخ)", docProject: "پڕۆژە بە تەواوی", typeSave: "پاشەکەوتکردن لە مێژوو", typePdf: "PDF", typeCsv: "CSV", typePrint: "چاپکردن", typeWhats: "واتساب", typeCopy: "کۆپی",
+                    stepOf: "هەنگاو", nextStep: "دواتر", reviewStep: "پێداچوونەوە و ژمێرکردن",homeBack: "هەموو ئامرازەکان", homeTip: "ئەنجامەکان تەنها خەمڵاندنن. پێش دەستپێکردن ڕێژەی زەواڵ و نرخە ناوخۆییەکان لە ڕێکخستنەکانی پڕۆژە دیاری بکە.", homeConcreteDesc: "تەختە، بناغە، جسر و ستوون", homeBlocksDesc: "دیواری بلۆکی چیمەنتۆ بە ڕووبەر یان قەبارە", homeBricksDesc: "دیواری خشت لەگەڵ مۆرتەر و کراوەکان", homeSteelDesc: "کێشی شیش، درێژی و ژمارەی شیشەکان بەپێی ئەندام", homeEarthworkDesc: "هەڵکەندن، پڕکردنەوە و بارەکانی بارھەڵگر",tabConcrete: "کۆنکریت", tabBlocks: "بلۆک", tabBricks: "خشت", tabSteel: "شیش", tabEarthwork: "کاری زەوی", errorTitle: "هەڵە:", calculateBtn: "ژمێر بکە", resetBtn: "ڕیسێت", deductOpenings: "بەڕێوەبردنی کراوەکان",concreteTitle: "ژمێرکەری کۆنکریت", appType: "جۆری ئەندامی کۆنکریتی", mixRatio: "چیمەنتۆ : خۆڵ : چەو، بەپێی قەبارەی", slabOption: "تەختە / بناغە", columnOption: "ستوون", beamOption: "جسر", dryVolumeFactor: "فاکتەری قەبارەی وشک", advancedSettings: "ڕێکخستنە پێشکەوتووەکان", partialSubtotal: "کۆی بەشەکی (ناتەواو)", byAreaToggle: "بەپێی ڕووبەر (م²)", wallAreaGross: "ڕووبەری گشتی دیوار (م²)", step1WallArea: "ڕووبەری دیوار", columnShape: "شێوەی ستوون", rectColumn: "چوارگۆشە", circColumn: "بازنەیی", columnDiameter: "تیرەی بازنەکە (م)", truckCapacity: "قەبارەی تراکی کۆنکریت (م³)", readyMixTrucks: "تراکەکانی کۆنکریت", priceReadyMix: "کۆنکریتی ئامادە (بۆ هەر م³)", readyMixOrdered: "کۆنکریتی ئامادە (داواکراو)", copiedToast: "کۆپی کرا", naLabel: "نییە", costScopeNoteReady: "سنووری تێچوون: کۆی پیشاندراو تەنها نرخی نووسراوی کۆنکریتی ئامادە و قاڵبە. نرخی تەواوی بیناسازی نییە.", resetSummaryPrices: "ڕێکخستنەوەی نرخە هەڵگیراوەکانی پوختە", contactMenuHeading: "ئینستاگرام / سۆشیاڵ", introSkip: "تێپەڕێ", glueRecommendNote: "بلۆکی AAC و تەرمەستۆن بە چەسپی تەنک دادەنرێن — جۆری هێل بکە «چەسپی تەنک» نەک مۆرتەری چیمەنت.", kgUnit: "کگم", bagPriceWarn: "نرخی چیمەنتۆ بۆ قەبارەی پێشووی کیسەکە داخڵکراوە و وەک خۆی دەمێنێتەوە — نرخەکان ناگۆڕدرێن. هەر بیگۆڕین؟", dimPlaceholderSpan: "سپان", readyMixRoundNote: "بۆ م³ی تەواو بەرزکراوەتەوە", barTooLongWarn: "شیشێک لە یەک شیشی ستانداردی {n} م درێژترە", cementDensity: "چڕی سستی چیمەنتۆ (کگم/م³)", mortarMixRatio: "ڕێژەی تێکەڵەی مۆرتەر (چیمەنتۆ:خۆڵ)", length: "درێژی (م)", width: "پانی (م)", thickness: "ئەستووری / قووڵی (م)", height: "بەرزی / قووڵی (م)",numberOfElements: "ژمارەی ئەندامەکان (هەمان قەبارە)",
+                    blocksTitle: "ژمێرکەری بلۆکی چیمەنتۆ", calcMode: "ژمێرکردن بەپێی", byDimensions: "بەپێی پێوانەکانی ئەندام", blockType: "جۆری بلۆک", wallWidth: "ئەستووری دیوار (م)", modeDimensions: "پێوانە", dimPlaceholderT: "ئ", jointNone: "بێ مۆرتەر (وشک)", openingsThicknessHintBrick: "لە دۆخی ڕاستەوخۆ م³: کراوەکان بەم ئەستوورییە کەم دەکرێنەوە. بەتاڵ = پانی یەک خشت.", currencySwitchWarn: "نرخە داخڵکراوەکان ژمارەکانیان لە دراوە نوێکەدا دەمێنێتەوە — ناگۆڕدرێن. هەر بگۆڕە؟", concreteCustomRatio: "ڕێژەی تایبەت", concreteDeliveryLabel: "گەیاندنی کۆنکریت", concreteSiteMix: "تێکەڵ بەپێی شوێن (چیمەنتۆ، لم، چەو)", concreteReadyMix: "کۆنکریتی ئامادە (تراک)", includeLapSplice: "دانانی تێهەڵکێشی شیشەکان لە ژماردندا", shareExportBtn: "هاوبەشکردن / هەناردەکردن", shareExportTitle: "ئەم ئەنجامە هاوبەش بکە یان هەناردە بکە", wallLength: "درێژی دیوار (م)", wallHeight: "بەرزی دیوار (م)", solidBlock20: "تۆکمە (٤٠×٢٠×٢٠سم)", solidBlock15: "تۆکمە (٤٠×٢٠×١٥سم)", hollowBlock: "بەتاڵ (٤٠×٢٠×٢٠سم)", lightweightBlock: "کێش سووک (٦٠×٢٠×١٠سم)",bricksTitle: "ژمێرکەری خشت", brickType: "جۆری خشت", standardBrick: "ستاندارد (٢١٥×١٠٢.٥×٦٥مم)", engineeringBrick: "ئەندازیاری (٢١٥×١٠٢.٥×٧٣مم)", romanBrick: "ڕۆمانی (٢٩٠×٩٠×٤٠مم)", hollowBrick: "خشتی بۆش (٣٠×١٢×١٢ سم)", localBrick: "خشتی عێراقی IQS 25 (٢٤×١١.٥×٧.٥سم)", mortarThickness: "ئەستووری مۆرتەر (سم)",steelTitle: "ژمێرکەری شیش", diameter: "تیرە (مم)", numberOfBars: "ژمارەی شیشەکان",barsLabel: "شیشەکان", memberQuantity: "ژمارەی ئەندامەکان (هەمان قەبارە)", lapSplicesAdvanced: "تێهەڵکێشی شیشەکان (بۆ شیشە درێژەکان)", perMember: "بۆ هەر ئەندامێک", helpBtn: "یارمەتی", presetBtn: "بەهای باوەڕپێکراوەکان پڕبکەرەوە", presetFilled: "✓ پڕکرایەوە!", stepperDecrease: "کەمکردنەوە", stepperIncrease: "زیادکردن", calculatorsNav: "ژمێرکەرەکان", sanityIntro: "ئەم بەهایانە بپشکنە:", sanityUnusual: "ئاسایی نییە — تکایە بپشکنە", hintSpacing: "دووری نێوان دو شیشەوە — لە ناوەندی یەکێکەوە بۆ ناوەندی ئەوی تر.", hintDiameter: "ئەستووری یەک شیشە.", hintCalcMode: "بەپێی مەودا ژمارەی شیشەکان لە دوورییەوە دێت. بەپێی ژمارە: ژمارەی تۆ دەنووسیت.", hintCover: "کۆنکریت نێوان شیش و ڕووی دەرەوەوە — شیشەکە دەپارێزێت. 20–50 مم ئاساییە بەپێی ئەندامەکە.", hintStirrupSpacing: "دووری نێوان دو ئەتارییەوە.", hintStirrupDiameter: "ئەستووری ئەتارییەکە. Ø8 ئاساییە.", hintBarLength: "درێژی یەک شیش وەک لە دووکان دەفرۆشرێت — زۆرجار 12 م. بۆ ژمارەی شیشەکانی کڕین.", hintLapFactor: "شیشە درێژەکان لەگەڵ یەکتر دەکێشرێنەوە. 50d یعنی کێشانەوە 50 × تیرەی شیشە.", hintMemberQty: "ژمارەی ئەندامەکانی هەمان جۆر — وەک 5 بناغەی هەمان.",hintTruck: "ئەوەی یەک بارھەڵگر دەگرێت بە م³.", hintSwell: "خاکی هەڵکەندراو گەورەتر دەبێت. 20% بنەڕەتییە لێرە؛ 25–30%یش ئاساییە.", hintMortar: "ئەستووری هێلی مۆرتەر نێوان بلۆک/خشتەکان.", hintDryFactor: "مۆرتەری وشک کەم دەبێت کاتێ ئاو زیاد دەکرێت. 1.33 ئاساییە.", hintMixRatio: "چەند خۆڵ بە هەر بەشێکی چیمەنتۆ دەچێت. 1:3 تا 1:6 بۆ مۆرتەر ئاساییە.", hintCementDensity: "کێشی م³ چیمەنتۆی سست. 1440 کگم/م³ ئاساییە.", hintNumberOfBars: "ژمارەی شیشە بڕدراوەکان لەم ئاڕاستەیە.", intro1Title: "پێوانە بکە", intro1Body: "ئەوەی دەتەوێت بیناسازی بکەیت پێوانە بکە — درێژی، پانی و بەرزی، بە مەتر.", intro2Title: "بنووسە", intro2Body: "ماددەکە هەڵبژێرە و ژمارەکانت بنووسە. دوودڵیت؟ ؟ دابگرە.", intro3Title: "کڕین", intro3Body: "«ژمێر بکە» دابگرە. ژمارە گەورەکە ئەوەی پێویستە؛ «ئەوەی دەیکڕیت» لیستی کڕینەکەتە. پاشەکەوتی بکە، چاپی بکە یان هاوبەشی بکە.", introNext: "دواتر", introStart: "دەستپێبکە", barSchedule: "لیستی شیشەکان و بڕینەکان", schedMark: "نیشانە", schedDia: "تیرە", schedShape: "شێوە", schedBars: "ژمارەی شیشەکان", schedCutLen: "درێژی بڕین (م)", schedTotalLen: "درێژی گشتی (م)", schedWeight: "کێشی ساف (کگم)", shapeStraight: "ڕاست", shapeRing: "ئەتاری داخراو", shrinkWord: "کەمبوون", soilExport: "خاکی زیادە بۆ دەرکردن", soilImport: "ماددەی پڕکردنەوە بۆ هێنان", schedNote: "لیستی بڕینە بۆ یەک ئەندام ({n} ئەندام لە کۆدا) — درێژی ساف پێش زەواڵ. لیستی داواکردن زەواڵی تێدایە.", lapScheduleNote: "درێژیی بڕین تێهەڵکێش لەخۆناگرێت؛ کۆی گشتی درێژیی تێهەڵکێشە زیادکراوەکان لەخۆدەگرێت.",        orderBarsNote: "دووکانەکان شیشەکان بە شیشە بازرگانییەکان دەفرۆشن — ژمارەکانی سەرەوە ژمارەی شیشە کڕینەکەن.", hintGlue: "چەسپی چینی تەنک بۆ بلۆکی تەرمەستۆن و AAC، بە ئەستووری ٢–٣ مم. نزیکەی ٤ کگم بۆ هەر م² لە دیوار.",glueJointLabel: "جۆری هێل", glueMortar: "مۆرتەری چیمەنتی (دەستکرد)", glueThinBed: "چەسپی چینی تەنک", glueRate: "چەسپ بۆ هەر م² لە دیوار (کگم)", glueBag: "قەبارەی کیسەی چەسپ (کگم)", glueCost: "نرخی هەر کیسەی چەسپ", glueAdhesive: "چەسپ (مادەی چەسپێندن)", thermoBlock20: "بلۆکی تەرمەستۆنی بەتاڵ (٦٠×٢٠×٢٠ سم)", thermoBlock15: "بلۆکی تەرمەستۆنی بەتاڵ (٦٠×٢٠×١٥ سم)", aacBlock20: "بلۆکی ئۆتۆکلاڤ AAC (٦٠×٢٠×٢٠ سم)", aacBlock15: "بلۆکی ئۆتۆکلاڤ AAC (٦٠×٢٠×١٥ سم)", gradeOptC15: "C15 · صبة نظافة (1:3:6)", gradeOptC20: "C20 · کۆنکریتی ئاسایی (1:2:4)", gradeOptC25: "C25–C30 · بەهێزی بەرز (1:1.5:3)", gradeNoteC15: "تێکەڵەی لاواز بۆ صبة نظافة و پڕکردنەوە — بۆ کاری هەڵگر نییە.", gradeNoteC20: "کۆنکریتی ئاسایی بۆ بناغە و دیوار و تەختە. نزیکەی ٣٠٠–٣٥٠ کگم چیمەنت بۆ هەر م³.", gradeNoteC25: "بەهێزی بەرز بۆ ستوون و جسر و تەختە. نزیکەی ٣٧٥–٤٠٠ کگم چیمەنت بۆ هەر م³.",quoteBtn: "پوختە", quoteTitle: "پوختەی مادە", quoteDateLabel: "بەروار", quoteProject: "ناوی پڕۆژە", quoteClient: "ناوی کڕیار", quoteContractor: "ناوی بەڵێندەر / ئەندازیار", quoteContact: "پەیوەندی", contactInstagramLabel: "ناوی ئینستاگرام", contactInstagramPlaceholder: "@your.name", contactInstagramOpen: "بکەرەوە", contactInstagramHint: "ئەم ناوە لە خوارەوەی ئەو بەڵگانەی هاوبەشی دەکەیت دەنووسرێت (پوختە، PDF، واتساپ).", quoteNotesLabel: "تێبینی", quoteItemCol: "دانە", quoteQtyCol: "بڕ", quotePriceCol: "نرخی یەکە", quoteAmountCol: "بڕی پارە", quoteTotalLabel: "کۆی گشتی", quoteSignContractor: "واژووی بەڵێندەر", quoteSignClient: "واژووی کڕیار", quoteCloseBtn: "داخستن", quotePriceHint: "نرخی یەکەی ڕێککەوتوو بنووسە بۆ هەر دانەیەک — بڕەکان و کۆی گشتی بە شێوەی خۆکار پڕ دەبنەوە.", quoteNoItems: "سەرەتا ژمێر بکە، پاشان پوختەکە بکەرەوە.", quoteWhatsappBtn: "ناردن بە واتساب", quoteWhatsappDone: "پەیامەکە کۆپی کرا ✓", quotePrintBtn: "چاپ", valueCol: "بەها", generatedByLine: "دروستکراوە لەلایەن {app} · {date}", bagsWord: "کیسە", piecesWord: "دانە", pcUnitOne: "دانە", bagUnitOne: "کیسە", barUnitOne: "شیشە", glueJointNote: "هێلی چەسپ: 3 مم (تەنک)", trailWallLeaves: "چینەکان لە دیواردا", wallGapNote: "{v} سم لە ئەستووریی دیوارەکە بە قەبارەی هەڵبژێردراو نەگیراوەتەوە — پێوانەکان بپشکنە (لە بڕەکانی مادەدا نییە).", exportTitle: "هەناردەکردن", exportOpenBtn: "هاوبەشکردن / هەناردە", exportWhatLabel: "چی هەناردە بکەم", exportHowLabel: "چۆنیەتی ناردن", docCalc: "ئەم ژمێرکردنە", docList: "لیستی کڕین", docSummary: "پوختە (بە نرخ)", docProject: "پڕۆژە بە تەواوی", typeSave: "پاشەکەوتکردن لە مێژوو", typePdf: "PDF", typeCsv: "CSV", typePrint: "چاپکردن", typeWhats: "واتساب", typeCopy: "کۆپی",
                     earthworkTitle: "ژمێرکەری کاری زەوی", resultEarthwork: "ئەنجامی خەمڵاندنی کاری زەوی", excavationVolume: "کۆی گشتی قەبارەی هەڵکەندن", numberOfWalls: "ژمارەی ئەندامەکان (هەمان قەبارە)",
                     resultConcrete: "ئەنجامی خەمڵاندنی کۆنکریت", totalVolume: "کۆی گشتی قەبارە", cementBags: "کیسەکانی چیمەنتۆ", sand: "خۆڵ", aggregate: "چەو", cementCost: "تێچووی چیمەنتۆ", sandCost: "تێچووی خۆڵ", aggregateCost: "تێچووی چەو", totalCost: "کۆی گشتی (خەمڵێنراو)", formworkArea: "ڕووبەری قاڵب", formworkCostBreakdown: "تێچووی قاڵب", slabFormwork: "قاڵبی لێواری تەختە", columnFormwork: "قاڵبی لایەکانی ستوون", beamFormwork: "قاڵبی لایەکان و بنی جسر",
-                    resultBlocks: "ئەنجامی خەمڵاندنی بلۆک", totalBlocks: "بلۆکی پێویست", blockCost: "تێچووی بلۆک",resultBricks: "ئەنجامی خەمڵاندنی خشت", totalBricks: "خشتی پێویست", brickCost: "تێچووی خشت", resultSteel: "ئەنجامی خەمڵاندنی شیش", totalWeight: "کێشی گشتی", clearHistory: "سڕینەوەی مێژوو", csvBtn: "CSV", pdfBtn: "PDF", withWastage: "بە زەواڵ",netWord: "ساف", wasteWord: "زەواڵ", orderedWord: "داواکراو", pcsPerM2: "دانە/م²", formworkWord: "قاڵب", trailInputs: "تێخستنەکان", trailElements: "ئەندام", trailTotalVolumeWord: "قەبارەی گشتی", trailWetVolume: "قەبارەی تەڕ", trailDryVolume: "قەبارەی وشک", trailDryFactorNote: "فاکتەری قەبارەی وشک", trailCementBeforeWaste: "چیمەنتۆی پێویست پێش زەواڵ", trailCementWasteAllowance: "هامشی زەواڵی چیمەنتۆ", trailOrderQuantity: "بڕی داواکراو", trailBagsOrdered: "{n} × {kg} کگ کیسە = {w} کگ داواکراو", trailMaterialLine: "{name}: {a} {u} پێش زەواڵ + {b} {u} هامش = {c} {u} داواکراو", trailPrice: "نرخ", trailBeforeWaste: "پێش زەواڵ", trailNetToBatch: "{a} م³ ساف → {b} م³ بۆ تێکەڵکردن (زەواڵ {c} م³)", trailCementOrdered: "{a} کگ پێویست → {b} × {kg} کگ = {c} کگ داواکراو (زیادە {d} کگ لە خڕکردنەوەی کیسە تەواوەکان)", trailWaterPerKg: "≈{v} لتر ({r} لتر بۆ هەر کگ چیمەنتۆ)", trailModeWord: "دۆخ", trailGrossVolume: "قەبارەی سەرجەم", trailSwell: "ئاوسان", trailTruckCapacity: "قەبارەی بارهەڵگر", trailEarthNote: "تەنها خەمڵاندنی لاکێشەییە؛ لێژاییەکان، شوێنی کار، پڕکردنەوە، کۆمپاکتکردن و سنوورەکانی بار هەژمار نەکراون.", mixModeNominal: "ڕێژەی ناودار", mixBasisLabel: "بنەمای تێکەڵەی کۆنکریت", mixModeCustom: "ڕێژەی ناوداری تایبەت", customProduct: "کەرەستەی تایبەتی شوێنی کار", installApp: "ئەپ دامەزرێنە", calculationDetails: "وردەکارییەکانی ژمێرکردن", backStep: "گەڕانەوە", numWindows: "ژمارەی پەنجەرەکان", numDoors: "ژمارەی دەرگاکان", totalOpeningVolume: "کۆی گشتی قەبارەی کراوەکان", totalWallVolume: "کۆی گشتی قەبارەی دیوار", byTotalVolume: "بەپێی کۆی گشتی قەبارە", totalWallVolumeInput: "کۆی گشتی قەبارەی دیوار (م³)", totalVolumeInput: "کۆی گشتی قەبارەی کۆنکریت (م³)",includeMortar: "بەکارهێنانی ئەستووری مۆرتەر لە ژمێرکردندا", includeMortarBricks: "بەکارهێنانی ئەستووری مۆرتەر لە ژمێرکردندا", mortarVolume: "قەبارەی مۆرتەر",cementWeight: "کێشی چیمەنتۆ",selectElement: "جۆری ئەندام", selectOption: "ئەندامێک هەڵبژێرە…", footing: "بناغە", slab: "تەختە", beam: "جسر", column: "ستوون", footingLength: "درێژی بناغە (م)", footingWidth: "پانی بناغە (م)", slabLength: "درێژی تەختە (م)", slabWidth: "پانی تەختە (م)", slabLayers: "چینەکانی شیش", spacing: "مەودا (مم)", beamLength: "درێژی جسر (م)", columnHeight: "بەرزی ستوون (م)", totalLength: "کۆی گشتی درێژی شیش",lengthwiseBars: "شیشە تەریبەکان لەگەڵ درێژی", widthwiseBars: "شیشە تەریبەکان لەگەڵ پانی", bySpacing: "بەپێی مەودا", byNumberOfBars: "بەپێی ژمارەی شیشەکان", includeStirrups: "لەخۆگرتنی ژمێرکردنی ئەتاری", mainBars: "شیشە سەرەکییەکان", beamWidthDim: "پانی جسر (مم)", beamDepthDim: "قووڵی جسر (مم)", concreteCover: "بەرگی کۆنکریتی (مم)", stirrupSpacing: "مەودای ئەتاری (مم)", stirrupDiameter: "تیرەی ئەتاری (مم)", columnWidthDim: "پانی ستوون (مم)", columnDepthDim: "قووڵی ستوون (مم)", mainBarDetails: "وردەکاری شیشە سەرەکییەکان", stirrupDetails: "وردەکاری ئەتارییەکان", summary: "پوختە",standardBarLength: "درێژی شیشی دووکان (م)", lapSpliceFactor: "فاکتەری تێهەڵکێش (بۆ نموونە، ٥٠d)", totalLapLengthAdded: "کۆی گشتی درێژی زیادکراوی تێهەڵکێش", totalNumberOfSplices: "کۆی گشتی ژمارەی تێهەڵکێشەکان",
-sessionResults: "ئەنجامەکانی ئەم دانیشتنە", clearTable: "سڕینەوەی خشتە", confirmClearTable: "هەموو ڕیزەکانی ئەم خشتەیە بسڕدرێنەوە؟", confirmReset: "هەموو خانەکانی ئەم ئامرازە بسڕدرێنەوە؟", grandTotalBtn: "کۆی گشتیی پڕۆژە", grandTotalTitle: "بەرنامەی کڕینی یەکگرتوو", grandTotalHint: "چیمەنتۆ، خۆڵ، چەو، شیش، بلۆک، خشت، چەسپ، قاڵب و کاری زەوی هەر ئامرازێک لەم دانیشتنەیەدا کۆدەکاتەوە.", grandTotalEmpty: "هیچ ژمێرکردنێک لەم دانیشتنەیەدا نییە — سەرەتا لە هەر ئامرازێکدا ژمێر بکە.", gtPerDiameter: "شیش بەپێی تیرە", gtSourceNote: "لە خشتەکانی دانیشتنی ئێستای هەر پێنج ئامرازەکەوە کۆکراوەتەوە.", shareBtn: "هاوبەشکردن / کۆپی", newProjectTitle: "پڕۆژەیەکی نوێ", newProjectHint: "هەموو ڕیزەکانی پێنج خشتەی دانیشتنەکە دەسڕێتەوە تا کاری داهاتوو پاک دەستپێبکات.",  confirmNewProject: "هەموو ڕیزەکانی دانیشتنەکە بسڕدرێنەوە و پڕۆژەیەکی نوێ دەستپێبکات؟", updateToast: "وەشانێکی نوێ ئامادەیە", updateReload: "نوێکردنەوە", excavationMode: "هەڵکەندن (ئاوسان)", backfillMode: "پڕکردنەوە (کۆمپاکتکردن)", compactionFactorLabel: "ڕێژەی کەمبوونی کۆمپاکتکردن (%)", compactedVolume: "قەبارەی کۆمپاکتکراوی پێویست", looseOrder: "ماددەی شلی پێویست بۆ کڕین", hintCompaction: "چەند خاکی شل کەمدەبێت کاتی کۆمپاکتکردن. 10–20% ئاساییە.",tableHeaderDims: "پێوانەکان", tableHeaderCement: "چیمەنتۆ", tableHeaderSand: "خۆڵ", tableHeaderAggregate: "چەو", tableHeaderCost: "تێچوو", tableHeaderBlocks: "بلۆک", tableHeaderBricks: "خشت", tableHeaderElement: "ئەندام", tableHeaderWeight: "کێش", tableHeaderQty: "بڕ", tableHeaderVolume: "قەبارە", tableHeaderVolumeDim: "قەبارە / پێوانەکان", tableHeaderTotalVolume: "کۆی گشتی قەبارە", cumulativeTotal: "کۆی گشتی کۆکراوە", saveToHistoryTitle: "پاشەکەوتکردن لە مێژوو", exportCsvTitle: "هەناردەکردن بۆ CSV", exportPdfTitle: "هەناردەکردن بۆ PDF",loadTitle: "بارکردن", deleteTitle: "سڕینەوە", swipeHint: "خشتەکە ڕابکێشە بۆ بینینی زیاتر", step1Dimensions: "پێوانەکان و بڕ", step1WallDims: "پێوانەکانی دیوار", step1WallVolume: "قەبارەی دیوار", pricesTitle: "نرخی ماددە ناوخۆییەکان", pricesHint: "لێرە نرخەکانت بنووسە — هەموو ژمێرکەرەکان خانە نرخەکان بە هەمان بەها بە شێوەی خۆکار پڕ دەکەنەوە.", priceCementBag: "چیمەنتۆ (بۆ هەر کیسە)", priceSand: "خۆڵ (بۆ هەر م³)", priceAggregate: "چەو (بۆ هەر م³)", priceRebar: "شیش (بۆ هەر کگ)", priceBlock: "بلۆک (بۆ هەر پارچە)", priceBrick: "خشت (بۆ هەر پارچە)", priceGlue: "چەسپ (بۆ هەر کیسە)", priceFormwork: "قاڵب (بۆ هەر م²)", step2Mix: "تایبەتمەندییەکانی تێکەڵە", step2Material: "تایبەتمەندییەکانی مادە",step1General: "ڕێکخستنە گشتییەکان", step2Details: "وردەکارییەکانی ئەندام", step1Excavation: "وردەکارییەکانی هەڵکەندن", step2Haulage: "بارھەڵگر و خاک", selectDiameter: "تیرە هەڵبژێرە", truckLoads: "بارەکانی بارھەڵگر", truckCapacityLabel: "قەبارەی بارھەڵگر (م³)", menuLabel: "مێنو", menuTitle: "مێنو", menuClose: "داخستن", offlineReady: "ئامادەیە بۆ کارکردن لە دەرەوەی ئینتەرنێت", advancedDirectM3: "ڕاستەوخۆ م³", hintAdvancedVolume: "پێوانەکانی دیوار تێپەڕێنە و کۆی گشتی بڕی دیوار ڕاستەوخۆ بنووسە — تەنها ئەگەر ئەوەت دەزانیت.", soilTypeLabel: "جۆری خاک", soilCustom: "ڕێژەی دڵخواز %", soilSandy: "خاکی لمی · +12%", soilCommon: "خاکی ئاسایی / چەو · +20%", soilClay: "گڵی چڕ · +30%", soilRock: "بەردی تەقێنراو · +50%", downloadPdf: "داگرتنی PDF", hintCalcModeConcrete: "پێوانەکانی ئەندامەکە بەکاربهێنە، یان بگۆڕە بۆ کۆی گشتی قەبارە ئەگەر ئەوەت دەزانیت.", customRatioPlaceholder: "ڕێژەی دڵخواز: چیمەنتۆ:خۆڵ:چەو", customLenPlaceholder: "درێژی (سم)", customThickPlaceholder: "ئەستووری (سم)", customHeightPlaceholder: "بەرزی (سم)", swellPlaceholder: "لم ~12، چەو ~15، گڵ ~30، بەرد ~50", swellPlaceholderBackfill: "لم ~10، ژێربنە ~15، خاک ~20", earthworkModeLabel: "دۆخی کاری زەوی", homeScreenLabel: "ژمێرکەرێک هەڵبژێرە", errWastage: "ڕێژەی زەواڵ دەبێت لە نێوان ٠ و ٥٠ بێت.",errTotalVolumeSingle: "تکایە قەبارەیەکی گشتیی دروست بۆ تاکە ئەندامێک بنووسە.", errNumElements: "ژمارەی ئەندامەکان دەبێت ژمارەیەکی پۆزەتیڤ بێت.", errDimensions: "تکایە پێوانەی دروست بنووسە.", errBlockDims: "دڵنیابە لەوەی هەموو پێوانەکانی بلۆک ژمارەی دروستن.", errTotalVolume: "تکایە قەبارەیەکی گشتیی دروست بنووسە.", errDimsWallWidth: "تکایە پێوانەی دروست و ئەستووری دیوار بنووسە.", errOpeningExceeds: "هیچ کراوەیەک نابێت لە دیوار گەورەتر بێت و قەبارەی گشتیی کراوەکان نابێت لە قەبارەی گشتیی دیوار زیاتر بێت.", errBrickDims: "دڵنیابە لەوەی هەموو پێوانەکانی خشت ژمارەی دروستن.", errSelectElement: "تکایە سەرەتا ئەندامێکی پێکهاتەیی هەڵبژێرە.", errLapSplice: "تکایە نرخی دروست و پۆزەتیڤ بۆ ڕێکخستنەکانی تێهەڵکێش بنووسە.", errSpacingInputs: "تکایە هەموو خانەکانی مەودا بە ژمارەی دروست پڕبکەرەوە.", errNumberInputs: "تکایە هەموو خانەکانی ژمارە بە ژمارەی دروست پڕبکەرەوە.", errMainBars: "تکایە درێژی و ژمارەی شیش و تیرەی دروست بۆ شیشە سەرەکییەکان بنووسە.", errStirrups: "تکایە هەموو خانەکانی ئەتاری بە ژمارەی دروست و پۆزەتیڤ پڕبکەرەوە.", errRequiredFields: "تکایە هەموو خانە پێویستەکان بە ژمارەی دروست و پۆزەتیڤ پڕبکەرەوە.", errEarthworkDims: "تکایە پێوانەی دروست و ژمارەیەکی دروستی ئەندامەکان بنووسە.", errEarthworkTruck: "تکایە ئەوەی یەک بارھەڵگر دەگرێت بە م³ بنووسە (ژمارەیەکی پۆزەتیڤ).", errSwellRange: "ڕێژەی ئاوسانی خاک دەبێت لە نێوان ٠ و ١٠٠ بێت.", errShrinkRange: "ڕێژەی کەمبوونی کۆمپاکتکردن دەبێت لە نێوان ٠ و ٥٠ بێت.", errWallNarrowerBlock: "ئەستووریی دیوار لە ئەستووریی بلۆکی هەڵبژێردراو تەنگترە — بلۆکێکی تەنگتر یان دیوارێکی پانتر هەڵبژێرە.", errWallNarrowerBrick: "ئەستووریی دیوار لە ئەستووریی خشتی هەڵبژێردراو تەنگترە — خشتێکی تەنگتر یان دیوارێکی پانتر هەڵبژێرە.", dimPlaceholderL: "د", dimPlaceholderW: "پ", dimPlaceholderH: "ب", dimPlaceholderTD: "ئ/ت"
+                    resultBlocks: "ئەنجامی خەمڵاندنی بلۆک", totalBlocks: "بلۆکی پێویست", blockCost: "تێچووی بلۆک",resultBricks: "ئەنجامی خەمڵاندنی خشت", totalBricks: "خشتی پێویست", brickCost: "تێچووی خشت", resultSteel: "ئەنجامی خەمڵاندنی شیش", totalWeight: "کێشی گشتی", clearHistory: "سڕینەوەی مێژوو", csvBtn: "CSV", pdfBtn: "PDF", withWastage: "بە زەواڵ",netWord: "ساف", wasteWord: "زەواڵ", orderedWord: "داواکراو", pcsPerM2: "دانە/م²", formworkWord: "قاڵب", trailInputs: "تێخستنەکان", trailElements: "ئەندام", trailTotalVolumeWord: "قەبارەی گشتی", trailWetVolume: "قەبارەی تەڕ", trailDryVolume: "قەبارەی وشک", trailDryFactorNote: "فاکتەری قەبارەی وشک", trailCementBeforeWaste: "چیمەنتۆی پێویست پێش زەواڵ", trailCementWasteAllowance: "هامشی زەواڵی چیمەنتۆ", trailOrderQuantity: "بڕی داواکراو", trailBagsOrdered: "{n} × {kg} کگم کیسە = {w} کگم داواکراو", trailMaterialLine: "{name}: {a} {u} پێش زەواڵ + {b} {u} هامش = {c} {u} داواکراو", trailPrice: "نرخ", trailBeforeWaste: "پێش زەواڵ", trailNetToBatch: "{a} م³ ساف → {b} م³ بۆ تێکەڵکردن (زەواڵ {c} م³)", trailCementOrdered: "{a} کگ پێویست → {b} × {kg} کگ = {c} کگ داواکراو (زیادە {d} کگ لە خڕکردنەوەی کیسە تەواوەکان)", trailWaterPerKg: "≈{v} لتر ({r} لتر بۆ هەر کگم چیمەنتۆ)", trailModeWord: "دۆخ", trailGrossVolume: "قەبارەی سەرجەم", trailSwell: "ئاوسان", trailTruckCapacity: "قەبارەی بارهەڵگر", trailEarthNote: "تەنها خەمڵاندنی لاکێشەییە؛ لێژاییەکان، شوێنی کار، پڕکردنەوە، کۆمپاکتکردن و سنوورەکانی بار هەژمار نەکراون.", mixModeNominal: "ڕێژەی ناودار", mixBasisLabel: "بنەمای تێکەڵەی کۆنکریت", mixModeCustom: "ڕێژەی ناوداری تایبەت", customProduct: "کەرەستەی تایبەتی شوێنی کار", installApp: "ئەپ دامەزرێنە", calculationDetails: "وردەکارییەکانی ژمێرکردن", backStep: "گەڕانەوە", numWindows: "ژمارەی پەنجەرەکان", numDoors: "ژمارەی دەرگاکان", totalOpeningVolume: "کۆی گشتی قەبارەی کراوەکان", totalWallVolume: "کۆی گشتی قەبارەی دیوار", byTotalVolume: "بەپێی کۆی گشتی قەبارە", totalWallVolumeInput: "کۆی گشتی قەبارەی دیوار (م³)", totalVolumeInput: "کۆی گشتی قەبارەی کۆنکریت (م³)",includeMortar: "بەکارهێنانی ئەستووری مۆرتەر لە ژمێرکردندا", includeMortarBricks: "بەکارهێنانی ئەستووری مۆرتەر لە ژمێرکردندا", mortarVolume: "قەبارەی مۆرتەر",cementWeight: "کێشی چیمەنتۆ",selectElement: "جۆری ئەندام", selectOption: "ئەندامێک هەڵبژێرە…", footing: "بناغە", slab: "تەختە", beam: "جسر", column: "ستوون", footingLength: "درێژی بناغە (م)", footingWidth: "پانی بناغە (م)", slabLength: "درێژی تەختە (م)", slabWidth: "پانی تەختە (م)", slabLayers: "چینەکانی شیش", spacing: "مەودا (مم)", beamLength: "درێژی جسر (م)", columnHeight: "بەرزی ستوون (م)", totalLength: "کۆی گشتی درێژی شیش",lengthwiseBars: "شیشە تەریبەکان لەگەڵ درێژی", widthwiseBars: "شیشە تەریبەکان لەگەڵ پانی", sameBarsBoth: "هەمان شیشەکان بۆ هەردوو ئاراستە", bySpacing: "بەپێی مەودا", byNumberOfBars: "بەپێی ژمارەی شیشەکان", includeStirrups: "لەخۆگرتنی ژمێرکردنی ئەتاری", mainBars: "شیشە سەرەکییەکان", beamWidthDim: "پانی جسر (مم)", beamDepthDim: "قووڵی جسر (مم)", concreteCover: "بەرگی کۆنکریتی (مم)", stirrupSpacing: "مەودای ئەتاری (مم)", stirrupDiameter: "تیرەی ئەتاری (مم)", columnWidthDim: "پانی ستوون (مم)", columnDepthDim: "قووڵی ستوون (مم)", mainBarDetails: "وردەکاری شیشە سەرەکییەکان", stirrupDetails: "وردەکاری ئەتارییەکان", summary: "پوختە",standardBarLength: "درێژی شیشی دووکان (م)", lapSpliceFactor: "فاکتەری تێهەڵکێش (بۆ نموونە، ٥٠d)", totalLapLengthAdded: "کۆی گشتی درێژی زیادکراوی تێهەڵکێش", totalNumberOfSplices: "کۆی گشتی ژمارەی تێهەڵکێشەکان",
+sessionResults: "ئەنجامەکانی ئەم دانیشتنە", clearTable: "سڕینەوەی خشتە", confirmClearTable: "هەموو ڕیزەکانی ئەم خشتەیە بسڕدرێنەوە؟", confirmReset: "هەموو خانەکانی ئەم ئامرازە بسڕدرێنەوە؟", grandTotalBtn: "کۆی گشتیی پڕۆژە", grandTotalTitle: "بەرنامەی کڕینی یەکگرتوو", grandTotalHint: "چیمەنتۆ، خۆڵ، چەو، شیش، بلۆک، خشت، چەسپ، قاڵب و کاری زەوی هەر ئامرازێک لەم دانیشتنەیەدا کۆدەکاتەوە.", grandTotalEmpty: "هیچ ژمێرکردنێک لەم دانیشتنەیەدا نییە — سەرەتا لە هەر ئامرازێکدا ژمێر بکە.", gtPerDiameter: "شیش بەپێی تیرە", gtSourceNote: "لە خشتەکانی دانیشتنی ئێستای هەر پێنج ئامرازەکەوە کۆکراوەتەوە.", shareBtn: "هاوبەشکردن / کۆپی", newProjectTitle: "پڕۆژەیەکی نوێ", newProjectHint: "هەموو ڕیزەکانی پێنج خشتەی دانیشتنەکە دەسڕێتەوە تا کاری داهاتوو پاک دەستپێبکات.",  confirmNewProject: "هەموو ڕیزەکانی دانیشتنەکە بسڕدرێنەوە و پڕۆژەیەکی نوێ دەستپێبکات؟", updateToast: "وەشانێکی نوێ ئامادەیە", updateReload: "نوێکردنەوە", excavationMode: "هەڵکەندن (ئاوسان)", backfillMode: "پڕکردنەوە (کۆمپاکتکردن)", compactionFactorLabel: "ڕێژەی کەمبوونی کۆمپاکتکردن (%)", compactedVolume: "قەبارەی کۆمپاکتکراوی پێویست", looseOrder: "ماددەی شلی پێویست بۆ کڕین", hintCompaction: "چەند خاکی شل کەمدەبێت کاتی کۆمپاکتکردن. 10–20% ئاساییە.",tableHeaderDims: "پێوانەکان", tableHeaderCement: "چیمەنتۆ", tableHeaderSand: "خۆڵ", tableHeaderAggregate: "چەو", tableHeaderCost: "تێچوو", tableHeaderBlocks: "بلۆک", tableHeaderBricks: "خشت", tableHeaderElement: "ئەندام", tableHeaderWeight: "کێش", tableHeaderQty: "بڕ", tableHeaderVolume: "قەبارە", tableHeaderVolumeDim: "قەبارە / پێوانەکان", tableHeaderTotalVolume: "کۆی گشتی قەبارە", cumulativeTotal: "کۆی گشتی کۆکراوە", saveToHistoryTitle: "پاشەکەوتکردن لە مێژوو", exportCsvTitle: "هەناردەکردن بۆ CSV", exportPdfTitle: "هەناردەکردن بۆ PDF",loadTitle: "بارکردن", deleteTitle: "سڕینەوە", swipeHint: "خشتەکە ڕابکێشە بۆ بینینی زیاتر", step1Dimensions: "پێوانەکان و بڕ", step1WallDims: "پێوانەکانی دیوار", step1WallVolume: "قەبارەی دیوار", pricesTitle: "نرخی ماددە ناوخۆییەکان", pricesHint: "لێرە نرخەکانت بنووسە — هەموو ژمێرکەرەکان خانە نرخەکان بە هەمان بەها بە شێوەی خۆکار پڕ دەکەنەوە.", priceCementBag: "چیمەنتۆ (بۆ هەر کیسە)", priceSand: "خۆڵ (بۆ هەر م³)", priceAggregate: "چەو (بۆ هەر م³)", priceRebar: "شیش (بۆ هەر کگم)", priceBlock: "بلۆک (بۆ هەر پارچە)", priceBrick: "خشت (بۆ هەر پارچە)", priceGlue: "چەسپ (بۆ هەر کیسە)", priceFormwork: "قاڵب (بۆ هەر م²)", step2Mix: "تایبەتمەندییەکانی تێکەڵە", step2Material: "تایبەتمەندییەکانی مادە",step1General: "ڕێکخستنە گشتییەکان", step2Details: "وردەکارییەکانی ئەندام", step1Excavation: "وردەکارییەکانی هەڵکەندن", step2Haulage: "بارھەڵگر و خاک", selectDiameter: "تیرە هەڵبژێرە", truckLoads: "بارەکانی بارھەڵگر", truckCapacityLabel: "قەبارەی بارھەڵگر (م³)", menuLabel: "مێنو", menuTitle: "مێنو", menuClose: "داخستن", offlineReady: "ئامادەیە بۆ کارکردن لە دەرەوەی ئینتەرنێت", advancedDirectM3: "ڕاستەوخۆ م³", hintAdvancedVolume: "پێوانەکانی دیوار تێپەڕێنە و کۆی گشتی بڕی دیوار ڕاستەوخۆ بنووسە — تەنها ئەگەر ئەوەت دەزانیت.", soilTypeLabel: "جۆری خاک", soilCustom: "ڕێژەی دڵخواز %", soilSandy: "خاکی لمی · +12%", soilCommon: "خاکی ئاسایی / چەو · +20%", soilClay: "گڵی چڕ · +30%", soilRock: "بەردی تەقێنراو · +50%", downloadPdf: "داگرتنی PDF", hintCalcModeConcrete: "پێوانەکانی ئەندامەکە بەکاربهێنە، یان بگۆڕە بۆ کۆی گشتی قەبارە ئەگەر ئەوەت دەزانیت.", customRatioPlaceholder: "ڕێژەی دڵخواز: چیمەنتۆ:خۆڵ:چەو", customLenPlaceholder: "درێژی (سم)", customThickPlaceholder: "ئەستووری (سم)", customHeightPlaceholder: "بەرزی (سم)", swellPlaceholder: "لم ~12، چەو ~15، گڵ ~30، بەرد ~50", swellPlaceholderBackfill: "لم ~10، ژێربنە ~15، خاک ~20", earthworkModeLabel: "دۆخی کاری زەوی", homeScreenLabel: "ژمێرکەرێک هەڵبژێرە", errWastage: "ڕێژەی زەواڵ دەبێت لە نێوان ٠ و ٥٠ بێت.",errTotalVolumeSingle: "تکایە قەبارەیەکی گشتیی دروست بۆ تاکە ئەندامێک بنووسە.", errNumElements: "ژمارەی ئەندامەکان دەبێت ژمارەیەکی پۆزەتیڤ بێت.", errDimensions: "تکایە پێوانەی دروست بنووسە.", errBlockDims: "دڵنیابە لەوەی هەموو پێوانەکانی بلۆک ژمارەی دروستن.", errTotalVolume: "تکایە قەبارەیەکی گشتیی دروست بنووسە.", errDimsWallWidth: "تکایە پێوانەی دروست و ئەستووری دیوار بنووسە.", errOpeningExceeds: "هیچ کراوەیەک نابێت لە دیوار گەورەتر بێت و قەبارەی گشتیی کراوەکان نابێت لە قەبارەی گشتیی دیوار زیاتر بێت.", errBrickDims: "دڵنیابە لەوەی هەموو پێوانەکانی خشت ژمارەی دروستن.", errSelectElement: "تکایە سەرەتا ئەندامێکی پێکهاتەیی هەڵبژێرە.", errLapSplice: "تکایە نرخی دروست و پۆزەتیڤ بۆ ڕێکخستنەکانی تێهەڵکێش بنووسە.", errSpacingInputs: "تکایە هەموو خانەکانی مەودا بە ژمارەی دروست پڕبکەرەوە.", errNumberInputs: "تکایە هەموو خانەکانی ژمارە بە ژمارەی دروست پڕبکەرەوە.", errMainBars: "تکایە درێژی و ژمارەی شیش و تیرەی دروست بۆ شیشە سەرەکییەکان بنووسە.", errStirrups: "تکایە هەموو خانەکانی ئەتاری بە ژمارەی دروست و پۆزەتیڤ پڕبکەرەوە.", errRequiredFields: "تکایە هەموو خانە پێویستەکان بە ژمارەی دروست و پۆزەتیڤ پڕبکەرەوە.", errEarthworkDims: "تکایە پێوانەی دروست و ژمارەیەکی دروستی ئەندامەکان بنووسە.", errEarthworkTruck: "تکایە ئەوەی یەک بارھەڵگر دەگرێت بە م³ بنووسە (ژمارەیەکی پۆزەتیڤ).", errSwellRange: "ڕێژەی ئاوسانی خاک دەبێت لە نێوان ٠ و ١٠٠ بێت.", errShrinkRange: "ڕێژەی کەمبوونی کۆمپاکتکردن دەبێت لە نێوان ٠ و ٥٠ بێت.", errWallNarrowerBlock: "ئەستووریی دیوار لە ئەستووریی بلۆکی هەڵبژێردراو تەنگترە — بلۆکێکی تەنگتر یان دیوارێکی پانتر هەڵبژێرە.", errWallNarrowerBrick: "ئەستووریی دیوار لە ئەستووریی خشتی هەڵبژێردراو تەنگترە — خشتێکی تەنگتر یان دیوارێکی پانتر هەڵبژێرە.", dimPlaceholderL: "د", dimPlaceholderW: "پ", dimPlaceholderH: "ب", dimPlaceholderTD: "ئ/ق"
                 },
                 ar: {
                     introGuide: "دليل الترحيب",
                     cementBagSize:'حجم كيس الإسمنت', bag25:'٢٥ كجم', bag40:'٤٠ كجم', bag50:'٥٠ كجم', slabSupport:'نوع دعم البلاطة', groundSupported:'بلاطة على الأرض (بدون قالب سفلي)', suspendedSlab:'بلاطة معلقة (مع قالب سفلي)',
-                    resetFormLabel: "إعادة تعيين النموذج", themeToggleLabel: "الوضع الداكن", closeLabel: "إغلاق", languageLabel: "اللغة", swellFactorLabel: "معامل انتفاخ التربة (%)", looseVolume: "الحجم المنفوش (للنقل)", soffitFormwork: "قالب السطح السفلي (للبلاطات المعلقة فقط)", appTitle: "مُقدّر المواد الإنشائية",workspaceSettings: "إعدادات المشروع", workspaceHistory: "الحسابات الأخيرة", mobileGuide: "تنقّل بين الخطوات، ثم اضغط حساب.", globalSettings: "الإعدادات العامة", calcHistory: "سجل الحسابات", noHistory: "لا توجد حسابات سابقة بعد",
+                    resetFormLabel: "إعادة تعيين النموذج", themeToggleLabel: "الوضع الداكن", closeLabel: "إغلاق", languageLabel: "اللغة", swellFactorLabel: "معامل انتفاخ التربة (%)", looseVolume: "الحجم المنفوش (للنقل)", soffitFormwork: "قالب السطح السفلي (للبلاطات المعلقة فقط)", appTitle: "مُقدّر المواد الإنشائية",workspaceSettings: "إعدادات المشروع", workspaceHistory: "الحسابات الأخيرة", mobileGuide: "املأ النموذج، ثم اضغط حساب في الأسفل.", globalSettings: "الإعدادات العامة", calcHistory: "سجل الحسابات", noHistory: "لا توجد حسابات سابقة بعد",
                     wastageLabel: "نسبة الهدر العامة للمواد (%)", currencySymbol: "العملة", customCurrencyLabel: "عملة مخصصة",saveBtn: "حفظ",appDesigner: "تصميم المهندس ريزان صالح نوري",
-                    stepOf: "خطوة", nextStep: "التالي", reviewStep: "مراجعة وحساب",homeBack: "كل الأدوات", homeTip: "النتائج تقديرية. حدد نسبة الهدر في إعدادات المشروع قبل البدء.", homeConcreteDesc: "البلاطات والأساسات والجسور والأعمدة", homeBlocksDesc: "جدران البلوك الإسمنتي بالمساحة أو الحجم", homeBricksDesc: "جدران الطابوق مع المونة والفتحات", homeSteelDesc: "أوزان حديد التسليح والأطوال وعدد القضبان حسب العنصر", homeEarthworkDesc: "الحفر والردم وحمولات الشاحنات",tabConcrete: "الخرسانة", tabBlocks: "البلوك", tabBricks: "الطابوق", tabSteel: "الحديد", tabEarthwork: "أعمال الحفر", errorTitle: "خطأ:", calculateBtn: "احسب", resetBtn: "إعادة ضبط", deductOpenings: "إدارة الفتحات",concreteTitle: "حاسبة الخرسانة", appType: "نوع العنصر الخرساني", mixRatio: "إسمنت : رمل : حصى، حسب الحجم", slabOption: "بلاطة / أساس", columnOption: "عمود", beamOption: "جسر", dryVolumeFactor: "معامل الحجم الجاف", advancedSettings: "إعدادات متقدمة", partialSubtotal: "المجموع الفرعي (جزئي)", byAreaToggle: "حسب المساحة (م²)", wallAreaGross: "مساحة الجدار الإجمالية (م²)", step1WallArea: "مساحة الجدار", columnShape: "شكل العمود", rectColumn: "مستطيل", circColumn: "دائري", columnDiameter: "قطر العمود (م)", truckCapacity: "سعة خلاطة الخرسانة الجاهزة (م³)", readyMixTrucks: "خلاطات الخرسانة الجاهزة", priceReadyMix: "خرسانة جاهزة (للم³)", readyMixOrdered: "الخرسانة الجاهزة (المطلوبة)", copiedToast: "نُسخ إلى الحافظة", naLabel: "غير متاح", costScopeNoteReady: "نطاق التكلفة: يشمل الإجمالي المعروض فقط أسعار الخرسانة الجاهزة والشدة المدخلة. ليس تكلفة البناء الكاملة.", resetSummaryPrices: "إعادة تعيين أسعار الملخص المحفوظة", contactMenuHeading: "إنستغرام / تواصل اجتماعي", introSkip: "تخطي", glueRecommendNote: "تُلصق بلوكات AAC والثيرمو باللاصق الرقيق — غيّر نوع الوصلة إلى «لاصق رقيق» بدل مونة الإسمنت.", kgUnit: "كجم", bagPriceWarn: "أُدخل سعر الإسمنت لحجم الكيس السابق وسيبقى كما هو — لا يتم تحويل الأسعار. التبديل على أي حال؟", dimPlaceholderSpan: "ط", readyMixRoundNote: "مقرّبة لأعلى إلى م³ كامل", barTooLongWarn: "بعض القضبان أطول من قضيب قياسي واحد بطول {n} م", cementDensity: "الكثافة الحجمية السائبة للإسمنت (كجم/م³)", mortarMixRatio: "نسبة خلط المونة (إسمنت:رمل)", length: "الطول (م)", width: "العرض (م)", thickness: "السماكة / العمق (م)", height: "الارتفاع / العمق (م)",numberOfElements: "عدد العناصر (نفس المقاس)",
+                    stepOf: "خطوة", nextStep: "التالي", reviewStep: "مراجعة وحساب",homeBack: "كل الأدوات", homeTip: "النتائج تقديرية. حدد نسبة الهدر والأسعار المحلية في إعدادات المشروع قبل البدء.", homeConcreteDesc: "البلاطات والأساسات والجسور والأعمدة", homeBlocksDesc: "جدران البلوك الإسمنتي بالمساحة أو الحجم", homeBricksDesc: "جدران الطابوق مع المونة والفتحات", homeSteelDesc: "أوزان حديد التسليح والأطوال وعدد القضبان حسب العنصر", homeEarthworkDesc: "الحفر والردم وحمولات الشاحنات",tabConcrete: "الخرسانة", tabBlocks: "البلوك", tabBricks: "الطابوق", tabSteel: "الحديد", tabEarthwork: "أعمال الحفر", errorTitle: "خطأ:", calculateBtn: "احسب", resetBtn: "إعادة ضبط", deductOpenings: "إدارة الفتحات",concreteTitle: "حاسبة الخرسانة", appType: "نوع العنصر الخرساني", mixRatio: "إسمنت : رمل : حصى، حسب الحجم", slabOption: "بلاطة / أساس", columnOption: "عمود", beamOption: "جسر", dryVolumeFactor: "معامل الحجم الجاف", advancedSettings: "إعدادات متقدمة", partialSubtotal: "المجموع الفرعي (جزئي)", byAreaToggle: "حسب المساحة (م²)", wallAreaGross: "مساحة الجدار الإجمالية (م²)", step1WallArea: "مساحة الجدار", columnShape: "شكل العمود", rectColumn: "مستطيل", circColumn: "دائري", columnDiameter: "قطر العمود (م)", truckCapacity: "سعة خلاطة الخرسانة الجاهزة (م³)", readyMixTrucks: "خلاطات الخرسانة الجاهزة", priceReadyMix: "خرسانة جاهزة (للم³)", readyMixOrdered: "الخرسانة الجاهزة (المطلوبة)", copiedToast: "نُسخ إلى الحافظة", naLabel: "غير متاح", costScopeNoteReady: "نطاق التكلفة: يشمل الإجمالي المعروض فقط أسعار الخرسانة الجاهزة والشدة المدخلة. ليس تكلفة البناء الكاملة.", resetSummaryPrices: "إعادة تعيين أسعار الملخص المحفوظة", contactMenuHeading: "إنستغرام / تواصل اجتماعي", introSkip: "تخطي", glueRecommendNote: "تُلصق بلوكات AAC والثيرمو باللاصق الرقيق — غيّر نوع الوصلة إلى «لاصق رقيق» بدل مونة الإسمنت.", kgUnit: "كجم", bagPriceWarn: "أُدخل سعر الإسمنت لحجم الكيس السابق وسيبقى كما هو — لا يتم تحويل الأسعار. التبديل على أي حال؟", dimPlaceholderSpan: "ط", readyMixRoundNote: "مقرّبة لأعلى إلى م³ كامل", barTooLongWarn: "بعض القضبان أطول من قضيب قياسي واحد بطول {n} م", cementDensity: "الكثافة الحجمية السائبة للإسمنت (كجم/م³)", mortarMixRatio: "نسبة خلط المونة (إسمنت:رمل)", length: "الطول (م)", width: "العرض (م)", thickness: "السماكة / العمق (م)", height: "الارتفاع / العمق (م)",numberOfElements: "عدد العناصر (نفس المقاس)",
                     blocksTitle: "حاسبة بلوك الإسمنت", calcMode: "الحساب بواسطة", byDimensions: "باستخدام أبعاد العنصر", blockType: "نوع البلوك", wallWidth: "سماكة الجدار (م)", modeDimensions: "الأبعاد", dimPlaceholderT: "س", jointNone: "بدون مونة (وصلة جافة)", openingsThicknessHintBrick: "في وضع م³ المباشر: تُخصم الفتحات × هذه السماكة. فارغ = عرض طابوقة واحدة.", currencySwitchWarn: "الأسعار المدخلة تبقى أرقامها كما هي بالعملة الجديدة — لا يتم تحويلها. التبديل على أي حال؟", concreteCustomRatio: "نسبة مخصصة", concreteDeliveryLabel: "توريد الخرسانة", concreteSiteMix: "خلط في الموقع (أكياس وركام)", concreteReadyMix: "خرسانة جاهزة (شاحنة)", includeLapSplice: "تضمين وصلات التراكب في الحساب", shareExportBtn: "مشاركة / تصدير", shareExportTitle: "شارك أو صدّر هذه النتيجة", wallLength: "طول الجدار (م)", wallHeight: "ارتفاع الجدار (م)", solidBlock20: "مصمت (٤٠×٢٠×٢٠ سم)", solidBlock15: "مصمت (٤٠×٢٠×١٥ سم)", hollowBlock: "مفرغ (٤٠×٢٠×٢٠ سم)", lightweightBlock: "خفيف الوزن (٦٠×٢٠×١٠ سم)",bricksTitle: "حاسبة الطابوق", brickType: "نوع الطابوق", standardBrick: "قياسي (٢١٥×١٠٢.٥×٦٥ مم)", engineeringBrick: "هندسي (٢١٥×١٠٢.٥×٧٣ مم)", romanBrick: "روماني (٢٩٠×٩٠×٤٠ مم)", hollowBrick: "طابوق مفرغ (٣٠×١٢×١٢ سم)", localBrick: "طابوق عراقي IQS 25 (٢٤×١١.٥×٧.٥ سم)", mortarThickness: "سماكة المونة (سم)",steelTitle: "حاسبة حديد التسليح", diameter: "القطر (مم)", numberOfBars: "عدد الأسياخ",barsLabel: "أسياخ", memberQuantity: "عدد العناصر (نفس المقاس)", lapSplicesAdvanced: "وصلات التراكب (للأسياخ الطويلة)", perMember: "لكل عنصر", helpBtn: "مساعدة", presetBtn: "ملء القيم المعتادة", presetFilled: "✓ تم الملء!", stepperDecrease: "تقليل", stepperIncrease: "زيادة", calculatorsNav: "الحاسبات", sanityIntro: "يرجى فحص هذه القيم:", sanityUnusual: "تبدو غير معتادة — يرجى المراجعة", hintSpacing: "المسافة بين سيخين، من المركز إلى المركز.", hintDiameter: "سماكة السيخ الواحد عبر وجهه الدائري.", hintCalcMode: "حسب المسافة: عدد الأسياخ يُحسب من المسافة بينها. حسب العدد: تكتب العدد بنفسك.", hintCover: "الخرسانة بين الحديد والوجه الخارجي — تحمي الحديد. 20–50 مم شائعة حسب العنصر.", hintStirrupSpacing: "المسافة بين كانة وأخرى.", hintStirrupDiameter: "سماكة سيخ الكانة. Ø8 هو الشائع.", hintBarLength: "طول السيخ الواحد كما يباع في الأسواق — عادة 12 م. يُستخدم لحساب عدد الأسياخ للشراء.", hintLapFactor: "الأسياخ الأطول من أسياخ السوق تتراكب. 50d يعني التراكب = 50 × قطر السيخ.", hintMemberQty: "عدد العناصر المتطابقة التي ستصبها — مثل 5 أساسات متطابقة.",hintTruck: "كم تحمل الشاحنة الواحدة بالمتر المكعب.", hintSwell: "التربة المحفورة تزداد حجمًا. 20% هي الافتراضية هنا؛ و25–30% شائعة أيضًا.", hintMortar: "سماكة فاصل المونة بين البلوك أو الطابوق.", hintDryFactor: "المونة الجافة تنكمش عند إضافة الماء. 1.33 هو المعامل الشائع.", hintMixRatio: "كم رملًا يرافق كل جزء من الإسمنت. 1:3 إلى 1:6 شائع للمونة.", hintCementDensity: "وزن متر مكعب من الإسمنت السائب. 1440 كجم/م³ شائع.", hintNumberOfBars: "عدد الأسياخ المقطوعة التي ستضعها في هذا الاتجاه.", intro1Title: "قِس", intro1Body: "قِس ما تريد بناءه — الطول والعرض والارتفاع، بالمتر.", intro2Title: "أدخل", intro2Body: "اختر المادة واكتب أرقامك. غير متأكد من حقل؟ اضغط ؟.", intro3Title: "اطلب", intro3Body: "اضغط احسب. الرقم الكبير هو ما تحتاجه؛ «قائمة الشراء» هي قائمة تسوقك. احفظها أو اطبعها أو شاركها.", introNext: "التالي", introStart: "ابدأ التقدير", barSchedule: "جدول التسليح وقائمة القص", schedMark: "العلامة", schedDia: "القطر", schedShape: "الشكل", schedBars: "عدد القضبان", schedCutLen: "طول القص (م)", schedTotalLen: "الطول الكلي (م)", schedWeight: "الوزن الصافي (كجم)", shapeStraight: "مستقيم", shapeRing: "حلقة مغلقة", shrinkWord: "انكماش", soilExport: "فائض تربة للتصدير", soilImport: "مادة ردم للاستيراد", schedNote: "قائمة القص لعنصر واحد ({n} عنصر إجمالًا) — أطوال صافية قبل الهدر. قائمة «ماذا تطلب» تشمل الهدر.", lapScheduleNote: "لا يشمل طول القطع مقدار التراكب؛ ويتضمن المجموع الكلي طول التراكب المضاف.",        orderBarsNote: "تُباع القضبان كأسياخ تجارية قياسية — الأعداد أعلاه هي عدد الأسياخ المطلوب شراؤها.", hintGlue: "غراء الطبقة الرقيقة لبلوكات الثرمستون والأوتوكلاف AAC، بسماكة 2–3 مم. حوالي 4 كجم لكل م² من الجدار.",glueJointLabel: "نوع الفاصل", glueMortar: "مونة إسمنتية (تقليدية)", glueThinBed: "غراء الطبقة الرقيقة", glueRate: "الغراء لكل م² من الجدار (كجم)", glueBag: "حجم كيس الغراء (كجم)", glueCost: "سعر كيس الغراء", glueAdhesive: "الغراء (مادة اللصق)", thermoBlock20: "بلوك ثرمستون مجوف (60×20×20 سم)", thermoBlock15: "بلوك ثرمستون مجوف (60×20×15 سم)", aacBlock20: "بلوك أوتوكلاف AAC (60×20×20 سم)", aacBlock15: "بلوك أوتوكلاف AAC (60×20×15 سم)", gradeOptC15: "C15 · صبة نظافة (1:3:6)", gradeOptC20: "C20 · خرسانة عادية (1:2:4)", gradeOptC25: "C25–C30 · عالية المقاومة (1:1.5:3)", gradeNoteC15: "خلطة هزيلة لصبة النظافة والحشو — ليست للأعمال الإنشائية.", gradeNoteC20: "خرسانة عادية للأساسات والجدران والأسقف. حوالي 300–350 كجم إسمنت لكل م³.", gradeNoteC25: "عالية المقاومة للأعمدة والجسور والأسقف. حوالي 375–400 كجم إسمنت لكل م³.",quoteBtn: "ملخص", quoteTitle: "ملخص المواد", quoteDateLabel: "التاريخ", quoteProject: "اسم المشروع", quoteClient: "اسم العميل", quoteContractor: "اسم المقاول / المهندس", quoteContact: "معلومات الاتصال", contactInstagramLabel: "اسم إنستغرام", contactInstagramPlaceholder: "@your.name", contactInstagramOpen: "افتح", contactInstagramHint: "يُطبع هذا الاسم في أسفل المستندات التي تشاركها (الملخص، PDF، واتساب).", quoteNotesLabel: "ملاحظات", quoteItemCol: "البند", quoteQtyCol: "الكمية", quotePriceCol: "سعر الوحدة", quoteAmountCol: "المبلغ", quoteTotalLabel: "المجموع الكلي", quoteSignContractor: "توقيع المقاول", quoteSignClient: "توقيع العميل", quoteCloseBtn: "إغلاق", quotePriceHint: "اكتب سعر الوحدة المتفق عليه لكل بند — تُحسب المبالغ والمجموع الكلي تلقائيًا.", quoteNoItems: "احسب أولًا ثم افتح الملخص.", quoteWhatsappBtn: "إرسال عبر واتساب", quoteWhatsappDone: "تم نسخ الرسالة ✓", quotePrintBtn: "طباعة", valueCol: "القيمة", generatedByLine: "تم الإنشاء بواسطة {app} · {date}", bagsWord: "كيس", piecesWord: "قطعة", pcUnitOne: "قطعة", bagUnitOne: "كيس", barUnitOne: "سيخ", glueJointNote: "وصلة الغراء: 3 مم (طبقة رقيقة)", trailWallLeaves: "طبقات الجدار", wallGapNote: "{v} سم من سماكة الجدار غير مغطاة بحجم الوحدة المختارة — تحقق من المقاسات (مستثناة من الكميات).", exportTitle: "تصدير", exportOpenBtn: "مشاركة / تصدير", exportWhatLabel: "ماذا تريد تصديره", exportHowLabel: "طريقة الإرسال", docCalc: "هذا الحساب", docList: "قائمة الشراء", docSummary: "الملخص (بالأسعار)", docProject: "المشروع كاملًا", typeSave: "حفظ في السجل", typePdf: "PDF", typeCsv: "CSV", typePrint: "طباعة", typeWhats: "واتساب", typeCopy: "نسخ",
                     earthworkTitle: "حاسبة أعمال الحفر", resultEarthwork: "نتيجة تقدير أعمال الحفر", excavationVolume: "حجم الحفر الكلي", numberOfWalls: "عدد العناصر (نفس المقاس)",
                     resultConcrete: "نتيجة تقدير الخرسانة", totalVolume: "الحجم الإجمالي", cementBags: "أكياس الإسمنت", sand: "الرمل", aggregate: "الحصى", cementCost: "تكلفة الإسمنت", sandCost: "تكلفة الرمل", aggregateCost: "تكلفة الحصى", totalCost: "المجموع الكلي (التقديري)", formworkArea: "مساحة القالب", formworkCostBreakdown: "تكلفة القالب", slabFormwork: "مساحة قالب حافة البلاطة", columnFormwork: "مساحة قالب جوانب العمود", beamFormwork: "مساحة قالب جوانب وأسفل الجسر",
-                    resultBlocks: "نتيجة تقدير البلوك", totalBlocks: "البلوك المطلوب", blockCost: "تكلفة البلوك",resultBricks: "نتيجة تقدير الطابوق", totalBricks: "الطابوق المطلوب", brickCost: "تكلفة الطابوق", resultSteel: "نتيجة تقدير الحديد", totalWeight: "الوزن الإجمالي", clearHistory: "مسح السجل", csvBtn: "CSV", pdfBtn: "PDF", withWastage: "مع الهدر",netWord: "صافي", wasteWord: "هدر", orderedWord: "يُطلب", pcsPerM2: "قطعة/م²", formworkWord: "قالب", trailInputs: "المدخلات", trailElements: "عنصر", trailTotalVolumeWord: "الحجم الكلي", trailWetVolume: "الحجم الرطب", trailDryVolume: "الحجم الجاف", trailDryFactorNote: "معامل الحجم الجاف", trailCementBeforeWaste: "الإسمنت المطلوب قبل الهدر", trailCementWasteAllowance: "هامش هدر الإسمنت", trailOrderQuantity: "كمية الطلب", trailBagsOrdered: "{n} كيس × {kg} كجم = {w} كجم مطلوب", trailMaterialLine: "{name}: {a} {u} قبل الهدر + {b} {u} هامش = {c} {u} مطلوب", trailPrice: "السعر", trailBeforeWaste: "قبل الهدر", trailNetToBatch: "{a} م³ صافي → {b} م³ للتخليط (هدر {c} م³)", trailCementOrdered: "{a} كجم لازمة → {b} × {kg} كجم = {c} كجم مطلوب (فائض {d} كجم من التقريب إلى أكياس كاملة)", trailWaterPerKg: "≈{v} لتر ({r} لتر لكل كجم إسمنت)", trailModeWord: "الوضع", trailGrossVolume: "الحجم الإجمالي", trailSwell: "الانتفاخ", trailTruckCapacity: "سعة الشاحنة", trailEarthNote: "تقدير لحجم متوازي مستطيلات فقط؛ المنحدرات ومساحة العمل والردم والحدل وسعة الحمولة غير مشمولة في النموذج.", mixModeNominal: "النسبة الاسمية", mixBasisLabel: "أساس خلطة الخرسانة", mixModeCustom: "نسبة اسمية مخصصة", customProduct: "منتج موقع مخصص", installApp: "تثبيت التطبيق", calculationDetails: "تفاصيل الحساب", backStep: "رجوع", numWindows: "عدد النوافذ", numDoors: "عدد الأبواب", totalOpeningVolume: "إجمالي حجم الفتحات", totalWallVolume: "حجم الجدار الإجمالي", byTotalVolume: "باستخدام الحجم الكلي", totalWallVolumeInput: "حجم الجدار الإجمالي (م³)", totalVolumeInput: "الحجم الكلي للخرسانة (م³)",includeMortar: "استخدام سماكة المونة في الحساب", includeMortarBricks: "استخدام سماكة المونة في الحساب", mortarVolume: "حجم المونة",cementWeight: "وزن الإسمنت",selectElement: "نوع العنصر", selectOption: "اختر العنصر…", footing: "أساس", slab: "بلاطة", beam: "جسر", column: "عمود", footingLength: "طول الأساس (م)", footingWidth: "عرض الأساس (م)", slabLength: "طول البلاطة (م)", slabWidth: "عرض البلاطة (م)", slabLayers: "طبقات التسليح", spacing: "المسافة (مم)", beamLength: "طول الجسر (م)", columnHeight: "ارتفاع العمود (م)", totalLength: "الطول الإجمالي للحديد",lengthwiseBars: "قضبان موازية للطول", widthwiseBars: "قضبان موازية للعرض", bySpacing: "حسب المسافة", byNumberOfBars: "حسب عدد الأسياخ", includeStirrups: "تضمين حساب الكانات", mainBars: "القضبان الرئيسية", beamWidthDim: "عرض الجسر (مم)", beamDepthDim: "عمق الجسر (مم)", concreteCover: "الغطاء الخرساني (مم)", stirrupSpacing: "المسافة بين الكانات (مم)", stirrupDiameter: "قطر الكانة (مم)", columnWidthDim: "عرض العمود (مم)", columnDepthDim: "عمق العمود (مم)", mainBarDetails: "تفاصيل القضبان الرئيسية", stirrupDetails: "تفاصيل الكانات", summary: "الملخص",standardBarLength: "طول السيخ في الأسواق (م)", lapSpliceFactor: "معامل وصلة التراكب (مثال: 50d)", totalLapLengthAdded: "إجمالي طول التراكب المضاف", totalNumberOfSplices: "العدد الإجمالي لوصلات التراكب",
+                    resultBlocks: "نتيجة تقدير البلوك", totalBlocks: "البلوك المطلوب", blockCost: "تكلفة البلوك",resultBricks: "نتيجة تقدير الطابوق", totalBricks: "الطابوق المطلوب", brickCost: "تكلفة الطابوق", resultSteel: "نتيجة تقدير الحديد", totalWeight: "الوزن الإجمالي", clearHistory: "مسح السجل", csvBtn: "CSV", pdfBtn: "PDF", withWastage: "مع الهدر",netWord: "صافي", wasteWord: "هدر", orderedWord: "يُطلب", pcsPerM2: "قطعة/م²", formworkWord: "قالب", trailInputs: "المدخلات", trailElements: "عنصر", trailTotalVolumeWord: "الحجم الكلي", trailWetVolume: "الحجم الرطب", trailDryVolume: "الحجم الجاف", trailDryFactorNote: "معامل الحجم الجاف", trailCementBeforeWaste: "الإسمنت المطلوب قبل الهدر", trailCementWasteAllowance: "هامش هدر الإسمنت", trailOrderQuantity: "كمية الطلب", trailBagsOrdered: "{n} كيس × {kg} كجم = {w} كجم مطلوب", trailMaterialLine: "{name}: {a} {u} قبل الهدر + {b} {u} هامش = {c} {u} مطلوب", trailPrice: "السعر", trailBeforeWaste: "قبل الهدر", trailNetToBatch: "{a} م³ صافي → {b} م³ للتخليط (هدر {c} م³)", trailCementOrdered: "{a} كجم لازمة → {b} × {kg} كجم = {c} كجم مطلوب (فائض {d} كجم من التقريب إلى أكياس كاملة)", trailWaterPerKg: "≈{v} لتر ({r} لتر لكل كجم إسمنت)", trailModeWord: "الوضع", trailGrossVolume: "الحجم الإجمالي", trailSwell: "الانتفاخ", trailTruckCapacity: "سعة الشاحنة", trailEarthNote: "تقدير لحجم متوازي مستطيلات فقط؛ المنحدرات ومساحة العمل والردم والحدل وسعة الحمولة غير مشمولة في النموذج.", mixModeNominal: "النسبة الاسمية", mixBasisLabel: "أساس خلطة الخرسانة", mixModeCustom: "نسبة اسمية مخصصة", customProduct: "منتج موقع مخصص", installApp: "تثبيت التطبيق", calculationDetails: "تفاصيل الحساب", backStep: "رجوع", numWindows: "عدد النوافذ", numDoors: "عدد الأبواب", totalOpeningVolume: "إجمالي حجم الفتحات", totalWallVolume: "حجم الجدار الإجمالي", byTotalVolume: "باستخدام الحجم الكلي", totalWallVolumeInput: "حجم الجدار الإجمالي (م³)", totalVolumeInput: "الحجم الكلي للخرسانة (م³)",includeMortar: "استخدام سماكة المونة في الحساب", includeMortarBricks: "استخدام سماكة المونة في الحساب", mortarVolume: "حجم المونة",cementWeight: "وزن الإسمنت",selectElement: "نوع العنصر", selectOption: "اختر العنصر…", footing: "أساس", slab: "بلاطة", beam: "جسر", column: "عمود", footingLength: "طول الأساس (م)", footingWidth: "عرض الأساس (م)", slabLength: "طول البلاطة (م)", slabWidth: "عرض البلاطة (م)", slabLayers: "طبقات التسليح", spacing: "المسافة (مم)", beamLength: "طول الجسر (م)", columnHeight: "ارتفاع العمود (م)", totalLength: "الطول الإجمالي للحديد",lengthwiseBars: "قضبان موازية للطول", widthwiseBars: "قضبان موازية للعرض", sameBarsBoth: "نفس الأسياخ في الاتجاهين", bySpacing: "حسب المسافة", byNumberOfBars: "حسب عدد الأسياخ", includeStirrups: "تضمين حساب الكانات", mainBars: "القضبان الرئيسية", beamWidthDim: "عرض الجسر (مم)", beamDepthDim: "عمق الجسر (مم)", concreteCover: "الغطاء الخرساني (مم)", stirrupSpacing: "المسافة بين الكانات (مم)", stirrupDiameter: "قطر الكانة (مم)", columnWidthDim: "عرض العمود (مم)", columnDepthDim: "عمق العمود (مم)", mainBarDetails: "تفاصيل القضبان الرئيسية", stirrupDetails: "تفاصيل الكانات", summary: "الملخص",standardBarLength: "طول السيخ في الأسواق (م)", lapSpliceFactor: "معامل وصلة التراكب (مثال: 50d)", totalLapLengthAdded: "إجمالي طول التراكب المضاف", totalNumberOfSplices: "العدد الإجمالي لوصلات التراكب",
 sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح الجدول", confirmClearTable: "هل تريد حذف كل صفوف هذا الجدول؟", confirmReset: "هل تريد إعادة تعيين جميع الحقول في هذه الأداة؟", grandTotalBtn: "الإجمالي العام للمشروع", grandTotalTitle: "أمر الشراء الموحد", grandTotalHint: "يجمع الإسمنت والرمل والحصى والحديد والبلوك والطابوق والغراء والقالب وأعمال الحفر من كل أداة في الجلسة الحالية.", grandTotalEmpty: "لا توجد حسابات في هذه الجلسة بعد — قم بالحساب في أي أداة أولاً.", gtPerDiameter: "الحديد حسب القطر", gtSourceNote: "مجمّعة من جداول الجلسة الحالية لكل الأدوات الخمسة.", shareBtn: "مشاركة / نسخ", newProjectTitle: "مشروع جديد", newProjectHint: "يحذف كل صفوف جداول الجلسة الخمسة حتى يبدأ العمل التالي نظيفاً.",  confirmNewProject: "هل تريد حذف كل صفوف الجلسات وبدء مشروع جديد؟", updateToast: "يتوفر تحديث جديد", updateReload: "إعادة التحميل", excavationMode: "حفر (انتفاخ)", backfillMode: "ردم (الحدل)", compactionFactorLabel: "نسبة انكماش التربة عند الحدل (%)", compactedVolume: "الحجم المحدول المطلوب", looseOrder: "المادة السائبة المطلوب طلبها", hintCompaction: "كم تقلّ التربة السائبة عند الحدل. 10–20% شائعة.",tableHeaderDims: "الأبعاد", tableHeaderCement: "الإسمنت", tableHeaderSand: "الرمل", tableHeaderAggregate: "الحصى", tableHeaderCost: "التكلفة", tableHeaderBlocks: "البلوك", tableHeaderBricks: "الطابوق", tableHeaderElement: "العنصر", tableHeaderWeight: "الوزن", tableHeaderQty: "الكمية", tableHeaderVolume: "الحجم", tableHeaderVolumeDim: "الحجم / الأبعاد", tableHeaderTotalVolume: "الحجم الكلي", cumulativeTotal: "المجموع التراكمي", saveToHistoryTitle: "حفظ في السجل", exportCsvTitle: "تصدير إلى CSV", exportPdfTitle: "تصدير إلى PDF",loadTitle: "تحميل", deleteTitle: "حذف", swipeHint: "اسحب الجدول لرؤية المزيد", step1Dimensions: "الأبعاد والكمية", step1WallDims: "أبعاد الجدار", step1WallVolume: "حجم الجدار", pricesTitle: "أسعار المواد المحلية", pricesHint: "اضبط أسعارك المحلية هنا مرة واحدة — تملأ جميع الحاسبات حقول الأسعار بها تلقائيًا.", priceCementBag: "الإسمنت (لكل كيس)", priceSand: "الرمل (لكل م³)", priceAggregate: "الركام (لكل م³)", priceRebar: "الحديد (لكل كجم)", priceBlock: "البلوك (لكل قطعة)", priceBrick: "الطابوق (لكل قطعة)", priceGlue: "الغراء (لكل كيس)", priceFormwork: "الشدة (لكل م²)", step2Mix: "مواصفات الخلطة", step2Material: "مواصفات المواد",step1General: "الإعدادات العامة", step2Details: "تفاصيل العنصر", step1Excavation: "تفاصيل الحفر", step2Haulage: "النقل والتربة", selectDiameter: "اختر القطر", truckLoads: "عدد النقلات (الشاحنات)", truckCapacityLabel: "سعة الشاحنة (م³)", menuLabel: "القائمة", menuTitle: "القائمة", menuClose: "إغلاق", offlineReady: "جاهز للعمل دون اتصال", advancedDirectM3: "إدخال مباشر م³", hintAdvancedVolume: "تجاوز أبعاد الجدار واكتب الحجم الكلي مباشرة — فقط إذا كنت تعرفه مسبقًا.", soilTypeLabel: "نوع التربة", soilCustom: "انتفاخ مخصص %", soilSandy: "رملية · +12% انتفاخ", soilCommon: "تربة شائعة / حصى · +20%", soilClay: "طين كثيف · +30%", soilRock: "صخر مُفجَّر · +50%", downloadPdf: "تنزيل PDF", hintCalcModeConcrete: "استخدم أبعاد العنصر، أو انتقل إلى الحجم الكلي إذا كنت تعرفه.", customRatioPlaceholder: "نسبة مخصصة إسمنت:رمل:حصى", customLenPlaceholder: "الطول (سم)", customThickPlaceholder: "السماكة (سم)", customHeightPlaceholder: "الارتفاع (سم)", swellPlaceholder: "رمل ~12، حصى ~15، طين ~30، صخر ~50", swellPlaceholderBackfill: "رمل ~10، طبقة سفلية ~15، تربة ~20", earthworkModeLabel: "وضع أعمال الحفر", homeScreenLabel: "اختر حاسبة", errWastage: "يجب أن تكون نسبة الهدر بين 0 و 50.",errTotalVolumeSingle: "يرجى إدخال حجم كلي صحيح للعنصر الواحد.", errNumElements: "يجب أن يكون عدد العناصر رقماً موجباً.", errDimensions: "يرجى إدخال أبعاد صالحة.", errBlockDims: "يرجى التأكد من أن جميع أبعاد البلوك أرقام صالحة.", errTotalVolume: "يرجى إدخال حجم كلي صحيح.", errDimsWallWidth: "يرجى إدخال أبعاد صالحة وسماكة الجدار.", errOpeningExceeds: "لا يمكن أن تكون أي فتحة أكبر من الجدار، ولا يمكن أن يتجاوز الحجم الكلي للفتحات الحجم الإجمالي للجدار.", errBrickDims: "يرجى التأكد من أن جميع أبعاد الطابوق أرقام صالحة.", errSelectElement: "يرجى اختيار العنصر الإنشائي أولاً.", errLapSplice: "يرجى إدخال قيم صالحة وموجبة لإعدادات وصلات التراكب.", errSpacingInputs: "يرجى ملء جميع حقول المسافات بأرقام صالحة.", errNumberInputs: "يرجى ملء جميع حقول الأعداد بأرقام صالحة.", errMainBars: "يرجى إدخال طول وعدد وقطر صالح للقضبان الرئيسية.", errStirrups: "يرجى ملء جميع حقول الكانات بأرقام موجبة صالحة.", errRequiredFields: "يرجى ملء جميع الحقول المطلوبة بأرقام موجبة صالحة.", errEarthworkDims: "يرجى إدخال أبعاد صالحة وعدد عناصر صالح.", errEarthworkTruck: "يرجى إدخال ما تحمله الشاحنة الواحدة بالمتر المكعب (رقم موجب).", errSwellRange: "يجب أن تكون نسبة انتفاخ التربة بين 0 و 100.", errShrinkRange: "يجب أن تكون نسبة انكماش التربة عند الحدل بين 0 و 50.", errWallNarrowerBlock: "سماكة الجدار أضيق من سماكة البلوك المختار — اختر بلوكًا أرفع أو جدارًا أعرض.", errWallNarrowerBrick: "سماكة الجدار أضيق من سماكة الطابوق المختار — اختر طابوقًا أرفع أو جدارًا أعرض.", dimPlaceholderL: "ط", dimPlaceholderW: "ع", dimPlaceholderH: "ا", dimPlaceholderTD: "س/ق"
                 }
             };
@@ -135,9 +135,38 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                 ar: { hollowBrickNote: 'يتم حساب الطابوق المفرغ بأبعاده الخارجية ومونة الفواصل فقط. لا يشمل ملء التجاويف أو الجراوت؛ أضف تقديراً منفصلاً عند الحاجة.', bricksPerM2: 'عدد الطابوق لكل م² من وجه الجدار', mixingWaterEstimate: 'ماء الخلط المقدر للخلطة (نسبة الماء للإسمنت \u2248 {r})', mortarDryFactor: 'معامل الحجم الجاف للمونة', mortarDryFactorNote: 'للتقدير فقط؛ يختلف مردود المونة حسب المواد والخلط.' }
             };
             Object.keys(brickExtraLabels).forEach(lang => Object.assign(translations[lang], brickExtraLabels[lang]));
+            const v159ExtraLabels = {
+                en: { netWallArea: 'Net wall area', netVolume: 'Net volume', tonnesWord: 't', errCustomRatio: 'Enter the custom ratio as three positive numbers, e.g. 1:2:4.', readyMixRoundHalf: 'Round order up to nearest 0.5 m³', readyMixRoundHalfNote: 'rounded up to nearest 0.5 m³', hollowBlock15: 'Hollow (400×200×150mm)', hollowBlock10: 'Hollow (400×200×100mm)', hollowBlock12: 'Hollow (400×200×120mm)', tableHeaderCementGlue: 'Cement / Glue', layersCountNote: '{n} identical steel layers counted (top + bottom).', backfillPresets: 'Compaction presets', pricesLink: 'Add prices in Project settings' },
+                ku: { netWallArea: 'ڕووبەرێ نێت یێ دیواری', netVolume: 'قەبارێ نێت', tonnesWord: 'تۆن', errCustomRatio: 'ڕێژا تایبەت بنڤیسە وەک سێ ژمارێن پۆزەتیڤ، نموونە 1:2:4.', readyMixRoundHalf: 'داخوازێ بۆ نێزیکترین 0.5 m³ بەرز بکە', readyMixRoundHalfNote: 'بۆ نێزیکترین 0.5 m³ بەرزکراوە', hollowBlock15: 'ڤالا (٤٠×٢٠×١٥سم)', hollowBlock10: 'ڤالا (٤٠×٢٠×١٠سم)', hollowBlock12: 'ڤالا (٤٠×٢٠×١٢سم)', tableHeaderCementGlue: 'چیمەنتۆ / چەسپ', layersCountNote: '{n} چینێن شیشی یێن وەک هەڤ هاتینە هەژمارتن (سەر + بن).', backfillPresets: 'پێشبینێن کۆمپاکتکرنێ', pricesLink: 'بهایان د رێکخستنێن پرۆژەی دابنێ' },
+                ks: { netWallArea: 'ڕووبەری نێتی دیوار', netVolume: 'قەبارەی نێت', tonnesWord: 'تۆن', errCustomRatio: 'ڕێژەی تایبەتی بە سێ ژمارەی پۆزەتیڤ بنووسە، بۆ نموونە 1:2:4.', readyMixRoundHalf: 'داواکراو بۆ نزیکترین 0.5 m³ بەرز بکەوە', readyMixRoundHalfNote: 'بۆ نزیکترین 0.5 m³ بەرزکراوەتەوە', hollowBlock15: 'بەتاڵ (٤٠×٢٠×١٥ سم)', hollowBlock10: 'بەتاڵ (٤٠×٢٠×١٠ سم)', hollowBlock12: 'بەتاڵ (٤٠×٢٠×١٢ سم)', tableHeaderCementGlue: 'چیمەنتۆ / چەسپ', layersCountNote: '{n} چینی شیشی وەک یەک ژمێر دەکرێن (سەرەوە + ژێرەوە).', backfillPresets: 'ڕێژەکانی چڕکردنەوە', pricesLink: 'نرخەکان لە ڕێکخستنەکانی پڕۆژە دابنێ' },
+                ar: { netWallArea: 'صافي مساحة الجدار', netVolume: 'الحجم الصافي', tonnesWord: 'طن', errCustomRatio: 'أدخل النسبة المخصصة كثلاثة أعداد موجبة، مثال 1:2:4.', readyMixRoundHalf: 'قرّب الطلب لأعلى إلى أقرب 0.5 م³', readyMixRoundHalfNote: 'مقرّبة لأعلى إلى أقرب 0.5 م³', hollowBlock15: 'مفرغ (٤٠×٢٠×١٥ سم)', hollowBlock10: 'مفرغ (٤٠×٢٠×١٠ سم)', hollowBlock12: 'مفرغ (٤٠×٢٠×١٢ سم)', tableHeaderCementGlue: 'الإسمنت / الغراء', layersCountNote: 'يتم حساب {n} طبقة حديد متماثلة (علوية + سفلية).', backfillPresets: 'قيم الدمك المسبقة', pricesLink: 'أضف الأسعار في إعدادات المشروع' }
+            };
+            Object.keys(v159ExtraLabels).forEach(lang => Object.assign(translations[lang], v159ExtraLabels[lang]));
+            const v160ExtraLabels = {
+                en: { homeGrandTotalDesc: 'All calculated materials in one combined list' },
+                ku: { homeGrandTotalDesc: 'هەمی کەرەستێن هاتینە هەژمارتن د لیستەکا هەڤبەش دا' },
+                ks: { homeGrandTotalDesc: 'هەموو ماددە ژمێردراوەکان لە لیستێکی یەکگرتوودا' },
+                ar: { homeGrandTotalDesc: 'جميع المواد المحسوبة في قائمة واحدة مجمعة' }
+            };
+            Object.keys(v160ExtraLabels).forEach(lang => Object.assign(translations[lang], v160ExtraLabels[lang]));
+            const v162ExtraLabels = {
+                en: { gradePlantSet: 'Grade is set by the ready-mix plant.', clearAllPrices: 'Clear all prices', useAdhesiveBtn: 'Use adhesive', grandTotalCostLabel: 'Total cost' },
+                ku: { gradePlantSet: 'پلە ژلایێ کارگەها کۆنکریتێ ئامادە دهێتە دیارکرن.', clearAllPrices: 'هەمی بها پاک بکە', useAdhesiveBtn: 'چەسپ بکاربێنە', grandTotalCostLabel: 'بهایێ گشتی' },
+                ks: { gradePlantSet: 'پلە لەلایەن کارگەی کۆنکریتی ئامادەڤە دیاری دەکرێت.', clearAllPrices: 'سڕینەوەی هەموو نرخەکان', useAdhesiveBtn: 'چەسپ بەکاربهێنە', grandTotalCostLabel: 'نرخی گشتی' },
+                ar: { gradePlantSet: 'يتم تحديد الدرجة من قبل مصنع الخرسانة الجاهزة.', clearAllPrices: 'مسح جميع الأسعار', useAdhesiveBtn: 'استخدم الغراء', grandTotalCostLabel: 'التكلفة الإجمالية' }
+            };
+            Object.keys(v162ExtraLabels).forEach(lang => Object.assign(translations[lang], v162ExtraLabels[lang]));
+            const v164ExtraLabels = {
+                en: { pricesFromSettings: 'Prices set in Project settings', pricesEdit: 'Edit', priceEarthwork: 'Earthwork (per m³)', confirmYesBtn: 'Yes', confirmCancelBtn: 'Cancel', itemsWord: 'items' },
+                ku: { pricesFromSettings: 'بها ژ رێکخستنێن پرۆژەی هاتینە', pricesEdit: 'دەستکاری بکە', priceEarthwork: 'کارێ ئەردی (بۆ هەر م³)', confirmYesBtn: 'بەلێ', confirmCancelBtn: 'پاشگەزبوون', itemsWord: 'تشت' },
+                ks: { pricesFromSettings: 'نرخەکان لە ڕێکخستنەکانی پڕۆژەوە هاتوون', pricesEdit: 'دەستکاری بکە', priceEarthwork: 'کاری زەوی (بۆ هەر م³)', confirmYesBtn: 'بەڵێ', confirmCancelBtn: 'هەڵوەشاندنەوە', itemsWord: 'بابەت' },
+                ar: { pricesFromSettings: 'الأسعار مضبوطة من إعدادات المشروع', pricesEdit: 'تعديل', priceEarthwork: 'أعمال الحفر والردم (لكل م³)', confirmYesBtn: 'نعم', confirmCancelBtn: 'إلغاء', itemsWord: 'عنصر' },
+            };
+            Object.keys(v164ExtraLabels).forEach(lang => Object.assign(translations[lang], v164ExtraLabels[lang]));
+
+
 
             const fill = (str, map) => String(str).replace(/\{(\w+)\}/g, (m, k) => (k in map ? map[k] : m));
-            const languageSelector = document.getElementById('language-selector');
             const themeToggle = document.getElementById('theme-toggle');
             const themeColorMeta = document.getElementById('theme-color-meta');
             const body = document.body;
@@ -149,7 +178,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                 'concrete-cement-cost', 'concrete-sand-cost', 'concrete-aggregate-cost',
                 'block-cost', 'block-cement-cost', 'block-sand-cost', 'block-glue-cost',
                 'brick-cost', 'brick-cement-cost', 'brick-sand-cost',
-                'steel-cost', 'concrete-formwork-cost', 'concrete-ready-mix-cost'
+                'steel-cost', 'concrete-formwork-cost', 'concrete-ready-mix-cost', 'price-earthwork' /* v164 */
             ];
             
             let previousCurrency = currencySelect.value;
@@ -171,14 +200,14 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
             }
             window.__pushSessionResult = pushSessionResult;
 
-            currencySelect.addEventListener('change', function() {
+            currencySelect.addEventListener('change', async function() { /* v164: awaits the in-app confirm modal */
                 // v149 (audit A10): switching currency no longer converts prices
                 if (!['$','د.ع','other'].includes(this.value)) { this.value = previousCurrency; return; }
                 // v151: entered prices keep their numbers in the new currency —
                 // warn first so 8,000 IQD does not silently become $8,000.
                 const pricesEntered = costInputIds.some(id => { const el = document.getElementById(id); const v = el ? el.value.trim() : ''; return v !== '' && Number.isFinite(Number(v)); }) ||
                     (() => { try { const qp = JSON.parse(localStorage.getItem('estimatorQuotePrices') || '{}'); return Object.keys(qp).some(k => qp[k] !== null && qp[k] !== undefined && qp[k] !== ''); } catch (e) { return false; } })(); // v154: saved Summary-sheet prices warn too — they keep their numbers in the new currency
-                if (pricesEntered && typeof window.confirm === 'function' && !window.confirm(translations[localStorage.getItem('language') || 'en'].currencySwitchWarn || 'Prices already entered keep their numbers in the new currency — they are not converted. Switch anyway?')) {
+                if (pricesEntered && !(await confirmApp(translations[localStorage.getItem('language') || 'en'].currencySwitchWarn || 'Prices already entered keep their numbers in the new currency — they are not converted. Switch anyway?'))) {
                     this.value = previousCurrency;
                     customCurrencyInput.classList.toggle('hidden', previousCurrency !== 'other');
                     return;
@@ -322,6 +351,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                 if (cbtEl && cbtEl.dataset.langKey && translations[lang] && translations[lang][cbtEl.dataset.langKey]) {
                     cbtEl.textContent = translations[lang][cbtEl.dataset.langKey];
                 }
+                document.querySelectorAll('.lang-btn').forEach(b => { const on = b.dataset.langCode === lang; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); // v161: direct language buttons mirror the active language
                 localStorage.setItem('language', lang);
                 document.dispatchEvent(new CustomEvent('app:lang', { detail: { lang } }));
             };
@@ -341,11 +371,15 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
             };
 
             themeToggle.addEventListener('change', () => setTheme(themeToggle.checked ? 'dark' : 'light'));
-            languageSelector.addEventListener('change', (e) => changeLanguage(e.target.value));
+            const darkQuickBtn = document.getElementById('dark-quick-btn'); // v162: header quick toggle, synced with the Menu switch
+            const syncDarkQuick = () => { if (darkQuickBtn) darkQuickBtn.classList.toggle('is-dark', !!themeToggle.checked); };
+            if (darkQuickBtn) darkQuickBtn.addEventListener('click', () => { themeToggle.checked = !themeToggle.checked; themeToggle.dispatchEvent(new Event('change')); syncDarkQuick(); });
+            themeToggle.addEventListener('change', syncDarkQuick);
+            syncDarkQuick();
+            document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => changeLanguage(b.dataset.langCode))); // v161: direct buttons (the select is gone)
             
             const savedLang = localStorage.getItem('language') || 'en';
             const savedTheme = localStorage.getItem('theme') || 'light';
-            languageSelector.value = savedLang;
             changeLanguage(savedLang);
             setTheme(savedTheme);
 
@@ -356,7 +390,48 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
             const closeErrorBtn = document.getElementById('close-error');
             const globalSettingsWrapper = document.getElementById('global-settings-wrapper');
 
-            function showError(message) {
+            /* v164: themed in-app confirm (replaces window.confirm — OS-styled
+               English OK/Cancel even in Arabic/Kurdish). Promise-based. */
+            let __confirmResolve = null;
+            function confirmApp(message) {
+                return new Promise((resolve) => {
+                    const ov = document.getElementById('confirm-overlay');
+                    const msg = document.getElementById('confirm-message');
+                    if (!ov || !msg) { resolve(true); return; }
+                    msg.textContent = message;
+                    __confirmResolve = resolve;
+                    ov.classList.remove('hidden');
+                    const cancelBtn = document.getElementById('confirm-cancel-btn');
+                    if (cancelBtn) { try { cancelBtn.focus(); } catch (e) {} }
+                });
+            }
+            function __closeConfirm(val) {
+                const ov = document.getElementById('confirm-overlay');
+                if (ov) ov.classList.add('hidden');
+                const r = __confirmResolve; __confirmResolve = null;
+                if (r) r(val);
+            }
+            document.getElementById('confirm-ok-btn')?.addEventListener('click', () => __closeConfirm(true));
+            document.getElementById('confirm-cancel-btn')?.addEventListener('click', () => __closeConfirm(false));
+            document.getElementById('confirm-overlay')?.addEventListener('click', (e) => { if (e.target && e.target.id === 'confirm-overlay') __closeConfirm(false); });
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && __confirmResolve) __closeConfirm(false); });
+            window.__confirmApp = confirmApp;
+
+            /* v164: quiet "Prices set in Project settings · Edit" note for
+               result cards whose prices auto-fill from Project settings. */
+            window.__settingsPriceNote = (T, ids) => {
+                const anySet = (ids || []).some(id => { const el = document.getElementById(id); return !!el && el.value.trim() !== ''; });
+                if (!anySet) return '';
+                return `<p class="result-scope-note settings-price-note">${T.pricesFromSettings || 'Prices set in Project settings'} · <a href="#" data-open-settings>${T.pricesEdit || 'Edit'}</a></p>`;
+            };
+            document.addEventListener('click', (e) => {
+                const a = e.target.closest && e.target.closest('[data-open-settings]');
+                if (!a) return;
+                e.preventDefault();
+                if (window.openTool) window.openTool('settings');
+            });
+
+            function showError(message, fieldIds) {
                 /* Language-switch recalculation of already-valid results must
                    never raise a validation popup — a tool whose inputs were
                    emptied keeps its old card instead. */
@@ -364,9 +439,18 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                 errorMessage.textContent = message;
                 errorBox.classList.remove('hidden');
                 errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                /* v162 bug 5: mark the offending fields (red ring via .input-error)
+                   and focus the first one, instead of only showing the banner. */
+                document.querySelectorAll('.input-error').forEach(el => { el.classList.remove('input-error'); el.removeAttribute('aria-invalid'); const nf0 = el.closest && el.closest('.num-field'); if (nf0) nf0.classList.remove('num-error'); }); // v163: also un-ring the stepper group
+                const ids = !fieldIds ? [] : (Array.isArray(fieldIds) ? fieldIds : [fieldIds]);
+                let firstBad = null, firstAny = null; { const __isVis = (el) => { let n = el; while (n) { if (n.classList && n.classList.contains('hidden')) return false; if (n.tagName === 'DETAILS' && !n.open) return false; n = n.parentElement; } return true; }; const __vis = ids.filter(id => { const el = document.getElementById(id); return el && __isVis(el); }); if (__vis.length) { ids.length = 0; ids.push(...__vis); } } /* v165: ring only visible active-mode fields; all-hidden falls back to every id */
+                ids.forEach(id => { const el = document.getElementById(id); if (el) { const __det = el.closest && el.closest('details'); if (__det) __det.open = true; /* v165: surface fields buried in collapsed sections (dry factor) */ el.classList.add('input-error'); el.setAttribute('aria-invalid', 'true'); const nf = el.closest && el.closest('.num-field'); if (nf) nf.classList.add('num-error'); /* v163: the ring must show on the grouped stepper box (the inner input's own ring is clipped) */ if (!firstAny) firstAny = el; if (!firstBad && (el.offsetParent !== null || (el.getClientRects && el.getClientRects().length))) firstBad = el; } }); // v163: focus the first VISIBLE bad field (mode-hidden inputs are skipped)
+                const focusEl = firstBad || firstAny;
+                if (focusEl) { try { focusEl.focus({ preventScroll: true }); } catch (e) {} }
             }
+            document.addEventListener('input', (e) => { const t = e.target; if (t && t.classList && t.classList.contains('input-error')) { t.classList.remove('input-error'); t.removeAttribute('aria-invalid'); const nf = t.closest && t.closest('.num-field'); if (nf) nf.classList.remove('num-error'); } }); // v162+v163: fixing a field clears its mark + group ring
 
-            closeErrorBtn.addEventListener('click', () => { errorBox.classList.add('hidden'); });
+            closeErrorBtn.addEventListener('click', () => { errorBox.classList.add('hidden'); document.querySelectorAll('.input-error').forEach(el => { el.classList.remove('input-error'); el.removeAttribute('aria-invalid'); }); document.querySelectorAll('.num-error').forEach(el => el.classList.remove('num-error')); }); // v162+v163: closing the banner clears field marks + rings
 
             tabs.forEach(tab => {
                 tab.addEventListener('click', () => {
@@ -454,7 +538,8 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
             document.querySelectorAll('.app-tile').forEach(tile => {
                 tile.addEventListener('click', () => {
                     if (navigator.vibrate) navigator.vibrate(20);
-                    openTool(tile.dataset.goto);
+                    if (tile.dataset.goto === 'grandtotal') { if (window.openGrandTotal) window.openGrandTotal(); } // v160: 6th home tile opens the combined order (not a tab)
+                    else openTool(tile.dataset.goto);
                 });
             });
             document.getElementById('back-home-btn')?.addEventListener('click', () => {
@@ -506,6 +591,25 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                 tot.glueMixed = Object.keys(sizes.glue).length > 1;
                 return { tot, byDia };
             }
+            /* v163: one cost summary shared by the on-screen Grand Total, its
+               WhatsApp text and its PDF (v162 only the modal showed money).
+               Completeness is judged ONLY over entries that carry a cost
+               (concrete/blocks/bricks/steel) — Earthwork has no prices, so it
+               must never turn a fully priced total "partial". */
+            function buildGrandTotalCost(T) {
+                const all = [].concat(sessionResults.concrete, sessionResults.blocks, sessionResults.bricks, sessionResults.steel, sessionResults.earthwork); // v165: money rows use formatMoney below (toFixed(2) printed "14850000.00")
+                const pricedNums = all.filter(a => a && a.nums && typeof a.nums.cost === 'number').map(a => a.nums);
+                const pricedNumsReal = pricedNums.filter(n => n.costComplete || n.cost !== 0); // v165: skip bogus "0.00" currency buckets from unpriced calcs (label below still remembers them)
+                if (!pricedNums.length) return null;
+                const sumAll = pricedNums.reduce((s, n) => s + (n.cost || 0), 0);
+                if (!pricedNumsReal.length) return null; // v165: only bogus-zero buckets -> no money block at all
+                if (!pricedNums.some(n => n.costComplete) && sumAll <= 0) return null;
+                const label = pricedNums.some(n => !n.costComplete) ? (T.partialSubtotal || T.grandTotalCostLabel) : T.grandTotalCostLabel; // v165: completeness judged over ALL priced entries, bogus-zero ones included
+                const byCur = {};
+                pricedNumsReal.forEach(n => { const c = n.costCur || ''; byCur[c] = (byCur[c] || 0) + (n.cost || 0); });
+                const rows = Object.keys(byCur).map(c => [`${label}${c ? ` (${c})` : ''}`, c === 'د.ع' ? `${c}${formatMoney(byCur[c], c)}` : `${formatMoney(byCur[c], c)}${c ? ' ' + c : ''}`]); // v165: IQD grouped, no ".00"
+                return { label, rows };
+            }
             function buildGrandTotalHTML() {
                 const lang = localStorage.getItem('language') || 'en';
                 const T = translations[lang];
@@ -516,19 +620,19 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                 const row = (a, b) => `<tr><td style="padding:6px 8px;border:1px solid #c9d7dc;">${a}</td><td style="padding:6px 8px;border:1px solid #c9d7dc;font-weight:600;">${b}</td></tr>`;
                 const groupBlock = (match, onlyTool) => {
                     const { tot, byDia } = collectGrandTotals(match, onlyTool);
-                    const diaRows = Object.keys(byDia).map(Number).sort((a, b) => b - a).map((d) => row(`<bdi dir="ltr">Ø${d} mm</bdi>`, `${fmt(byDia[d].weight)} kg ≈ ${formatQty(byDia[d].bars)} ${T.barsLabel}`)).join('');
+                    const diaRows = Object.keys(byDia).map(Number).sort((a, b) => b - a).map((d) => row(`<bdi dir="ltr">Ø${d} mm</bdi>`, `${fmt(byDia[d].weight)} ${T.kgUnit} ≈ ${formatQty(byDia[d].bars)} ${T.barsLabel}`)).join('');
                     return `
     <table style="width:100%;border-collapse:collapse;"><tbody>
-        ${tot.cementBags > 0 ? row(T.cementBags, tot.cementMixed ? `${fmt(tot.cementKg / 1000)} t ≈ ${Math.round(tot.cementKg / getCementBagMass())} ${unitOf(Math.round(tot.cementKg / getCementBagMass()), T.bagUnitOne, T.bagsWord)}` : `${Math.round(tot.cementBags)} ${unitOf(Math.round(tot.cementBags), T.bagUnitOne, T.bagsWord)}`) : ''}
+        ${tot.cementBags > 0 ? row(T.cementBags, tot.cementMixed ? `${fmt(tot.cementKg / 1000)} ${T.tonnesWord} ≈ ${Math.round(tot.cementKg / getCementBagMass())} ${unitOf(Math.round(tot.cementKg / getCementBagMass()), T.bagUnitOne, T.bagsWord)}` : `${Math.round(tot.cementBags)} ${unitOf(Math.round(tot.cementBags), T.bagUnitOne, T.bagsWord)}`) : ''}
         ${tot.sand > 0 ? row(T.sand, `${fmt(tot.sand)} m³`) : ''}
         ${tot.aggregate > 0 ? row(T.aggregate, `${fmt(tot.aggregate)} m³`) : ''}
         ${tot.readyMixM3 > 0 ? row(T.readyMixOrdered, `${fmt(tot.readyMixM3)} m³`) : ''}
         ${tot.readyMixTrucks > 0 ? row(T.readyMixTrucks, formatQty(tot.readyMixTrucks)) : ''}
         ${tot.formwork > 0 ? row(T.formworkArea, `${fmt(tot.formwork)} m²`) : ''}
-        ${tot.glueBags > 0 ? row(T.glueAdhesive, tot.glueMixed ? `${fmt(tot.glueKg)} kg` : `${Math.round(tot.glueBags)} ${unitOf(Math.round(tot.glueBags), T.bagUnitOne, T.bagsWord)}`) : ''}
+        ${tot.glueBags > 0 ? row(T.glueAdhesive, tot.glueMixed ? `${fmt(tot.glueKg)} ${T.kgUnit}` : `${Math.round(tot.glueBags)} ${unitOf(Math.round(tot.glueBags), T.bagUnitOne, T.bagsWord)}`) : ''}
         ${tot.blocks > 0 ? row(T.totalBlocks, `${formatQty(tot.blocks)} ${unitOf(tot.blocks, T.pcUnitOne, T.piecesWord)}`) : ''}
         ${tot.bricks > 0 ? row(T.totalBricks, `${formatQty(tot.bricks)} ${unitOf(tot.bricks, T.pcUnitOne, T.piecesWord)}`) : ''}
-        ${tot.steelKg > 0 ? row(T.totalWeight, `${fmt(tot.steelKg)} kg (${fmt(tot.steelKg / 1000)} t)`) : ''}
+        ${tot.steelKg > 0 ? row(T.totalWeight, `${fmt(tot.steelKg)} ${T.kgUnit} (${fmt(tot.steelKg / 1000)} ${T.tonnesWord})`) : ''}
     </tbody></table>
     ${diaRows ? `<h4 class="text-sm font-semibold header-title mt-3 mb-1">${T.gtPerDiameter}</h4>
     <table style="width:100%;border-collapse:collapse;"><tbody>${diaRows}</tbody></table>` : ''}
@@ -567,7 +671,15 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                 } else {
                     bodyHtml = groupBlock(null);
                 }
-                return `${heading}${bodyHtml}${note}${contactFooterHTML()}`;
+                /* v162+v163: combined money total (shared helper — same rows
+                   feed the modal, WhatsApp and PDF). */
+                let costHtml = '';
+                const gtCostH = buildGrandTotalCost(T);
+                if (gtCostH) {
+                    const costRows = gtCostH.rows.map(r => row(r[0], r[1])).join('');
+                    costHtml = section(gtCostH.label, `<table style="width:100%;border-collapse:collapse;"><tbody>${costRows}</tbody></table>`);
+                }
+                return `${heading}${bodyHtml}${costHtml}${note}${contactFooterHTML()}`;
             }
             /* ===== v119 (user-approved): contact — Instagram name =====
                Typed ONCE in the ☰ menu (Contact section) and saved on the
@@ -635,7 +747,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                 const body = (match, onlyTool) => {
                     const { tot, byDia } = collectGrandTotals(match, onlyTool);
                     const out = [];
-                    if (tot.cementBags > 0) out.push(tot.cementMixed ? `${T.cementBags}: ${fmt(tot.cementKg / 1000)} t ≈ ${Math.round(tot.cementKg / bagKg)} ${unitOf(Math.round(tot.cementKg / bagKg), T.bagUnitOne, T.bagsWord)}` : `${T.cementBags}: ${Math.round(tot.cementBags)} ${unitOf(Math.round(tot.cementBags), T.bagUnitOne, T.bagsWord)} (${fmt(tot.cementKg / 1000)} t)`);
+                    if (tot.cementBags > 0) out.push(tot.cementMixed ? `${T.cementBags}: ${fmt(tot.cementKg / 1000)} ${T.tonnesWord} ≈ ${Math.round(tot.cementKg / bagKg)} ${unitOf(Math.round(tot.cementKg / bagKg), T.bagUnitOne, T.bagsWord)}` : `${T.cementBags}: ${Math.round(tot.cementBags)} ${unitOf(Math.round(tot.cementBags), T.bagUnitOne, T.bagsWord)} (${fmt(tot.cementKg / 1000)} ${T.tonnesWord})`);
                     if (tot.sand > 0) out.push(`${T.sand}: ${fmt(tot.sand)} m³`);
                     if (tot.aggregate > 0) out.push(`${T.aggregate}: ${fmt(tot.aggregate)} m³`);
                     if (tot.readyMixM3 > 0) out.push(`${T.readyMixOrdered}: ${fmt(tot.readyMixM3)} m³`); // v153
@@ -645,13 +757,13 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                         out.push('');
                         if (tot.blocks > 0) out.push(`${T.totalBlocks}: ${formatQty(tot.blocks)} ${unitOf(tot.blocks, T.pcUnitOne, T.piecesWord)}`);
                         if (tot.bricks > 0) out.push(`${T.totalBricks}: ${formatQty(tot.bricks)} ${unitOf(tot.bricks, T.pcUnitOne, T.piecesWord)}`);
-                        if (tot.glueBags > 0) out.push(`${T.glueAdhesive}: ${tot.glueMixed ? `${fmt(tot.glueKg)} kg` : `${Math.round(tot.glueBags)} ${unitOf(Math.round(tot.glueBags), T.bagUnitOne, T.bagsWord)}`}`);
+                        if (tot.glueBags > 0) out.push(`${T.glueAdhesive}: ${tot.glueMixed ? `${fmt(tot.glueKg)} ${T.kgUnit}` : `${Math.round(tot.glueBags)} ${unitOf(Math.round(tot.glueBags), T.bagUnitOne, T.bagsWord)}`}`);
                     }
                     if (tot.steelKg > 0) {
                         out.push('');
-                        out.push(`${T.totalWeight}: ${fmt(tot.steelKg)} kg (${fmt(tot.steelKg / 1000)} t)`);
+                        out.push(`${T.totalWeight}: ${fmt(tot.steelKg)} ${T.kgUnit} (${fmt(tot.steelKg / 1000)} ${T.tonnesWord})`);
                         Object.keys(byDia).map(Number).sort((a, b) => b - a).forEach((d) => {
-                            out.push(`- Ø${d} mm: ${fmt(byDia[d].weight)} kg ≈ ${formatQty(byDia[d].bars)} ${T.barsLabel}`);
+                            out.push(`- Ø${d} mm: ${fmt(byDia[d].weight)} ${T.kgUnit} ≈ ${formatQty(byDia[d].bars)} ${T.barsLabel}`);
                         });
                     }
                     if (tot.excavation > 0) {
@@ -686,6 +798,8 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                 } else {
                     lines.push(...body(null));
                 }
+                const gtCostW = buildGrandTotalCost(T); // v163: the money total travels with the WhatsApp order too
+                if (gtCostW) { lines.push(''); lines.push(`*${gtCostW.label}*`); gtCostW.rows.forEach(r => lines.push(`${r[0]}: ${r[1]}`)); }
                 const cfLine = contactFooterText();
                 if (cfLine) { lines.push(''); lines.push(cfLine); }
                 return lines.join('\n');
@@ -703,7 +817,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                     const t2 = String(txt == null ? '' : txt);
                     try {
                         const ctx = document.createElement('canvas').getContext('2d');
-                        if (ctx) { ctx.font = pdfFont(sz, bd); ctx.direction = document.documentElement.dir || 'ltr'; return 72 * ctx.measureText(t2).width / 96; } // v131: match the page bidi direction when measuring
+                        if (ctx) { ctx.font = pdfFont(sz, bd); ctx.direction = document.documentElement.dir || 'ltr'; return 72 * (ctx.measureText(t2).width + 8) / 96; } // v165: +8 matches the canvas pad so Arabic runs are not squashed into the narrower measure
                     } catch (e) {}
                     return t2.length * sz * 0.5;
                 })(text, size, bold);
@@ -718,7 +832,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                         const ctx = cv.getContext('2d');
                         if (ctx) {
                             ctx.font = pdfFont(size, bold); ctx.direction = document.documentElement.dir || 'ltr';
-                            const cw = Math.ceil(ctx.measureText(text).width) + 4;
+                            const cw = Math.ceil(ctx.measureText(text).width) + 8; // v163: +8 (was +4) so mixed RTL/LTR strings never clip their last glyph
                             const chh = Math.ceil(96 * size / 72 * 1.7);
                             cv.width = cw * scale;
                             cv.height = chh * scale;
@@ -816,7 +930,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                        widths: Item 232, Qty 98, Price 105, Amount 88. */
                     const xItem = rtl ? right : cols[0];
                     const xQty = rtl ? right - (cols[1] - cols[0]) : cols[1];
-                    const xPrice = rtl ? xQty - (cols[2] - cols[1]) : cols[3];
+                    const xPrice = rtl ? xQty - (cols[2] - cols[1]) - 8 : cols[3]; // v163: 8pt breathing room before the Qty column in RTL
                     const xAmount = rtl ? xPrice - (cols[3] - cols[2]) : cols[4];
                     const itemAlign = rtl ? 'right' : 'left';
                     const drawHeader = () => {
@@ -834,8 +948,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                     let total = 0, anyPrice = false, anyUnpriced = false; // v152: unpriced lines make the total partial
                     lines.forEach((line) => {
                         if (y > PH - 120) { doc.addPage(); y = 58; drawHeader(); }
-                        const savedRaw = savedPrices[`${type}:${line.key !== undefined ? line.key : lines.indexOf(line)}`];
-                        const remembered = (savedRaw === undefined || savedRaw === null || savedRaw === '' || !Number.isFinite(Number(savedRaw))) ? undefined : Number(savedRaw);
+                        const savedRaw = savedPrices[`${type}:${line.key !== undefined ? line.key : lines.indexOf(line)}`]; const remembered = Object.prototype.hasOwnProperty.call(savedPrices, `${type}:${line.key !== undefined ? line.key : lines.indexOf(line)}`) ? (savedRaw === null || savedRaw === '' || !Number.isFinite(Number(savedRaw)) ? null : Number(savedRaw)) : undefined; /* v165: a consciously cleared price (saved null) stays cleared -- no resurrection from settings */
                         const priceRaw = remembered !== undefined ? remembered : (line.unitPrice === undefined ? null : line.unitPrice);
                         const hasPrice = priceRaw !== null && priceRaw !== undefined && priceRaw !== '';
                         const qty = quoteQtyNumber(line.qty);
@@ -847,7 +960,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                         itemLines.forEach((lt, li) => pdfWrite(doc, lt, xItem, y + li * 13, { align: itemAlign }));
                         qtyLines.forEach((lt, li) => pdfWrite(doc, lt, xQty, y + li * 13, { align: itemAlign }));
                         pdfWrite(doc, hasPrice ? money(Number(priceRaw)) : '', xPrice, y, { align: 'right' });
-                        pdfWrite(doc, amount === null ? '' : money(amount), xAmount, y, { align: 'right' });
+                        const __amtTxt = amount === null ? '' : money(amount); const __amtW = pdfTextWidth(__amtTxt, 10, false); if (__amtTxt && xAmount - __amtW < PDF_M) pdfWrite(doc, __amtTxt, PDF_M, y, { align: 'left' }); else pdfWrite(doc, __amtTxt, xAmount, y, { align: 'right' }); // v165: a long RTL amount never crosses the 36pt margin
                         doc.setDrawColor(210);
                         doc.line(cols[0], y + (rowLines - 1) * 13 + 6, cols[4], y + (rowLines - 1) * 13 + 6);
                         y += (rowLines - 1) * 13 + 20;
@@ -891,18 +1004,18 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                     const emit = (match, label, onlyTool) => {
                         const { tot, byDia } = collectGrandTotals(match, onlyTool);
                         const rows = [];
-                        if (tot.cementBags > 0) rows.push([T.cementBags, tot.cementMixed ? `${fmt(tot.cementKg / 1000)} t ≈ ${Math.round(tot.cementKg / bagKg)} ${unitOf(Math.round(tot.cementKg / bagKg), T.bagUnitOne, T.bagsWord)}` : `${Math.round(tot.cementBags)} ${unitOf(Math.round(tot.cementBags), T.bagUnitOne, T.bagsWord)} (${fmt(tot.cementKg / 1000)} t)`]);
+                        if (tot.cementBags > 0) rows.push([T.cementBags, tot.cementMixed ? `${fmt(tot.cementKg / 1000)} ${T.tonnesWord} ≈ ${Math.round(tot.cementKg / bagKg)} ${unitOf(Math.round(tot.cementKg / bagKg), T.bagUnitOne, T.bagsWord)}` : `${Math.round(tot.cementBags)} ${unitOf(Math.round(tot.cementBags), T.bagUnitOne, T.bagsWord)} (${fmt(tot.cementKg / 1000)} ${T.tonnesWord})`]);
                         if (tot.sand > 0) rows.push([T.sand, `${fmt(tot.sand)} m³`]);
                         if (tot.aggregate > 0) rows.push([T.aggregate, `${fmt(tot.aggregate)} m³`]);
                         if (tot.readyMixM3 > 0) rows.push([T.readyMixOrdered, `${fmt(tot.readyMixM3)} m³`]); // v153
                         if (tot.readyMixTrucks > 0) rows.push([T.readyMixTrucks, formatQty(tot.readyMixTrucks)]);
                         if (tot.formwork > 0) rows.push([T.formworkArea, `${fmt(tot.formwork)} m²`]);
-                        if (tot.glueBags > 0) rows.push([T.glueAdhesive, tot.glueMixed ? `${fmt(tot.glueKg)} kg` : `${Math.round(tot.glueBags)} ${unitOf(Math.round(tot.glueBags), T.bagUnitOne, T.bagsWord)}`]);
+                        if (tot.glueBags > 0) rows.push([T.glueAdhesive, tot.glueMixed ? `${fmt(tot.glueKg)} ${T.kgUnit}` : `${Math.round(tot.glueBags)} ${unitOf(Math.round(tot.glueBags), T.bagUnitOne, T.bagsWord)}`]);
                         if (tot.blocks > 0) rows.push([T.totalBlocks, `${formatQty(tot.blocks)} ${unitOf(tot.blocks, T.pcUnitOne, T.piecesWord)}`]);
                         if (tot.bricks > 0) rows.push([T.totalBricks, `${formatQty(tot.bricks)} ${unitOf(tot.bricks, T.pcUnitOne, T.piecesWord)}`]);
-                        if (tot.steelKg > 0) rows.push([T.totalWeight, `${fmt(tot.steelKg)} kg (${fmt(tot.steelKg / 1000)} t)`]);
+                        if (tot.steelKg > 0) rows.push([T.totalWeight, `${fmt(tot.steelKg)} ${T.kgUnit} (${fmt(tot.steelKg / 1000)} ${T.tonnesWord})`]);
                         Object.keys(byDia).map(Number).sort((a, b) => b - a).forEach((d) => {
-                            rows.push([`Ø${d} mm`, `${fmt(byDia[d].weight)} kg ≈ ${formatQty(byDia[d].bars)} ${T.barsLabel}`]);
+                            rows.push([`Ø${d} mm`, `${fmt(byDia[d].weight)} ${T.kgUnit} ≈ ${formatQty(byDia[d].bars)} ${T.barsLabel}`]);
                         });
                         if (tot.excavation > 0) {
                             rows.push([`${T.excavationMode} — ${T.excavationVolume}`, `${fmt(tot.excavation)} m³`]);
@@ -964,6 +1077,17 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                         emit(null, withRows[0][1], withRows[0][0]);
                     } else {
                         emit(null, '');
+                    }
+                    const gtCostP = buildGrandTotalCost(T); // v163: and with the Project PDF
+                    if (gtCostP) {
+                        if (y > PH - 120) { doc.addPage(); y = 58; }
+                        pdfWrite(doc, gtCostP.label, rtl ? right : PDF_M, y, { size: 12.5, bold: true, align: rtl ? 'right' : 'left' }); y += 18;
+                        gtCostP.rows.forEach((r) => {
+                            if (y > PH - 80) { doc.addPage(); y = 58; }
+                            if (rtl) { const lw = pdfWrite(doc, r[0], right, y, { align: 'right' }); const __vx = right - (lw || 0) - 18; const __vw = pdfTextWidth(r[1], 10, false); if (__vx - __vw < PDF_M) { y += 15; pdfWrite(doc, r[1], right, y, { align: 'right' }); } else pdfWrite(doc, r[1], Math.max(PDF_M + 60, __vx), y, { align: 'right' }); /* v165: long money wraps to its own line */ } else { const __lw2 = pdfTextWidth(r[0], 10, false); pdfWrite(doc, r[0], PDF_M, y, { align: 'left' }); if (PDF_M + __lw2 + 18 + pdfTextWidth(r[1], 10, false) > PW / 2 + 80) { y += 15; pdfWrite(doc, r[1], PDF_M + 18, y, { align: 'left' }); } else pdfWrite(doc, r[1], PW / 2 + 80, y, { align: 'left' }); }
+                            y += 20;
+                        });
+                        y += 10;
                     }
                     const cfProj = contactFooterText();
                     if (cfProj) pdfWrite(doc, cfProj, PW / 2, PH - 30, { align: 'center', size: 9.5 });
@@ -1039,7 +1163,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                     const Tg = translations[localStorage.getItem('language') || 'en'];
                     const text = buildGrandTotalWhatsAppText();
                     await copyTextCompat(text); // v155: clipboard compat (HTTP LAN fallback) — WhatsApp still opens
-                    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+                    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
                     const span = grandTotalWhatsapp.querySelector('span');
                     if (span) { const orig = span.textContent; span.textContent = Tg.quoteWhatsappDone || 'Copied'; setTimeout(() => { span.textContent = orig; }, 2000); }
                 });
@@ -1089,10 +1213,11 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                     // Dispatch change on the checked radio (like .reset-btn does) and
                     // send the wizard back to Step 1 (also missing here).
                     form.querySelectorAll('input[type="radio"]:checked').forEach(radio => radio.dispatchEvent(new Event('change')));
-                    if (typeof window.__wizardGoTo === 'function') window.__wizardGoTo(formId, 0);
+                    if (formId === 'steel') form.querySelectorAll('input[type="hidden"][id$="-mode"]').forEach(i => i.dispatchEvent(new Event('change'))); // v158: hidden per-direction mode fields were restored by value above — resync their seg buttons
                 });
                 lastCalcData.type = null;
                 quoteLinesState = [];
+                document.querySelectorAll('.sanity-banner').forEach(b => b.remove()); // v163: New Project must not leave stale amber warnings on the wiped screen
             }
             // v112: a page restored from the back/forward cache (Chrome
             // restoring a tab, reopening the live preview, …) brings the old
@@ -1121,7 +1246,10 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                 if (h2) h2.classList.add('hidden');
                 const soilPicks = document.getElementById('earthwork-soil-picks');
                 if (soilPicks) soilPicks.classList.toggle('hidden', backfill);
+                const compactionPicks = document.getElementById('earthwork-compaction-picks'); // v159: backfill presets mirror the soil picks
+                if (compactionPicks) compactionPicks.classList.toggle('hidden', !backfill);
                 const swellEl = document.getElementById('earthwork-swell');
+                if (swellEl) swellEl.setAttribute('data-sane', backfill ? '0:50:%' : '0:100:%'); // v163: sanity bound follows the mode (backfill caps at 50%)
                 if (swellEl && (swellEl.value === '' || swellEl.value === lastAutoSwell)) {
                     swellEl.value = backfill ? '15' : '20';
                     lastAutoSwell = swellEl.value;
@@ -1162,9 +1290,9 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
             });
             /* ===== New project: wipe every session table in one tap ===== */
             const newProjectBtn = document.getElementById('new-project-btn');
-            if (newProjectBtn) newProjectBtn.addEventListener('click', () => {
+            if (newProjectBtn) newProjectBtn.addEventListener('click', async () => { /* v164: in-app confirm */
                 const Tn = translations[localStorage.getItem('language') || 'en'];
-                if (!window.confirm(Tn.confirmNewProject || 'Delete all session rows and start a new project?')) return;
+                if (!(await confirmApp(Tn.confirmNewProject || 'Delete all session rows and start a new project?'))) return;
                 /* v113: "Start a new project" must delete EVERY result the user
                    made — not just the session rows. The screenshot showed the
                    Brick Estimation Result card still on screen after tapping it.
@@ -1196,7 +1324,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
             });
 
             document.querySelectorAll('.reset-btn').forEach(button => {
-                button.addEventListener('click', () => {
+                button.addEventListener('click', async () => { /* v164: in-app confirm */
                     const formId = button.dataset.form;
                     const form = document.getElementById(formId);
                     /* Phones put Reset beside Calculate: ask before wiping typed work */
@@ -1214,13 +1342,13 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                         if (el.type === 'checkbox') return el.checked !== el.defaultChecked;
                         return el.value !== el.defaultValue;
                     });
-                    if (dirty && !window.confirm(translations[localStorage.getItem('language') || 'en'].confirmReset || 'Reset all fields in this tool?')) return;
+                    if (dirty && !(await confirmApp(translations[localStorage.getItem('language') || 'en'].confirmReset || 'Reset all fields in this tool?'))) return;
                     form.querySelectorAll('input, select').forEach(input => {
                         if (input.tagName.toLowerCase() === 'select') { 
                             const defOpt = [...input.options].find(o => o.defaultSelected); input.selectedIndex = defOpt ? defOpt.index : 0; input.dispatchEvent(new Event('change')); // v155: restore the default-selected option like cleanOpenState (selectedIndex=0 forced earthwork-soil-type back to Custom)
                         } else if (input.type === 'checkbox') {
-                            input.checked = (input.id === 'brick-include-mortar');
-                            if (input.id === 'brick-include-mortar' || input.id === 'steel-include-lap' || input.id === 'beam-include-stirrups' || input.id === 'column-include-stirrups') input.dispatchEvent(new Event('change'));
+                            input.checked = input.id === 'brick-include-mortar' ? true : input.defaultChecked; // v158: same-bars checkboxes default checked
+                            if (input.id === 'brick-include-mortar' || input.id === 'steel-include-lap' || input.id === 'beam-include-stirrups' || input.id === 'column-include-stirrups' || input.id === 'footing-same-dir' || input.id === 'slab-same-dir') input.dispatchEvent(new Event('change'));
                         } else if (input.type !== 'radio') { 
                              input.value = input.defaultValue; 
                              input.classList.remove('input-error', 'input-valid');
@@ -1234,12 +1362,13 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                     form.querySelectorAll('input[name$="-mode"]:checked, input[name="concrete-delivery"]:checked').forEach(radio => radio.dispatchEvent(new Event('change', { bubbles: true })));
 
                     form.querySelectorAll('#block-num-windows, #block-window-width, #block-window-height, #block-num-doors, #block-door-width, #block-door-height, #brick-num-windows, #brick-window-width, #brick-window-height, #brick-num-doors, #brick-door-width, #brick-door-height').forEach(input => {
-                        input.value = '0';
+                        input.value = ''; // v164: openings start empty (placeholders show realistic sizes)
                     });
 
                     if (formId === 'steel') {
                         const lapDetails = document.getElementById('steel-lap-details');
                         if (lapDetails) lapDetails.open = false;
+                        form.querySelectorAll('input[type="hidden"][id$="-mode"]').forEach(i => i.dispatchEvent(new Event('change'))); // v158: resync per-direction seg buttons after restore
                     }
                     if (formId === 'earthwork') lastAutoSwell = '20'; // v155: auto-swell tracker back to the boot preset (a stale '15' stopped backfill auto-switching 20→15 after Reset)
                     if (formId === 'bricks') { document.getElementById('brick-mortar-thickness').value = '1.0'; document.getElementById('brick-mortar-dry-factor').value = '1.33'; }
@@ -1256,7 +1385,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                         document.getElementById('concrete-type').dispatchEvent(new Event('change'));
                     }
 
-                    document.querySelectorAll('input[name="block-mode"], input[name="brick-mode"], input[name="footing-mode"], input[name="slab-mode"], input[name="concrete-mode"], input[name="earthwork-mode"]').forEach(radio => {
+                    document.querySelectorAll('input[name="block-mode"], input[name="brick-mode"], input[name="concrete-mode"], input[name="earthwork-mode"]').forEach(radio => {
                         if (radio.checked) radio.dispatchEvent(new Event('change'));
                     });
 
@@ -1276,7 +1405,6 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                     applyPricePresets();
                     // v122 (user improvement): Reset restored every field but left
                     // the user sitting on Step 2 — return the wizard to Step 1.
-                    if (typeof window.__wizardGoTo === 'function') window.__wizardGoTo(formId, 0);
                 });
             });
             
@@ -1399,14 +1527,32 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                 beam: document.getElementById('steel-beam-inputs'), column: document.getElementById('steel-column-inputs')
             };
 
+            // v158: the visible control is 4 big buttons; the hidden select
+            // stays the single source of truth (calc, history, previews read it).
+            function syncSteelElemButtons(value) {
+                document.querySelectorAll('.steel-elem-btn').forEach(btn => {
+                    const on = btn.dataset.element === value;
+                    btn.classList.toggle('is-on', on);
+                    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+            }
+            document.querySelectorAll('.steel-elem-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    steelElementSelector.value = btn.dataset.element;
+                    steelElementSelector.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+            });
             steelElementSelector.addEventListener('change', () => {
                 const selectedValue = steelElementSelector.value;
+                syncSteelElemButtons(selectedValue);
                 Object.values(steelInputContainers).forEach(container => container.classList.add('hidden'));
                 const memberQtyRow = document.getElementById('steel-member-qty-row');
                 if (memberQtyRow) memberQtyRow.classList.toggle('hidden', false);
                 const presetBtnEl = document.getElementById('steel-preset-btn');
                 if (presetBtnEl) presetBtnEl.classList.toggle('hidden', !selectedValue);
-                if (selectedValue) {
+                const layersRow = document.getElementById('steel-layers-row'); // v159: slab layers sit beside Cover, slab only
+                if (layersRow) layersRow.classList.toggle('hidden', selectedValue !== 'slab');
+                if (selectedValue && steelInputContainers[selectedValue]) {
                     steelInputContainers[selectedValue].classList.remove('hidden');
                     document.getElementById('steel-step-2-card').classList.remove('hidden');
                     document.getElementById('steel-cost-card').classList.add('hidden'); // v72: prices live in Project settings only
@@ -1415,34 +1561,60 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                     document.getElementById('steel-cost-card').classList.add('hidden');
                 }
             });
+            steelElementSelector.dispatchEvent(new Event('change', { bubbles: true })); // v158: show the default element (Slab) on the one screen at open
 
-            function setupSteelCalcModeToggle(elementType) {
-                const modeRadios = document.querySelectorAll(`input[name="${elementType}-mode"]`);
-                const spacingInputs = document.getElementById(`${elementType}-spacing-inputs`);
-                const numberInputs = document.getElementById(`${elementType}-number-inputs`);
-                modeRadios.forEach(radio => {
-                    radio.addEventListener('change', (e) => {
-                        const isSpacing = e.target.value === 'spacing';
-                        spacingInputs.classList.toggle('hidden', !isSpacing);
-                        numberInputs.classList.toggle('hidden', isSpacing);
-                    });
-                });
-                // The number-mode diameter selects mirror the spacing-mode ones:
-                // one logical control per direction, whichever entry mode is on.
-                [['-diameter-len', '-diameter-len-alt'], ['-diameter-wid', '-diameter-wid-alt']].forEach(pair => {
-                    const primary = document.getElementById(elementType + pair[0]);
-                    const mirror = document.getElementById(elementType + pair[1]);
-                    if (!primary || !mirror) return;
-                    const sync = (from, to) => from.addEventListener('change', () => { to.value = from.value; });
-                    sync(primary, mirror);
-                    sync(mirror, primary);
+            /* v158: per-direction Spacing|Count segments (footing/slab). The
+               hidden *-len-mode / *-wid-mode inputs carry the choice (history
+               save/restore sets them by id + change, which resyncs here);
+               "same bars" (the default) applies the length row to both
+               directions; unticking reveals the width row. */
+            function syncSteelDirUI(elementType, dirKey) {
+                const modeEl = document.getElementById(`${elementType}-${dirKey}-mode`);
+                const mode = modeEl && modeEl.value === 'number' ? 'number' : 'spacing';
+                document.getElementById(`${elementType}-${dirKey}-spacing-wrap`)?.classList.toggle('hidden', mode !== 'spacing');
+                document.getElementById(`${elementType}-${dirKey}-number-wrap`)?.classList.toggle('hidden', mode !== 'number');
+                document.querySelectorAll(`[data-dir-btn="${elementType}-${dirKey}"]`).forEach(btn => {
+                    const on = btn.dataset.mode === mode;
+                    btn.classList.toggle('is-on', on);
+                    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
                 });
             }
-            setupSteelCalcModeToggle('footing');
-            setupSteelCalcModeToggle('slab');
+            function setSteelDirMode(elementType, dirKey, mode) {
+                const modeEl = document.getElementById(`${elementType}-${dirKey}-mode`);
+                if (modeEl) modeEl.value = mode;
+                syncSteelDirUI(elementType, dirKey);
+            }
+            ['footing', 'slab'].forEach(elementType => {
+                ['len', 'wid'].forEach(dirKey => {
+                    document.querySelectorAll(`[data-dir-btn="${elementType}-${dirKey}"]`).forEach(btn => {
+                        btn.addEventListener('click', () => setSteelDirMode(elementType, dirKey, btn.dataset.mode));
+                    });
+                    document.getElementById(`${elementType}-${dirKey}-mode`)?.addEventListener('change', () => syncSteelDirUI(elementType, dirKey));
+                    syncSteelDirUI(elementType, dirKey);
+                });
+                const sameBox = document.getElementById(`${elementType}-same-dir`);
+                const syncSameDir = () => {
+                    const same = !sameBox || sameBox.checked;
+                    document.getElementById(`${elementType}-dir-wid-wrap`)?.classList.toggle('hidden', same);
+                    if (sameBox && !same) { // seed the width row from the length row where still empty
+                        const seed = (fromId, toId) => {
+                            const from = document.getElementById(fromId), to = document.getElementById(toId);
+                            if (from && to && to.value === '' && from.value !== '') to.value = from.value;
+                        };
+                        const lenModeEl = document.getElementById(`${elementType}-len-mode`); const widModeEl = document.getElementById(`${elementType}-wid-mode`); if (lenModeEl && widModeEl) { widModeEl.value = lenModeEl.value; syncSteelDirUI(elementType, 'wid'); } // v159: unticking "same" copies the length direction's mode too
+                        seed(`${elementType}-spacing-len`, `${elementType}-spacing-wid`);
+                        seed(`${elementType}-number-len`, `${elementType}-number-wid`);
+                        seed(`${elementType}-diameter-len`, `${elementType}-diameter-wid`);
+                    }
+                };
+                sameBox?.addEventListener('change', syncSameDir);
+                syncSameDir();
+            });
 
             document.getElementById('beam-include-stirrups').addEventListener('change', function() { document.getElementById('beam-stirrups-details').classList.toggle('hidden', !this.checked); });
             document.getElementById('column-include-stirrups').addEventListener('change', function() { document.getElementById('column-stirrups-details').classList.toggle('hidden', !this.checked); });
+            document.getElementById('beam-include-stirrups').dispatchEvent(new Event('change')); // v159: stirrups default on — show their panels at open
+            document.getElementById('column-include-stirrups').dispatchEvent(new Event('change'));
             // Lap splices: a collapsed <details>; opening it enables the lap math
             // (calc-steel reads #steel-lap-details.open). Custom bars: dynamic rows.
             // v114: the custom-bars row builder was deleted with its element.
@@ -1465,13 +1637,13 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
             let prevCementBagMass = getCementBagMass();
             const bagMassSel = document.getElementById('cement-bag-mass');
             if (bagMassSel) bagMassSel.addEventListener('focus', () => { prevCementBagMass = getCementBagMass(); });
-            bagMassSel?.addEventListener('change', function () {
+            bagMassSel?.addEventListener('change', async function () { /* v164: in-app confirm */
                 /* v154: the entered bag price belongs to the previous bag size — warn (like the currency switch) before keeping its number */
                 const priceEl = document.getElementById('price-cement-bag');
                 const hasPrice = !!priceEl && priceEl.value.trim() !== '' && Number.isFinite(Number(priceEl.value));
                 const now = getCementBagMass();
-                if (hasPrice && prevCementBagMass !== null && now !== prevCementBagMass && typeof window.confirm === 'function' &&
-                    !window.confirm(translations[localStorage.getItem('language') || 'en'].bagPriceWarn || 'The cement price was entered for the previous bag size and is kept as-is — prices are not converted. Switch anyway?')) {
+                if (hasPrice && prevCementBagMass !== null && now !== prevCementBagMass &&
+                    !(await confirmApp(translations[localStorage.getItem('language') || 'en'].bagPriceWarn || 'The cement price was entered for the previous bag size and is kept as-is — prices are not converted. Switch anyway?'))) {
                     this.value = String(prevCementBagMass);
                     updateCementBagNote();
                     return;
@@ -1479,7 +1651,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                 prevCementBagMass = now;
                 updateCementBagNote();
             });
-            languageSelector.addEventListener('change', updateCementBagNote); // v154: the (25 kg) suffix follows the UI language
+            document.addEventListener('app:lang', updateCementBagNote); // v154+v161: suffix follows UI language (was select change)
             updateCementBagNote();
             // One meta store: the Client Quote sheet fields (the old Project
             // settings fields were removed from the panel; these used to read them).
@@ -1502,9 +1674,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                 if (!el) return;
                 if (savedProjectMeta[id] !== undefined) el.value = savedProjectMeta[id];
                
-                el.addEventListener('input', () => {
-                    const data = {}; projectFieldIds.forEach(key => { const node = document.getElementById(key); if (node) data[key] = node.value; });
-                    localStorage.setItem('estimatorProjectMeta', JSON.stringify(data));
+                el.addEventListener('input', () => { clearTimeout(window.__metaSaveTimer); window.__metaSaveTimer = setTimeout(() => { const data = {}; projectFieldIds.forEach(key => { const node = document.getElementById(key); if (node) data[key] = node.value; }); localStorage.setItem('estimatorProjectMeta', JSON.stringify(data)); }, 900); /* v165: deferred so a cancelled currency/bag confirm reverts the select before anything persists */
                     clearTimeout(window.__settingsRefreshTimer); window.__settingsRefreshTimer = setTimeout(() => { if (window.__refreshVisibleResults) window.__refreshVisibleResults(); }, 350); // v155: settings edits refresh untouched result cards (debounced)
                 });
             });
@@ -1515,10 +1685,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                 if (__cur) {
                     previousCurrency = __cur.value;
                     document.getElementById('custom-currency')?.classList.toggle('hidden', __cur.value !== 'other');
-                    __cur.addEventListener('change', () => {
-                        const data = {}; projectFieldIds.forEach(key => { const node = document.getElementById(key); if (node) data[key] = node.value; });
-                        localStorage.setItem('estimatorProjectMeta', JSON.stringify(data));
-                    });
+                    __cur.addEventListener('change', () => { clearTimeout(window.__metaSaveTimer); window.__metaSaveTimer = setTimeout(() => { const data = {}; projectFieldIds.forEach(key => { const node = document.getElementById(key); if (node) data[key] = node.value; }); localStorage.setItem('estimatorProjectMeta', JSON.stringify(data)); }, 900); }); /* v165: persist only after the async confirm settles (cancel reverts first) */
                 }
             } catch (e) {}
             document.querySelectorAll('input, textarea').forEach(input => {
@@ -1559,15 +1726,17 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                 const ratioEl = document.getElementById('concrete-ratio');
                 const custom = !!ratioEl && ratioEl.value === 'custom';
                 const ready = (document.querySelector('input[name="concrete-delivery"]:checked') || {}).value === 'ready';
-                [document.querySelector('label[for="concrete-ratio"]'), ratioEl, document.getElementById('concrete-grade-note')].forEach(el => { if (el) el.classList.toggle('hidden', ready); });
+                /* v159: the grade stays visible in ready-mix (it tells the plant what to pour); only the custom ratio box hides. */
                 document.getElementById('concrete-custom-wrap')?.classList.toggle('hidden', !custom || ready);
-                if (ratioEl) ratioEl.disabled = ready;
+                document.getElementById('concrete-ratio-wrap')?.classList.toggle('sm:col-span-2', !ready); // v159: no blank columns beside the grade select
+                if (ratioEl) ratioEl.disabled = ready; // v162 bug 2: the grade select is plant-locked in ready-mix — never enabled showing "Custom ratio" with no custom box
+                if (ratioEl && ready && ratioEl.value === 'custom') { ratioEl.value = '1:2:4'; ratioEl.dispatchEvent(new Event('change', { bubbles: true })); } // v162 bug 2: reset custom -> standard grade (note re-renders via updateGradeNote)
                 document.getElementById('concrete-truck-capacity-wrap')?.classList.toggle('hidden', !ready); // v153: truck capacity only matters for ready-mix
                 document.getElementById('concrete-advanced-details')?.classList.toggle('hidden', ready); // v153: dry factor / cement density are site-mix inputs
             };
             document.getElementById('concrete-ratio')?.addEventListener('change', updateConcreteMixVisibility);
             document.querySelectorAll('input[name="concrete-delivery"]').forEach(r => r.addEventListener('change', updateConcreteMixVisibility));
-            languageSelector.addEventListener('change', updateConcreteMixVisibility);
+            document.addEventListener('app:lang', updateConcreteMixVisibility); // v161 (was select change)
             updateConcreteMixVisibility();
             /* v151: the lap-splice factor field only matters when the explicit
                "Include lap splices" checkbox is ticked. */
@@ -1580,11 +1749,12 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
             const updateBlockTypeVisibility = () => {
                 const value = document.getElementById('block-type')?.value;
                 document.getElementById('block-custom-profile')?.classList.toggle('hidden', value !== 'custom');
-                document.getElementById('block-hollow-note')?.classList.toggle('hidden', !['hollow', 'thermo_20', 'thermo_15'].includes(value));
+                document.getElementById('block-hollow-note')?.classList.toggle('hidden', !['hollow', 'hollow_15', 'hollow_10', 'hollow_12', 'thermo_20', 'thermo_15'].includes(value)); // v163: all hollow sizes warn on the form (matches the result grout note)
                 document.getElementById('block-glue-recommend')?.classList.toggle('hidden', !(value && /^(aac|thermo)_/.test(value) && document.getElementById('block-joint-type')?.value !== 'glue')); // v154+v155: AAC/thermo are laid with thin-bed glue — remind until glue is actually chosen
             };
             document.getElementById('block-type')?.addEventListener('change', updateBlockTypeVisibility);
             document.getElementById('block-joint-type')?.addEventListener('change', updateBlockTypeVisibility); // v155: choosing thin-bed glue hides the reminder
+            document.getElementById('use-adhesive-btn')?.addEventListener('click', () => { const jt = document.getElementById('block-joint-type'); if (jt) { jt.value = 'glue'; jt.dispatchEvent(new Event('change', { bubbles: true })); } if (navigator.vibrate) navigator.vibrate(10); }); // v162: 1-tap adhesive inside the recommendation note
             updateBlockTypeVisibility();
             const updateBrickTypeVisibility = () => { const value = document.getElementById('brick-type')?.value; document.getElementById('brick-custom-profile')?.classList.toggle('hidden', value !== 'custom'); document.getElementById('brick-hollow-note')?.classList.toggle('hidden', value !== 'hollow_brick'); }; document.getElementById('brick-type')?.addEventListener('change', updateBrickTypeVisibility); updateBrickTypeVisibility();
 
@@ -1645,19 +1815,19 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
             const languageModal = document.getElementById('language-overlay');
             const openLanguagePicker = () => {
                 openModal(languageModal);
-                setTimeout(() => document.getElementById('language-selector')?.focus(), 60);
+                setTimeout(() => document.querySelector('.lang-btn.is-active')?.focus(), 60); // v161
             };
             document.getElementById('lang-indicator')?.addEventListener('click', openLanguagePicker);
             document.getElementById('language-overlay-close-btn')?.addEventListener('click', () => closeModal(languageModal));
             languageModal?.addEventListener('click', (e) => { if (e.target === languageModal) closeModal(languageModal); });
-            document.getElementById('language-selector')?.addEventListener('change', () => setTimeout(() => closeModal(languageModal), 180));
+            document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setTimeout(() => closeModal(languageModal), 180))); // v161: button tap closes the picker
 
             let calculationHistory = JSON.parse(localStorage.getItem('calculationHistory')) || [];
             const historyContainer = document.getElementById('calculation-history');
 
             const saveToHistory = (type, data) => {
                 calculationHistory.unshift({ type, data, timestamp: new Date().toISOString() });
-                if (calculationHistory.length > 10) calculationHistory = calculationHistory.slice(0, 10);
+                if (calculationHistory.length > 50) calculationHistory = calculationHistory.slice(0, 50); // v159: keep the last 50 calculations (was 10)
                 localStorage.setItem('calculationHistory', JSON.stringify(calculationHistory));
                 renderHistory();
             };
@@ -1724,7 +1894,19 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
 
             renderHistory();
             
+            /* v164: live session count on the Home Grand Total tile. */
+            const refreshGrandTotalBadge = () => {
+                const badge = document.getElementById('grandtotal-badge');
+                if (!badge) return;
+                const total = ['concrete', 'blocks', 'bricks', 'steel', 'earthwork'].reduce((s, t) => s + (sessionResults[t] ? sessionResults[t].length : 0), 0);
+                const T = translations[localStorage.getItem('language') || 'en'] || {};
+                badge.hidden = total === 0;
+                badge.textContent = total ? `${total} ${T.itemsWord || 'items'}` : '';
+            };
+            document.addEventListener('app:lang', () => setTimeout(refreshGrandTotalBadge, 0)); // v164: badge word follows the UI language
+
             function renderSessionTable(type) {
+                refreshGrandTotalBadge(); // v164: keep the home tile badge current on every session change
                 const tableBody = document.getElementById(`${type}-table-body`);
                 const tableSection = document.getElementById(`${type}-table-section`);
                 // Cells may hold words baked in the language active when they were
@@ -1786,8 +1968,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                     const meta = JSON.parse(localStorage.getItem('estimatorQuoteMeta') || '{}');
                     const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
                     const priceOf = (ln, i) => {
-                        const raw = savedPrices[`${type}:${ln.key !== undefined ? ln.key : i}`];
-                        const remembered = (raw === undefined || raw === null || raw === '' || !Number.isFinite(Number(raw))) ? undefined : Number(raw);
+                        const raw = savedPrices[`${type}:${ln.key !== undefined ? ln.key : i}`]; const remembered = Object.prototype.hasOwnProperty.call(savedPrices, `${type}:${ln.key !== undefined ? ln.key : i}`) ? (raw === null || raw === '' || !Number.isFinite(Number(raw)) ? null : Number(raw)) : undefined; /* v165: a consciously cleared price (saved null) stays cleared -- no resurrection from settings */
                         return remembered !== undefined ? remembered : (ln.unitPrice === undefined ? null : ln.unitPrice);
                     };
                     let cur = '';
@@ -1797,7 +1978,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                         const hasP = p !== null && p !== undefined && p !== '';
                         const n = quoteQtyNumber(ln.qty);
                         const amount = hasP && n !== null ? Number(p) * n : null;
-                        return `<tr><td>${esc(localizeCell(stripTags(ln.item)))}</td><td>${esc(localizeCell(ln.qty))}</td><td>${hasP ? esc(cur) + formatMoney(Number(p), cur) : ''}</td><td>${amount === null ? '' : esc(cur) + formatMoney(amount, cur)}</td></tr>`;
+                        return `<tr><td>${esc(localizeCell(stripTags(ln.item)))}<span class="quote-qty-inline">${esc(localizeCell(ln.qty))}</span></td><td class="quote-qty-col">${esc(localizeCell(ln.qty))}</td><td>${hasP ? esc(cur) + formatMoney(Number(p), cur) : ''}</td><td>${amount === null ? '' : esc(cur) + formatMoney(amount, cur)}</td></tr>`; // v162: qty stacks under item on <=480px (CSS hides the qty column there)
                     }).join('');
                     const total = lines.reduce((sum, ln, i) => {
                         const p = priceOf(ln, i);
@@ -1814,7 +1995,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                                 ${metaLine('project', T.quoteProject)}${metaLine('client', T.quoteClient)}${metaLine('contractor', T.quoteContractor)}${metaLine('contact', T.quoteContact)}
                             </div>
                             <table class="quote-table">
-                                <thead><tr><th scope="col">${esc(T.quoteItemCol)}</th><th scope="col">${esc(T.quoteQtyCol)}</th><th scope="col">${esc(T.quotePriceCol)}</th><th scope="col">${esc(T.quoteAmountCol)}</th></tr></thead>
+                                <thead><tr><th scope="col">${esc(T.quoteItemCol)}</th><th scope="col" class="quote-qty-col">${esc(T.quoteQtyCol)}</th><th scope="col">${esc(T.quotePriceCol)}</th><th scope="col">${esc(T.quoteAmountCol)}</th></tr></thead>
                                 <tbody>${rows}</tbody>
                                 <tfoot><tr><td colspan="3">${esc(anyUnpricedLines ? (T.partialSubtotal || T.quoteTotalLabel) : T.quoteTotalLabel)}</td><td>${lines.some((l, i) => priceOf(l, i) !== null && priceOf(l, i) !== undefined) ? esc(cur) + formatMoney(total, cur) : esc(T.costNotEntered)}</td></tr></tfoot>
                             </table>
@@ -1879,7 +2060,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
             .card:hover, .btn:hover, .history-item:hover { transform: none !important; }
         }
     </style>
-                    <div style="font-family: 'Inter', 'Noto Sans Arabic', sans-serif; padding: 2rem; direction: ${dir}; background: #ffffff;">
+                    <div style="font-family: Vazirmatn, 'Noto Sans Arabic', sans-serif; padding: 2rem; direction: ${dir}; background: #ffffff;">
                         <h1>${project.project ? `${String(project.project).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))} — ` : ''}${title}</h1>
                         <div style="margin:-1rem 0 1.5rem; color:#4b5563 !important; font-size:.9rem;">
                             ${project.client ? `<strong>${T.quoteClient}:</strong> ${String(project.client).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))} · ` : ''}<strong>${T.quoteDateLabel}:</strong> ${project.date}
@@ -2033,9 +2214,9 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
             ['concrete', 'blocks', 'bricks', 'steel', 'earthwork'].forEach(type => {
                 const clearBtn = document.getElementById(`clear-${type}-table`);
                 if(clearBtn) {
-                    clearBtn.addEventListener('click', () => {
+                    clearBtn.addEventListener('click', async () => { /* v164: in-app confirm */
                         const T = translations[localStorage.getItem('language') || 'en'];
-                        if (sessionResults[type].length && !window.confirm(T.confirmClearTable || 'Delete all rows in this table?')) return;
+                        if (sessionResults[type].length && !(await confirmApp(T.confirmClearTable || 'Delete all rows in this table?'))) return;
                         sessionResults[type] = [];
                         renderSessionTable(type);
                     });
@@ -2098,6 +2279,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                calculate time are refreshed; edited forms keep their card for a manual
                Calculate tap. __langRecalc reuses the no-duplicate-session-row guard. */
             function refreshVisibleResults(force) { // v156: force = language switch (see call site)
+                const __prevQuoteType = quoteCurrentType; const __prevLastType = lastCalcData.type; /* v165: the fixed-order recalc clicks must not steal the open Summary's tool */
                 window.__langRecalc = true; // v155: flag BEFORE the clicks (handlers push session rows synchronously during click) and cleared in finally — a setTimeout clear loses to microtask continuations and muted the NEXT legitimate Calculate (session row lost)
                 try {
                     ['concrete', 'blocks', 'bricks', 'steel', 'earthwork'].forEach(type => {
@@ -2110,7 +2292,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                         if (!force && data.__sig && fEl && JSON.stringify(getFormInputValues(fEl)) !== data.__sig) return; // v156: a LANGUAGE switch forces the rebuild (stale-language cards are worse than submitting the shown inputs); settings changes stay guarded
                         btn.click();
                     });
-                } finally { window.__langRecalc = false; }
+                } finally { window.__langRecalc = false; quoteCurrentType = __prevQuoteType; lastCalcData.type = __prevLastType; } // v165
             }
             window.__refreshVisibleResults = refreshVisibleResults;
 
@@ -2157,7 +2339,8 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                 'price-brick': ['brick-cost'],
                 'price-glue': ['block-glue-cost'],
                 'price-formwork': ['concrete-formwork-cost'],
-                'price-ready-mix': ['concrete-ready-mix-cost'] // v152: ready-mix price per m³
+                'price-ready-mix': ['concrete-ready-mix-cost'], // v152: ready-mix price per m³
+                'price-earthwork': [] /* v164: read directly by the earthwork calc (no mirror field) */
             };
             const loadPricePresets = () => {
                 try { return JSON.parse(localStorage.getItem(PRICES_KEY) || '{}') || {}; } catch (e) { return {}; }
@@ -2190,12 +2373,16 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                     });
                 });
             };
+            const syncConcPricesLinkBtn = () => { const b = document.getElementById('concrete-prices-link-btn'); if (!b) return; let has = false; try { Object.keys(pricePresetMap).forEach(k2 => { const e2 = document.getElementById(k2); if (e2 && String(e2.value || '').trim() !== '') has = true; }); } catch (e) {} const res = document.getElementById('concrete-result'); b.classList.toggle('hidden', has || !!(res && !res.classList.contains('hidden'))); }; // v165: settings shortcut hides once prices exist or a result is on screen
+            window.__syncConcPricesLink = syncConcPricesLinkBtn;
+            const __validatePriceEl = (el) => { const v = String(el.value || '').trim(); const n = v === '' ? NaN : Number((window.__normalizeNumText || ((x) => x))(v)); const bad = v !== '' && (!Number.isFinite(n) || n < 0); setTimeout(() => { el.classList.toggle('input-error', bad); if (bad) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); }, 0); }; // v165: ring deferred past the document input listener that clears rings on type
+            const __debouncedResultRefresh = () => { clearTimeout(window.__settingsRefreshTimer); window.__settingsRefreshTimer = setTimeout(() => { if (window.__refreshVisibleResults) window.__refreshVisibleResults(); }, 350); };
             Object.keys(pricePresetMap).forEach(pid => {
-                const st = document.getElementById(pid);
-                if (st) st.addEventListener('input', () => { savePricePresets(); applyPricePresets(); });
+                            const st = document.getElementById(pid);
+                if (st) st.addEventListener('input', () => { savePricePresets(); applyPricePresets(); __validatePriceEl(st); syncConcPricesLinkBtn(); __debouncedResultRefresh(); }); // v165: edits refresh open result cards instead of leaving them stale
                 pricePresetMap[pid].forEach(tid => {
                     const el = document.getElementById(tid);
-                    if (el) el.addEventListener('input', () => { delete el.dataset.presetPrice; });
+                    if (el) el.addEventListener('input', () => { delete el.dataset.presetPrice; __validatePriceEl(el); __debouncedResultRefresh(); });
                 });
             });
             // v112: every open starts empty — fields back to defaults, session at
@@ -2209,7 +2396,23 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                     if (el && saved[pid] !== undefined) el.value = saved[pid];
                 });
             })();
-            setTimeout(applyPricePresets, 0);
+            setTimeout(applyPricePresets, 0); syncConcPricesLinkBtn(); // v165
+            /* v162: Clear all prices — wipe the saved presets, the settings
+               fields and every flagged calculator mirror in one tap. */
+            const clearAllPricesBtn = document.getElementById('clear-all-prices-btn');
+            if (clearAllPricesBtn) clearAllPricesBtn.addEventListener('click', () => {
+                try { localStorage.removeItem(PRICES_KEY); } catch (e) {}
+                Object.keys(pricePresetMap).forEach(pid => {
+                    const el = document.getElementById(pid);
+                    if (el) el.value = '';
+                    pricePresetMap[pid].forEach(tid => { const t = document.getElementById(tid); if (t) { t.value = ''; delete t.dataset.presetPrice; } });
+                });
+                savePricePresets(); syncConcPricesLinkBtn(); if (window.__refreshVisibleResults) window.__refreshVisibleResults(); /* v165: cleared prices refresh open cards now */ if (navigator.vibrate) navigator.vibrate(10);
+            });
+            /* v162: currency symbol inside every settings price field. */
+            const syncCurSymbols = () => { let cur = ''; try { cur = getCurrency(); } catch (e) {} document.querySelectorAll('.js-cur-sym').forEach(s => { s.textContent = cur; }); };
+            ['currency', 'custom-currency'].forEach(id => { const el = document.getElementById(id); if (el) { el.addEventListener('change', () => { clearTimeout(window.__curSymTimer); window.__curSymTimer = setTimeout(syncCurSymbols, 900); }); el.addEventListener('input', () => { clearTimeout(window.__curSymTimer); window.__curSymTimer = setTimeout(syncCurSymbols, 900); }); /* v165: symbols follow the CONFIRMED currency */ } });
+            syncCurSymbols();
 
             /* v114: BRC mesh presets/listeners deleted with the BRC element. */
 
@@ -2257,12 +2460,21 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
             const gradeNoteKey = { '1:3:6': 'gradeNoteC15', '1:2:4': 'gradeNoteC20', '1:1.5:3': 'gradeNoteC25' };
             const updateGradeNote = () => {
                 if (!concreteRatioEl || !concreteGradeNoteEl) return;
+                const readyNow = (document.querySelector('input[name="concrete-delivery"]:checked') || {}).value === 'ready';
+                if (readyNow) { // v162 bug 2: plant-set grade note (visible, honest) — replaces the stale preset note
+                    concreteGradeNoteEl.classList.remove('hidden');
+                    concreteGradeNoteEl.setAttribute('data-lang', 'gradePlantSet');
+                    setLangText(concreteGradeNoteEl, translations[localStorage.getItem('language') || 'en'].gradePlantSet);
+                    return;
+                }
                 if (concreteRatioEl.value === 'custom') { concreteGradeNoteEl.classList.add('hidden'); return; } // v151: no preset note for a custom ratio
+                concreteGradeNoteEl.classList.remove('hidden'); // v162 bug 1: switching back from Custom must un-hide the note
                 const key = gradeNoteKey[concreteRatioEl.value] || 'gradeNoteC20';
                 concreteGradeNoteEl.setAttribute('data-lang', key);
                 setLangText(concreteGradeNoteEl, translations[localStorage.getItem('language') || 'en'][key]);
             };
             if (concreteRatioEl) concreteRatioEl.addEventListener('change', updateGradeNote);
+            document.querySelectorAll('input[name="concrete-delivery"]').forEach(r => r.addEventListener('change', updateGradeNote)); // v162: note follows delivery mode too
             updateGradeNote();
 
             /* ===== Client quote (printable A4) ===== */
@@ -2294,6 +2506,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                     const anyPrice = quoteLinesState.some((l) => l.price !== null && l.price !== undefined);
                     const anyUnpriced = quoteLinesState.some((l) => l.price === null || l.price === undefined); // v152: a partial sum must never read as the Grand Total
                     tEl.textContent = anyPrice ? (anyUnpriced ? `${Tq.partialSubtotal}: ${quoteCurrency()}${formatMoney(total, quoteCurrency())}` : `${quoteCurrency()}${formatMoney(total, quoteCurrency())}`) : Tq.costNotEntered;
+                const plRow = document.getElementById('quote-prices-link-row'); if (plRow) plRow.hidden = anyPrice; // v159: cost-not-entered -> one tap to the price fields
                 }
             };
             /* v153: Summary-edited prices override Project Settings via
@@ -2345,8 +2558,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                 const tbody = document.getElementById('quote-items');
                 tbody.innerHTML = '';
                 quoteLinesState = lines.map((ln, i) => {
-                    const remRaw = savedPrices[`${type}:${ln.key !== undefined ? ln.key : i}`];
-                    const remembered = (remRaw === undefined || remRaw === null || remRaw === '' || !Number.isFinite(Number(remRaw))) ? undefined : Number(remRaw);
+                    const remRaw = savedPrices[`${type}:${ln.key !== undefined ? ln.key : i}`]; const remembered = Object.prototype.hasOwnProperty.call(savedPrices, `${type}:${ln.key !== undefined ? ln.key : i}`) ? (remRaw === null || remRaw === '' || !Number.isFinite(Number(remRaw)) ? null : Number(remRaw)) : undefined; /* v165: a consciously cleared price (saved null) stays cleared -- no resurrection from settings */
                     return {
                         item: ln.item, qty: ln.qty, key: ln.key,
                         price: remembered !== undefined ? remembered : (ln.unitPrice === undefined ? null : ln.unitPrice)
@@ -2354,10 +2566,12 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                 });
                 quoteLinesState.forEach((ln, i) => {
                     const tr = document.createElement('tr');
-                    tr.innerHTML = `<td class="quote-item"></td><td class="quote-qty"></td><td><input type="text" inputmode="decimal" min="0" step="0.01" class="quote-input quote-price"></td><td class="quote-amount" id="quote-amount-${i}"></td>`;
+                    tr.innerHTML = `<td class="quote-item"></td><td class="quote-qty quote-qty-col"></td><td><input type="text" inputmode="decimal" min="0" step="0.01" class="quote-input quote-price"></td><td class="quote-amount" id="quote-amount-${i}"></td>`; // v162: editor qty column hides <=480px like the printed sheet
                     tr.querySelector('.quote-item').textContent = localizeCell(stripTags(ln.item));
                     tr.querySelector('.quote-qty').textContent = localizeCell(ln.qty);
+                    const qsInline = document.createElement('span'); qsInline.className = 'quote-qty-inline'; qsInline.textContent = localizeCell(ln.qty); tr.querySelector('.quote-item').appendChild(qsInline); // v162: qty stacks under item <=480px
                     const priceInput = tr.querySelector('input');
+                    priceInput.setAttribute('aria-label', (stripTags(ln.item) || 'Item') + ' — ' + ((typeof T !== 'undefined' && T && T.quotePriceCol) || 'Unit price')); // v165
                     priceInput.value = (ln.price === null || ln.price === undefined) ? '' : ln.price;
                     priceInput.addEventListener('input', () => {
                         const v = priceInput.value.trim();
@@ -2393,8 +2607,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                 quoteCurrentType = t;
                 const savedPrices = JSON.parse(localStorage.getItem(quotePriceKey) || '{}');
                 quoteLinesState = lines.map((ln, i) => {
-                    const remRaw = savedPrices[`${t}:${ln.key !== undefined ? ln.key : i}`];
-                    const remembered = (remRaw === undefined || remRaw === null || remRaw === '' || !Number.isFinite(Number(remRaw))) ? undefined : Number(remRaw);
+                    const remRaw = savedPrices[`${t}:${ln.key !== undefined ? ln.key : i}`]; const remembered = Object.prototype.hasOwnProperty.call(savedPrices, `${t}:${ln.key !== undefined ? ln.key : i}`) ? (remRaw === null || remRaw === '' || !Number.isFinite(Number(remRaw)) ? null : Number(remRaw)) : undefined; /* v165: a consciously cleared price (saved null) stays cleared -- no resurrection from settings */
                     return {
                         item: ln.item, qty: ln.qty, key: ln.key,
                         price: remembered !== undefined ? remembered : (ln.unitPrice === undefined ? null : ln.unitPrice)
@@ -2411,6 +2624,9 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                 return true;
             }
             window.__ensureQuoteState = ensureQuoteState;
+            const syncQuoteColspan = () => { const c = document.getElementById('quote-total-label-cell'); if (c) c.setAttribute('colspan', window.innerWidth <= 480 ? '2' : '3'); }; // v163: editor footer follows the hidden qty column (display:none + adjusted colspan)
+            syncQuoteColspan();
+            window.addEventListener('resize', syncQuoteColspan);
             document.addEventListener('click', (e) => {
                 const btn = e.target.closest && e.target.closest('.quote-btn');
                 if (!btn) return;
@@ -2434,6 +2650,11 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
             document.getElementById('quote-close-btn')?.addEventListener('click', () => {
                 quoteOverlay.classList.add('hidden');
                 quoteOverlay.setAttribute('aria-hidden', 'true');
+            });
+            document.getElementById('quote-open-prices-btn')?.addEventListener('click', () => { // v159: straight from "Cost not entered" to the price fields
+                quoteOverlay.classList.add('hidden');
+                quoteOverlay.setAttribute('aria-hidden', 'true');
+                if (typeof window.openTool === 'function') window.openTool('settings');
             });
             /* v127: tap-outside-to-close */
             quoteOverlay.addEventListener('click', (e) => {
@@ -2619,14 +2840,18 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
             /* ===== Steel: fill typical values (assumptions only — never your measurements) ===== */
             const steelPresets = {
                 footing: () => {
-                    const mode = document.querySelector('input[name="footing-mode"][value="spacing"]');
-                    if (mode && !mode.checked) { mode.checked = true; mode.dispatchEvent(new Event('change')); }
+                    setSteelDirMode('footing', 'len', 'spacing');
+                    setSteelDirMode('footing', 'wid', 'spacing');
+                    const same = document.getElementById('footing-same-dir');
+                    if (same && !same.checked) { same.checked = true; same.dispatchEvent(new Event('change')); }
                     setVal('footing-spacing-len', 150); setVal('footing-spacing-wid', 150);
                     setSel('footing-diameter-len', 12); setSel('footing-diameter-wid', 12);
                 },
                 slab: () => {
-                    const mode = document.querySelector('input[name="slab-mode"][value="spacing"]');
-                    if (mode && !mode.checked) { mode.checked = true; mode.dispatchEvent(new Event('change')); }
+                    setSteelDirMode('slab', 'len', 'spacing');
+                    setSteelDirMode('slab', 'wid', 'spacing');
+                    const same = document.getElementById('slab-same-dir');
+                    if (same && !same.checked) { same.checked = true; same.dispatchEvent(new Event('change')); }
                     setVal('slab-spacing-len', 150); setVal('slab-spacing-wid', 150);
                     setSel('slab-diameter-len', 10); setSel('slab-diameter-wid', 10);
                 },
@@ -2672,7 +2897,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
 
     /* what x how — exactly what each document can do */
     const MATRIX = {
-        calc:    { save: 1, pdf: 1, csv: 1, print: 0, whats: 1, copy: 0 },
+        calc:    { save: 1, pdf: 1, csv: 1, print: 1, whats: 1, copy: 1 }, // v159 interim: calc Print/Copy ride the existing print CSS + text builder until a real PDF engine lands
         list:    { save: 0, pdf: 0, csv: 0, print: 0, whats: 1, copy: 1 },
         summary: { save: 0, pdf: 1, csv: 0, print: 1, whats: 1, copy: 1 },
         project: { save: 0, pdf: 1, csv: 0, print: 1, whats: 1, copy: 1 }
@@ -2707,7 +2932,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
     }
     function runType(type) {
         const d = expDoc;
-        if (!docReady(d)) { const TT = (window.__translations || {})[localStorage.getItem('language') || 'en'] || {}; if (window.__showError) window.__showError(TT.quoteNoItems || 'Calculate first, then open the summary.'); return false; } // v156 guard
+        if (!docReady(d)) { const TT = (window.__translations || {})[(window.__meStorage || localStorage).getItem('language') || 'en'] || {}; if (window.__showError) window.__showError(TT.quoteNoItems || 'Calculate first, then open the summary.'); return false; } // v156 guard
         if (d === 'summary' && window.__ensureQuoteState) window.__ensureQuoteState(expTool);
         if (type === 'save') return d === 'calc' && fire('.save-history-btn');
         if (type === 'pdf') {
@@ -2717,6 +2942,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
         }
         if (type === 'csv') return d === 'calc' && fire('.export-csv-btn');
         if (type === 'print') {
+            if (d === 'calc') { window.print(); return true; } // v159 interim
             if (d === 'project') return fire('#grandtotal-print-btn');
             return d === 'summary' && fire('#quote-print-btn');
         }
@@ -2738,7 +2964,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                 const text = lines.join('\n');
                 if (!text) return false;
                 window.__copyTextCompat(text); // v155: side-copy that also works over HTTP LAN
-                window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+                window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
                 return true;
             }
             if (d === 'list') {
@@ -2750,7 +2976,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                     const text = btn.__buildOrderText();
                     if (text) {
                         window.__copyTextCompat(text); // v155: side-copy that also works over HTTP LAN — WhatsApp still opens
-                        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+                        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
                         return true;
                     }
                 }
@@ -2760,7 +2986,7 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
                     if (hv3) { const hl3 = root.querySelector('.rh-label'); const hc3 = root.querySelector('.rh-cost strong'); ls3.push(((hl3 ? hl3.textContent.trim() + ': ' : '') + hv3.textContent.trim() + (hc3 ? ' — ' + hc3.textContent.trim() : ''))); }
                     root.querySelectorAll('.result-item').forEach(it => { if (it.style.display === 'none' || it.getAttribute('aria-hidden') === 'true') return; const t = it.textContent.replace(/\s+/g, ' ').trim(); if (t) ls3.push('- ' + t); });
                     const t3 = ls3.join('\n');
-                    if (t3) { window.__copyTextCompat(t3); window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(t3)}`, '_blank'); return true; }
+                    if (t3) { window.__copyTextCompat(t3); window.open(`https://wa.me/?text=${encodeURIComponent(t3)}`, '_blank'); return true; }
                 }
                 return fire('.order-share');
             }
@@ -2768,6 +2994,23 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
             return fire('#quote-whatsapp-btn');
         }
         if (type === 'copy') {
+            if (d === 'calc') { // v159 interim: same text the calc WhatsApp branch builds (headline + visible rows + IG footer)
+                const root = resultEl();
+                if (!root) return false;
+                const lines = [];
+                const h3 = root.querySelector('h3');
+                if (h3) lines.push(h3.textContent.trim());
+                const hvC = root.querySelector('.rh-value');
+                if (hvC) { const hlC = root.querySelector('.rh-label'); const hcC = root.querySelector('.rh-cost strong'); lines.push(((hlC ? hlC.textContent.trim() + ': ' : '') + hvC.textContent.trim() + (hcC ? ' \u2014 ' + hcC.textContent.trim() : ''))); }
+                else { const tpC = root.querySelector('.total-cost-print'); if (tpC) lines.push(tpC.textContent.replace(/\s+/g, ' ').trim()); }
+                root.querySelectorAll('.result-item').forEach(it => { if (it.style.display === 'none' || it.getAttribute('aria-hidden') === 'true') return; const t = it.textContent.replace(/\s+/g, ' ').trim(); if (t) lines.push('- ' + t); });
+                const cfC = (window.__contactFooterText && window.__contactFooterText()) || '';
+                if (cfC) lines.push('', cfC);
+                const textC = lines.join('\n');
+                if (!textC) return false;
+                window.__copyTextCompat(textC).then((okFlag) => { if (okFlag && window.__showCopyToast) window.__showCopyToast(); });
+                return true;
+            }
             if (d === 'list') {
                 // v151: Shopping list -> Copy puts the order list on the clipboard.
                 const root = resultEl();
@@ -2798,12 +3041,14 @@ sessionResults: "نتائج الجلسة الحالية", clearTable: "مسح ا
             b.setAttribute('aria-checked', String(b.getAttribute('data-doc') === doc));
             const okDoc = docReady(b.getAttribute('data-doc')); // v156: grey out docs with nothing behind them
             b.classList.toggle('is-disabled', !okDoc);
+            b.classList.toggle('is-gone', !okDoc); // v162: hide unsupported docs instead of long grey rows
             b.setAttribute('aria-disabled', String(!okDoc));
         });
         const m = MATRIX[doc] || MATRIX.calc;
         Array.prototype.forEach.call(overlay.querySelectorAll('.export-type'), (b) => {
             const ok = !!m[b.getAttribute('data-type')];
             b.classList.toggle('is-disabled', !ok);
+            b.classList.toggle('is-gone', !ok); // v162: hide unsupported types for this doc
             b.setAttribute('aria-disabled', String(!ok));
         });
     }

@@ -13,6 +13,20 @@ Open `http://localhost:8000` on your computer. For a phone on the same Wi-Fi net
 
 ## What changed in this revision
 
+- **Steel simplified to one screen (v158)**: the Rebar wizard and its Next
+  button are gone — four big element buttons (Footing · Slab · Beam ·
+  Column, Slab preselected) switch the form in place, driven by the same
+  hidden `#steel-element-selector` the calc/history/preview already read.
+  Footing/Slab share one bar row per direction: Length, Width, Cover, then
+  Ø + Spacing (or Count) with a per-direction Spacing|Count segment;
+  "Same bars both directions" (default) applies the length row to both
+  directions — untick it for a different width row. The hidden mirrored
+  `-diameter-*-alt` selects and the global `footing-mode`/`slab-mode`
+  radios are deleted. Beam/Column stirrups now pre-fill Spacing 200 + Ø8.
+  Shop bar length, slab layers and lap splices live in one collapsed
+  **Advanced settings** section; the preset button is a small link; the
+  steel `?` hints are removed except Cover. No formula changed (460 keys
+  per language, +`sameBarsBoth`).
 - **Fifth-critique fixes (v156)**: a language switch now rebuilds visible
   result cards in the new language even when inputs were edited after
   calculating (settings edits stay signature-guarded); Sorani documents
@@ -91,7 +105,7 @@ Open `http://localhost:8000` on your computer. For a phone on the same Wi-Fi net
 - Removed the desktop metric dashboard from the small-screen calculator view, so the form starts higher on the screen. Phone tabs live in the bottom navigation; tablet/desktop use the standard tabs and action buttons.
 - Bottom navigation respects the device safe area, and the keyboard hides the fixed action bar while typing.
 - Fixed the specific iPhone screenshot failure: universal `border-box` sizing, full-width constrained number-field wrappers, and no native duplicate spinners. The width and padding of numeric inputs now stay inside their cards, just like selects.
-- The service-worker cache name tracks the app version (currently **v156**), so an updated copy replaces the old shell cleanly instead of serving a stale one.
+- The service-worker cache name tracks the app version (currently **v165**), so an updated copy replaces the old shell cleanly instead of serving a stale one.
 
 ## Verification
 
@@ -134,7 +148,7 @@ Phone-UX fixes (October 2026): the status-bar/browser-bar colour now tracks the 
 > **Historical changelog:** the entries below describe their own revision.
 > Features they mention that no longer exist (BRC mesh, custom bars, one-way
 > slab, 40 mm default covers) were removed or changed later — the newest
-> entry (v156, first entry below) describes current behaviour.
+> entry (v165, first entry below) describes current behaviour.
 
 ## v53
 
@@ -1271,6 +1285,359 @@ Root cause: on the user's mobile path, separate image FILE requests fail
   pixel-identical to the normal render (logo, 5 tiles, bottom-bar glyphs)
 
 No calculation logic changed. Test pins updated with stated reason (v117).
+
+## v165 — Audit fixes: leak-free schedule, RTL badges, honest money, billable summary lines (2026-12-29)
+
+**Steel schedule leak + comma decimals.** A leftover source comment no longer
+prints inside the steel bar schedule, and the thousands-comma heuristic now
+refuses a leading zero: `0,115` / `0,200` stay decimal commas (0.115 / 0.200)
+instead of becoming 115 / 200.
+
+**RTL unit badges.** Unit badges and the settings currency symbol now sit on
+the physical right (matching the reserved padding of the `dir=ltr` inputs),
+and `kg/m³` fields reserve 64px. The settings grids stack to one column on
+phones (Local Material Prices at 320px). The confirm sheet clears the home
+indicator and joined the focus-trapped dialogs, so Escape closes the confirm
+itself.
+
+**Honest Grand Total money.** Money rows go through `formatMoney` (IQD grouped
+without `.00`, e.g. `د.ع 12,500` instead of `12500.00`), and bogus `0.00`
+buckets from unpriced calculators no longer print — while the `(partial)`
+label still remembers them.
+
+**Summary billing.** Ready-mix bills only the ordered-m³ line (the trucks line
+forced "(partial)" when unpriced and double-billed when priced; the count
+stays on the result card). Earthwork bills its priced volume line. Clearing a
+Summary price now sticks — saved prices are presence-checked, so a deliberate
+clear no longer resurrects the settings price on reopen.
+
+**Deferred confirms.** Cancelling the currency or bag-size switch persists
+nothing and leaves the `د.ع`/`$` symbols untouched: meta saves and symbol
+syncs wait ~900ms for the async confirm to settle. Settings price edits and
+Clear-all-prices refresh open result cards (debounced) instead of leaving them
+stale, and the refresh loop restores the open Summary's tool afterwards.
+
+**Validation rings.** Negative settings prices ring their own field on input;
+the narrower-wall errors ring the active mode's field (area/volume/dims);
+density errors ring the density field; fields inside collapsed sections are
+surfaced by opening them; steel/concrete ring only the invalid fields; the
+visible-only ring filter also fixes the dead `.num-field:has(> .input-error)`
+selector. The concrete "Add prices" shortcut hides once prices exist or a
+result is on screen.
+
+**PDF/print/export.** Long RTL amounts clamp inside the 36pt margin, GT money
+rows wrap instead of crossing the margin, canvas-measured Arabic runs use the
+same +8px pad they are drawn with, the printed summary footer always spans 3
+columns, print CSS uses the loaded Vazirmatn stack, and the export sheet reads
+the language through the storage bridge.
+
+**Text fixes.** Order text keeps a space before units (`4.00 m³`) and the cost
+label (`Cost: …`); Summary price inputs carry aria-labels; masonry density
+fields declare `kg/m³`; icon-only clear-table buttons drop `data-lang` (aria
+remains); the app-menu focus race is settled (80ms). Kurdish/Sorani wording
+corrected across `pricesEdit`, confirm Yes/No, `priceEarthwork`,
+`lapScheduleNote`, `gradePlantSet`, `errCustomRatio`, `dimPlaceholderTD` and
+the ku glue terms (چەسپێ aligned).
+
+**Tests.** calculations.test.js gains v165 pins (leak, guard, formatMoney GT,
+colspan, billing lines, deferred timers, presence check, CSS rules,
+translations); mobile-geometry extends the leak scan to `/* */` and asserts
+the 320px settings stack, confirm-sheet fit and RTL badge padding. sw cache →
+`material-estimator-v165`; manifest `?v=165`. No calculation formulas changed.
+
+## v164 — Ready-mix hero, visible Summary/Copy, confirm modal, unit badges, earthwork pricing (2026-10-14)
+
+**Ready-Mix hero = ordered volume.** In ready-mix mode the big hero number is
+now the **ordered** m³ (rounded up as the plant will bill it), with the net
+volume as a subtle sub-line underneath — no more glancing at 3.60 m³ and
+ordering short when the order is 4 m³.
+
+**Result actions you can actually reach.** Every result card now shows a
+visible **Summary** button (opens the editable priced Material Summary
+directly — no more Menu hunting), and the **What to order** header gains a
+1-tap **Copy** button that puts the order list on the clipboard for
+WhatsApp/Viber. Save + Summary + Share/Export are the visible row; CSV/PDF
+stay as export-sheet plumbing.
+
+**In-app confirm modal.** Reset, Clear Table, Start a New Project, the
+currency switch and the cement bag-size switch now ask through a themed
+modal with translated Yes/Cancel buttons instead of the browser's
+OS-styled English `window.confirm()` — no `window.confirm` remains in the
+app source.
+
+**Unit badges in numeric inputs.** 66 dimension fields carry a subtle muted
+unit tag inside the box (m, mm, cm, m², m³, %, kg) before the steppers, so
+metres and millimetres can't be confused while scanning Steel or Masonry
+forms.
+
+**Earthwork pricing + provenance notes.** Project settings gains an optional
+**Earthwork (per m³)** price: when set, earthwork results show a cost row and
+the amount joins the Project Grand Total money total (completeness judged
+like every other tool). Result cards whose prices auto-fill from Project
+settings show a quiet "Prices set in Project settings · Edit" note linking
+straight to settings.
+
+**Home tile session badge + openings placeholders.** The Project Grand Total
+tile shows a live count badge ("3 items") of saved session calculations.
+Manage Openings fields start empty with realistic placeholders (windows
+1.2×1.5, doors 0.9×2.1) instead of a hard-coded 0.
+
+**Tests.** The mobile-geometry suite (kept strict) gains v164 assertions: no
+`//` comment text ever renders in a result card or `<details>`, the
+`.num-field` error ring stays visible on validation failure, steel
+Beam/Column placeholders are mm (≥100), exactly one smooth scroll follows
+Calculate, and the desktop scroll-margin clears the sticky header. Six new
+keys per language (`pricesFromSettings`, `pricesEdit`, `priceEarthwork`,
+`confirmYesBtn`, `confirmCancelBtn`, `itemsWord`) via `v164ExtraLabels`;
+base dictionary stays 460. sw cache → `material-estimator-v164`; manifest
+icons `?v=164`. No numeric behaviour changed.
+
+## v163 — Critique round: leaked comment, honest totals, single scroll, field-highlight corrections (2026-10-14)
+
+**Critical fixes.** A stray `// v156:` source comment printed as visible text
+under the steel bar schedule — deleted. Steel mm placeholders now match their
+units and shipped values (beam width 250, depth 500, column 300×300; covers
+20/25/25, stirrup spacing 200). The steel Column error highlighted a
+nonexistent `column-length` field — it now rings `column-height`. The hollow-
+block formwork note covers all six hollow sizes (was 3). Project Grand Total
+no longer calls itself "Subtotal (partial)" merely because Earth Work (which
+has no prices) is included — completeness is judged only over priced entries —
+and the money total now travels into the Grand Total **PDF** and **WhatsApp**
+order too, via one shared helper. Calculate now smooth-scrolls exactly once
+(three competing scrolls removed) and result titles clear the sticky desktop
+header. Validation rings now show on the whole stepper group
+(`.num-field` gets the red ring too — the inner input's ring was clipped by
+`overflow:hidden`), and errors highlight the fields the active mode actually
+uses (custom dims, by-area, direct m³, circular column). "Start a new
+project" clears stale amber sanity banners like Reset does.
+
+**Medium items.** Earthwork backfill swell sanity bound follows the mode
+(0:50% vs 0:100%). The concrete calculation trail states when formwork is
+unpriced instead of presenting a materials-only sum as the full price. The
+phone Material Summary hides the Qty column cleanly (`display:none` with the
+footer colspan synced in editor and printed sheet). Quote PDF gains breathing
+room (RTL price column gap, wider canvas text buffer).
+
+**Cleanup.** All dead wizard code is deleted (JS builder/nav bridge, progress/
+step CSS, edit-inputs bar, the trapped hidden "Add prices" link — it now sits
+visibly above the Concrete result), plus the unused language-selector lookup
+and a dead regex. Manifest theme colour unified with the page, orientation
+`any`. Sorani copy: `کگم` standardised, `چەسپ` replaces `گلو`, a home-tip typo
+fixed; English error wording smoothed. sw cache → `material-estimator-v163`;
+manifest icons `?v=163`. No numeric behaviour changed.
+
+## v162 — Single-screen tools + critique bug-fix round (2026-10-14)
+
+**All five tools are now single-screen (user decision).** The wizard (steps,
+Next/Back, progress bar) is removed from Concrete, Blocks, Bricks, Steel and
+Earth Work: every form is one scroll with Calculate always reachable, and a
+finished result scrolls into view with the inputs still visible above it. The
+guide banner is rewritten ("Fill in the form, then tap Calculate below.") —
+there are no steps to move through any more.
+
+**Five reported bugs fixed.** (1) The concrete grade note vanished forever
+after picking Custom ratio — switching back to C15/C20 un-hides it again.
+(2) Ready-mix + Custom ratio left the grade select enabled showing "Custom
+ratio" while the calculation silently used 1:2:4 — the select now locks
+(disabled), Custom resets to C20, and the note reads "Grade is set by the
+ready-mix plant." (3) The step banner is gone with the wizard. (4) The ✕
+clear button inside text fields (project/client/contractor/contact/Instagram/
+custom currency) now only appears once the field has text. (5) Validation
+failures highlight the offending fields with the red `.input-error` ring and
+focus the first one (typing in a marked field clears its mark) instead of
+only showing the red banner.
+
+**Polish from the same critique.** Steel tile and nav glyph are now chunky
+ribbed diagonal bars on a full-bleed slate gradient; Blocks tile/nav use a
+2-hole hollow block. The header is compact on phones and gains a quick
+dark-mode toggle (moon/sun) synced with the Menu switch. The home tip now
+mentions local prices; the prefilled Instagram handle stays. Settings price
+fields carry the currency symbol and gain a **Clear all prices** button.
+Concrete's cost card and every result card with a missing cost get a quiet
+"Add prices in Project settings" link; the AAC/thermo glue note gains a 1-tap
+**Use adhesive** button; steel inputs show subtle example placeholders;
+earthwork preset chips (trucks, compaction, soil) keep a visible active state.
+The Material Summary goes 3-column at ≤480px (quantity stacked under the
+item, editor and printed sheet alike). **Project Grand Total now adds a
+combined money total** across every priced entry (threaded from each tool's
+calculation), honestly labelled "Subtotal (partial)" whenever any entry is
+unpriced or partly priced. The export sheet hides unsupported options instead
+of greying them, WhatsApp links are unified on `wa.me`, and 641–767px form
+grids drop from 3 columns to 2 so the steppers have room. Four new keys per
+language (`gradePlantSet`, `clearAllPrices`, `useAdhesiveBtn`,
+`grandTotalCostLabel`) via `v162ExtraLabels`; the base dictionary stays 460.
+sw cache → `material-estimator-v162`; manifest icons `?v=162`.
+
+## v161 — Critique #8: RTL fixes, language buttons, glyphs + hole polish (2026-10-14)
+
+- **RTL back chevron**: `#back-home-btn` icon flips in RTL (points right,
+  toward "back").
+- **RTL steppers fixed**: the v73-era `row-reverse` on `.num-field` put
+  the + button next to the input and broke the separator borders (missing
+  divider, doubled outer edge). Removed — natural RTL mirrors LTR:
+  input at inline-start, − adjacent, + outer, `border-inline-start`
+  separators correct on both sides.
+- **Light `--muted`**: #6c828c → #526770 (AA on white/surface).
+- **Steel tile icon**: regenerated fully opaque (full-bleed slate square,
+  clipped by the container radius instead of a baked alpha mask).
+- **Language picker**: the `<select>` is replaced by 4 direct buttons
+  (English / کوردی بادینی / کوردی سۆرانی / العربية) with active-state
+  ring + ✓; tapping one applies instantly, syncs the header chip, and
+  closes the sheet. All former select-change listeners moved to the
+  `app:lang` event.
+- **Segmented toggles**: native radio dots hidden (segment carries the
+  state; keyboard focus ring kept via `label:has(:focus-visible)`), and
+  the three 2-option groups (concrete mode, site/ready-mix, earthwork
+  mode) now stay side-by-side on phones (`.seg-2`).
+- **Concrete scope notes** now sit directly under "What to order" (the
+  organiser's final normalise re-anchors them; hero pass anchors after
+  the order list when it exists).
+- **Project Grand Total** gets its own violet accent (#6d28d9 tile +
+  violet cart icon) — no longer shares Concrete's teal.
+- **Desktop grid holes closed**: Slab support and Column shape become
+  full-width rows in Concrete; Earthwork "Number of elements" and
+  Settings "Cement bag size" span 2 columns.
+- **Custom block/brick inputs** gain visible labels (reusing the
+  placeholder translations) above each of the 6 fields.
+- **Nav glyphs**: raster PNG masks replaced with crisp inline SVG data
+  URIs (home grid, mixer, cube, brick bond, steel bars, mound+shovel).
+- **Quote sheet**: `.quote-fields` stacks to one column at ≤480px.
+- **Sheet animations**: Menu drawer slides in (direction-aware) and the
+  Export sheet rises; both re-trigger on each open and respect the
+  global reduced-motion rule. sw cache → `material-estimator-v161`;
+  manifest icons `?v=161`. No new i18n keys.
+
+Verified: npm test; formula-audit (94); test:ui; ui-nav; smoke;
+audit-deep; bricks suites; mobile-geometry; viewer-guard; live probe
+(30 checks) + Chromium screenshots (home, picker, seg-2 phone, result,
+RTL chevron/stepper, nav glyphs, wide concrete/earthwork/settings,
+360px quote).
+
+## v160 — Critique #7 fixes: Sorani font, dark contrast, icons + layout polish (2026-10-14)
+
+- **Sorani font restored**: ks sets `<html lang="ckb">` but the Vazirmatn
+  rule only matched ku/ks/ar — Sorani fell back to the system font. The
+  rule now includes `ckb` for body/input/select/button.
+- **Dark-mode contrast**: `--warn-bg`/`--warn-line` tokens defined in both
+  themes (were referenced but undefined, always falling back);
+  `.btn-success` ink tokenized (`--on-success`: white on light green,
+  dark ink on dark-mode bright green); export-sheet active chip uses
+  `--on-accent`; the Summary prices link is locked to #0b7267 inside the
+  always-white quote sheet (dark accent-ink #2dd4bf vanished on paper).
+- **Steel tile icon**: redrawn slate (#475569→#1e293b) full-bleed squircle
+  (reuses the shared tile alpha mask) with two diagonal ribbed bars echoing
+  the nav glyph — no longer blends with Concrete's teal.
+- **Home grid balanced**: 6th tile "Project Grand Total" (cart icon,
+  opens the combined order) — 2×3 on phones, 3×2 on desktop, no orphan.
+- **Wizard Step 1**: the fixed bottom bar now hides entirely until the
+  final step (no more empty 66px strip); Reset moved into the wizard nav
+  as an icon button (same confirm flow, aria label follows language).
+- **Steel Beam/Column 2×2**: diameter selects no longer span 2 columns —
+  Diameter pairs with Cover, Stirrup Spacing with Stirrup Diameter.
+- **Quote sheet**: Amount column widened (34/18/22/26), inputs get an
+  accent focus ring, sheet radius unified to --r-lg.
+- **Polish**: mobile header row 2 end-aligned; number steppers grouped
+  into one bordered box (wrapper focus ring, flat −/+ segments);
+  #menu-contact-section tokenized (hint keeps its AA-safe light hex);
+  `.card:hover` lift removed; `.spec-svg` centered; overlays blur at all
+  widths; dead `.header-tools > select` removed; stale drawer comment
+  fixed; Concrete/Earth Work nav glyphs redrawn chunkier (masks) so they
+  read at 19px. One new i18n key (`homeGrandTotalDesc` ×4 via
+  `v160ExtraLabels`). sw cache → `material-estimator-v160`; manifest
+  icons `?v=160`.
+
+Verified: npm test; formula-audit; test:ui; ui-nav; smoke; audit-deep;
+bricks suites; mobile-geometry; viewer-guard; live probe (28 checks) +
+Chromium screenshots (home EN/KS, wizard step 1, beam wide/mobile, dark
+quote sheet with focused input).
+
+## v159 — Batch 1+2 polish: defaults, ready-mix clarity, one-screen earthwork (2026-10-14)
+
+- **Concrete ready-mix**: the grade select stays visible + enabled in
+  ready-mix (it tells the plant what to pour; only the custom-ratio box
+  hides), the mix grid is 2 columns (no blank columns), the ordered row is
+  labelled "Net volume", and an optional "Round order up to nearest
+  0.5 m³" checkbox replaces whole-m³ rounding when ticked. Custom-ratio
+  errors now say what to type ("three positive numbers, e.g. 1:2:4").
+  Formwork is an order row in every mode (was detail except suspended);
+  trail water shows 0.50-style 2 decimals everywhere.
+- **Blocks/Bricks**: mortar defaults to 1:4; openings grids go 3 columns,
+  glue fields 2; hollow blocks gain 400×200×150/100/120 sizes; both show a
+  **Net Wall Area** row, "pcs" on the count, and the cement bag size on the
+  order line (`4 bags × 50 kg`); the session header reads
+  "Cement / Glue". Bricks area-mode thickness label fixed.
+- **Steel**: diameters preselected (slab Ø10, footing Ø12, beam/column Ø16),
+  stirrups ticked by default (beam/column need section dims, as before),
+  slab layers moved beside Cover, bar-too-long warning is an amber warn
+  row above the order list (never buried/promoted), tonnes shown beside kg
+  at ≥1000 kg, layers>1 says so in the breakdown, beam diagram cover text
+  can't clip, unticking "same bars" copies the length direction's mode,
+  and grand-total/session units use the localized kg/tonne words (Sorani
+  bag labels unified to کگم).
+- **Earth Work one screen**: both cards wizard-skipped; bigger 48px truck
+  chips; backfill gains 10/15/20/30% compaction presets mirroring the soil
+  picks (excavation keeps soil picks + auto-swell swap).
+- **Shared**: history keeps 50 calculations (was 10); thickness fields
+  keep their 1 cm stepper (metre fields still tap 5 cm); Reset stays
+  visible on wizard Step 1 (only Calculate waits for the final step);
+  a header settings chip opens Project settings (highlighted while open);
+  the Summary sheet links "Add prices in Project settings" when no price
+  is entered; export Print/Copy work for "This calculation" (interim —
+  print rides the existing print CSS, copy reuses the WhatsApp text
+  builder; a real PDF engine is a later batch).
+- 13 new translation keys ×4 (base table still 460; merged via
+  `v159ExtraLabels`). sw cache → `material-estimator-v159`; manifest
+  icons `?v=159`.
+
+Verified: npm test; formula-audit; test:ui; ui-nav; smoke; audit-deep;
+bricks suites; mobile-geometry; viewer-guard; live probe (38 checks).
+
+## v158 — Steel simplified: one screen, element buttons, per-direction bars (2026-10-14)
+
+- **No wizard**: both steel cards carry `data-wizard-skip`, so the builder
+  leaves steel unwizarded (the v121 blank-Step-2 failure mode is gone by
+  construction). The dropdown becomes four big buttons
+  (`.steel-elem-btn`, 2×2 on phones, 4-across ≥560px) writing the hidden
+  `#steel-element-selector` (Slab `selected` by default; select `change`
+  syncs the buttons, so history restore/clean-open/reset all stay in
+  sync). `#steel-step-2-card` is shown from boot init.
+- **Footing/Slab**: Length/Width/Cover, a "Same bars both directions"
+  checkbox, and one row per direction (length always, width behind the
+  checkbox). Each row has a Spacing|Count segment (`[data-dir-btn]`)
+  driving a hidden `*-len-mode`/`*-wid-mode` input, its spacing/number
+  field and ONE diameter select — the `-alt` mirrored selects are gone.
+  Untick seeds the width row from the length row where empty.
+- **Calc** (`calc-steel`): `readDir('len'|'wid')` resolves each direction
+  (width mirrors length while "same" is ticked), validates number/spacing/
+  diameter/dims with the same error keys as before, and counts from clear
+  lengths exactly as v136. Identical inputs → identical results
+  (219.91 kg slab example, 64.29 kg footing in spacing/mixed/number modes).
+- **Preview** (`gridPlanSVG`): per-direction modes/counts (was the global
+  radio); the width direction mirrors the length row while "same" is on.
+- **Beam/Column**: stirrup Spacing pre-filled 200 and Ø8 pre-selected in
+  HTML (placeholder no longer `selected`, so reset/clean-open keep Ø8).
+- **Advanced settings**: the collapsed section (ex-`steel-lap-details`, now
+  titled with the existing `advancedSettings` key) also holds the shop bar
+  length (moved from General Settings) and the slab layers row (slab
+  only). Number of members stays visible; the preset button shrinks to a
+  small link (`.px-3 .py-1`); steel `?` hint buttons/notes are removed
+  except the four Cover hints.
+- **Reset/clean-open/history**: checkboxes restore `defaultChecked`
+  (same-bars defaults on); hidden mode inputs re-dispatch `change` after
+  restore so segments resync; `footing-mode`/`slab-mode` removed from the
+  Reset radio list; presets set the per-direction modes via
+  `setSteelDirMode`. Result card, schedule and ordering are unchanged.
+  460 translation keys/language (+`sameBarsBoth` ×4). sw cache →
+  `material-estimator-v158`; manifest icons `?v=158`.
+- **Tests**: wizard pins repointed (6 `data-wizard-skip`; steel one-screen
+  checks in full-ui C + audit-deep 4f), geometry taps the Beam button
+  instead of Next, width-direction setups tick "different bars" first
+  (13 spots), number-mode tests drive the segments + single selects,
+  hint-count thresholds 40→18 with a steel-cover-only pin.
+
+Verified: probe-v158 (live app) 14/14; npm test; formula-audit 94 passed /
+0 failed; audit-deep, ui-nav, smoke, test:ui (615 PASS), mobile-geometry,
+viewer-guard (incl. the new onefile), bricks audit/dom/live — all pass.
 
 ## v156 — Fifth critique fixes: language rebuild, error-box race, float epsilons, export guard (2026-10-14)
 

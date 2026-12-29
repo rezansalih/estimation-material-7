@@ -29,7 +29,7 @@ function extractTables(src) {
   };
   const evalObj = (txt) => (new Function('return ' + txt))();
   const translations = evalObj(grab('translations'));
-  const extras = ['concreteExtraLabels', 'blockExtraLabels', 'brickExtraLabels'].map(grab).map(evalObj);
+  const extras = ['concreteExtraLabels', 'blockExtraLabels', 'brickExtraLabels', 'v159ExtraLabels', 'v160ExtraLabels', 'v162ExtraLabels', 'v164ExtraLabels'].map(grab).map(evalObj); // v159/v160/v164: keys merged from the versioned extra-label blocks
   extras.forEach(x => Object.keys(x).forEach(l => Object.assign(translations[l], x[l])));
   // merge concreteRecipeLabels (assigned onto concreteExtraLabels entries)
   const recipe = evalObj(grab('concreteRecipeLabels'));
@@ -208,7 +208,9 @@ console.log('\n================ 4. BOTTOM BUTTONS ================');
   ok('action bar: Calculate labelled', d.getElementById('mobile-calculate').textContent.trim() !== '');
   const lenInput = d.getElementById('brick-wall-length');
   d.querySelector('#mobile-actions #mobile-reset-ui, .ma-icon').click(); await tick(150);
-  ok('action bar: Reset clears the form', lenInput.value === '', `value="${lenInput.value}"`);
+  ok('v164: Reset asks via the in-app confirm modal (typed value kept until OK)', !d.getElementById('confirm-overlay').classList.contains('hidden') && lenInput.value === '5', `overlay=${!d.getElementById('confirm-overlay').classList.contains('hidden')} value="${lenInput.value}"`);
+  d.getElementById('confirm-ok-btn').click(); await tick(150);
+  ok('action bar: Reset clears the form (after modal OK)', lenInput.value === '', `value="${lenInput.value}"`);
   ok('action bar reset has accessible name', !!d.querySelector('#mobile-actions .ma-icon').getAttribute('aria-label'));
 
   // 4c. result action row: save / csv / pdf
@@ -218,10 +220,12 @@ console.log('\n================ 4. BOTTOM BUTTONS ================');
   ok('result action row exists', !!row);
   const rbtns = [...row.querySelectorAll('button')];
   // v71: exactly one VISIBLE action (Share / Export sheet); the old four
-  // remain as hidden plumbing the sheet dispatches to.
+  // remain as hidden plumbing the sheet dispatches to. v164 (user request):
+  // Summary joins Save + Share/Export as VISIBLE result actions — CSV/PDF
+  // stay hidden plumbing for the export sheet.
   const visible = rbtns.filter(b => !b.hasAttribute('hidden'));
-  ok('v151: visible Save + Share/Export on results row', visible.length === 2 && visible.some(b => b.classList.contains('save-history-btn')) && visible.some(b => b.classList.contains('export-open-btn')) && !row.hasAttribute('hidden'), `${visible.length} visible`);
-  ok('hidden plumbing present (CSV / PDF / Summary)', ['export-csv-btn', 'export-btn', 'quote-btn'].every(c => { const b = row.querySelector('.' + c); return b && b.hasAttribute('hidden'); }), `${rbtns.length} total`);
+  ok('v164: visible Save + Summary + Share/Export on results row', visible.length === 3 && visible.some(b => b.classList.contains('save-history-btn')) && visible.some(b => b.classList.contains('quote-btn')) && visible.some(b => b.classList.contains('export-open-btn')) && !row.hasAttribute('hidden'), `${visible.length} visible`);
+  ok('v164: hidden plumbing present (CSV / PDF only)', ['export-csv-btn', 'export-btn'].every(c => { const b = row.querySelector('.' + c); return b && b.hasAttribute('hidden'); }), `${rbtns.length} total`);
   ok('export sheet exists (the one place export types live)', !!d.getElementById('export-overlay'));
   for (const b of rbtns) {
     const label = (b.textContent.trim()) || b.getAttribute('aria-label') || b.getAttribute('title');
@@ -281,28 +285,26 @@ console.log('\n================ 4. BOTTOM BUTTONS ================');
     else console.log(`        ⚠ no #clear-${t}-table in this DOM (may be added lazily)`);
   }
 
-  // 4f. wizard back/next + steppers on every tool
+  // 4f. wizard back/next + steppers on every tool (steel is one-screen since v158)
   for (const t of ['concrete', 'blocks', 'bricks', 'steel', 'earthwork']) {
     d.querySelector(`.bn-item[data-goto="${t}"]`).click(); await tick(120);
     const wiz = d.querySelector('#' + t + ' .wizard');
-    ok(`${t}: wizard present`, !!wiz);
-    if (!wiz) continue;
-    const steps = wiz.querySelectorAll('.wizard-step').length;
-    const next = wiz.querySelectorAll('.wizard-nav button')[1];
-    if (t === 'steel') {
-      // v121 (user bug report — stated reason this walk changed): steel Step 2
-      // used to open completely BLANK with no element chosen. Next without a
-      // selection must now stay on step 1 and show the select-an-element error.
-      next.click(); await tick(80);
-      ok('steel: Next without an element is blocked', wiz.querySelectorAll('.wizard-step.is-current')[0].getAttribute('data-step') === '0');
-      const sel121 = d.getElementById('steel-element-selector');
-      sel121.value = 'footing'; sel121.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
-      await tick(80);
+    if (t === 'earthwork') {
+      // v159: earthwork is one-screen too (both cards wizard-skipped)
+      ok('earthwork v159: no wizard (one screen)', !wiz);
+      ok('earthwork v159: both cards on one screen', d.querySelectorAll('#earthwork [data-wizard-skip]').length === 2);
+    } else if (t === 'steel') {
+      // v158: steel has no wizard and no Next — element buttons switch forms
+      // in place (supersedes the v121 blank-step-2 guard walk).
+      ok('steel v158: no wizard (one screen)', !wiz);
+      ok('steel v158: four element buttons', d.querySelectorAll('#steel .steel-elem-btn').length === 4);
+      d.querySelector('#steel .steel-elem-btn[data-element="beam"]').click(); await tick(80);
+      ok('steel v158: Beam button shows the beam form', !d.getElementById('steel-beam-inputs').classList.contains('hidden') && d.getElementById('steel-element-selector').value === 'beam');
+    } else {
+      // v162: single-screen everywhere — no wizard on any tool
+      ok(`${t} v162: no wizard (one screen)`, !wiz);
+      ok(`${t} v162: all step cards present`, d.querySelectorAll('#' + t + ' [data-lang^="step"]').length >= 1);
     }
-    next.click(); await tick(80);
-    ok(`${t}: Next advances`, wiz.querySelectorAll('.wizard-step.is-current')[0].getAttribute('data-step') === '1');
-    wiz.querySelectorAll('.wizard-nav button')[0].click(); await tick(80);
-    ok(`${t}: Back returns`, wiz.querySelectorAll('.wizard-step.is-current')[0].getAttribute('data-step') === '0');
     const steppers = d.querySelectorAll('#' + t + ' .num-stepper').length;
     const inputs = d.querySelectorAll('#' + t + ' input[inputmode="decimal"], #' + t + ' input[inputmode="numeric"]').length;
     ok(`${t}: steppers cover number inputs`, steppers === inputs, `${steppers}/${inputs}`);
@@ -397,10 +399,8 @@ console.log('\n================ 8. DIALECT DISTINCTNESS + LIVE LANGUAGE SWITCH =
 {
   const { dom } = await boot('en');
   const d = dom.window.document;
-  const sel = d.getElementById('language-selector');
   for (const lang of ['ku', 'ks', 'ar', 'en']) {
-    sel.value = lang;
-    sel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    d.querySelector(`.lang-btn[data-lang-code="${lang}"]`)?.click(); // v161: direct buttons
     await tick(200);
     const got = (d.querySelector('[data-lang=\"calculateBtn\"]')?.textContent || '').trim();
     ok(`live switch → ${lang} re-renders`, got === (T[lang].calculateBtn || '').trim(), `shows "${got}"`);

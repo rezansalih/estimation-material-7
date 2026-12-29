@@ -15,7 +15,7 @@ window.__calcHandlers.bricks = function (ctx) {
                 const brickHeightM = brickCustom ? Number(document.getElementById('brick-custom-height')?.value) / 100 : parseFloat(brickOpt.getAttribute('data-height')) / 1000;
                 
                 if ([brickLengthM, brickWidthM, brickHeightM].some(v => isNaN(v) || v <= 0)) {
-                    showError(T.errBrickDims);
+                    showError(T.errBrickDims, (document.getElementById('brick-type').value === 'custom') ? ['brick-custom-length', 'brick-custom-width', 'brick-custom-height'] : ['brick-wall-length', 'brick-wall-height', 'brick-wall-width-input']); // v163: highlight the fields the active mode actually uses
                     return;
                 }
 
@@ -29,8 +29,8 @@ window.__calcHandlers.bricks = function (ctx) {
                 const includeMortar = document.getElementById('brick-include-mortar').checked;
                 const mortarRatioParts = document.getElementById('brick-mortar-ratio').value.split(':').map(Number);
                 const cementDensity = Number(document.getElementById('brick-cement-density').value);
-                if ([brickCost, cementCost, sandCost].filter(v => v !== null).some(v => !Number.isFinite(v) || v < 0)) { showError(T.errRequiredFields); return; }
-                if (includeMortar && (!Number.isFinite(cementDensity) || cementDensity <= 0 || mortarRatioParts.some(v => !Number.isFinite(v) || v <= 0))) { showError(T.errRequiredFields); return; }
+                if ([brickCost, cementCost, sandCost].filter(v => v !== null).some(v => !Number.isFinite(v) || v < 0)) { showError(T.errRequiredFields, [['brick-cost', brickCost], ['brick-cement-cost', cementCost], ['brick-sand-cost', sandCost]].filter(function (p) { return p[1] !== null && (!Number.isFinite(p[1]) || p[1] < 0); }).map(function (p) { return p[0]; })); return; }
+                if (includeMortar && (!Number.isFinite(cementDensity) || cementDensity <= 0 || mortarRatioParts.some(v => !Number.isFinite(v) || v <= 0))) { showError(T.errRequiredFields, ['brick-cement-density']); return; }
 
                 const mode = document.querySelector('input[name="brick-mode"]:checked').value;
                 let totalWallVolume, length, height, dimsWallWidth = null;
@@ -50,8 +50,8 @@ window.__calcHandlers.bricks = function (ctx) {
                     const numDoors = Number(document.getElementById('brick-num-doors').value);
                     const doorWidth = Number(document.getElementById('brick-door-width').value);
                     const doorHeight = Number(document.getElementById('brick-door-height').value);
-                    if ([numWindows, windowWidth, windowHeight, numDoors, doorWidth, doorHeight].some(v => !Number.isFinite(v) || v < 0) || !Number.isInteger(numWindows) || !Number.isInteger(numDoors)) { showError(T.errOpeningDimensions); return null; }
-                    if ((numWindows > 0 && (windowWidth <= 0 || windowHeight <= 0)) || (numDoors > 0 && (doorWidth <= 0 || doorHeight <= 0))) { showError(T.errOpeningDimensions); return null; }
+                    if ([numWindows, windowWidth, windowHeight, numDoors, doorWidth, doorHeight].some(v => !Number.isFinite(v) || v < 0) || !Number.isInteger(numWindows) || !Number.isInteger(numDoors)) { showError(T.errOpeningDimensions, ['brick-num-windows', 'brick-window-width', 'brick-window-height', 'brick-num-doors', 'brick-door-width', 'brick-door-height']); return null; }
+                    if ((numWindows > 0 && (windowWidth <= 0 || windowHeight <= 0)) || (numDoors > 0 && (doorWidth <= 0 || doorHeight <= 0))) { showError(T.errOpeningDimensions, ['brick-num-windows', 'brick-window-width', 'brick-window-height', 'brick-num-doors', 'brick-door-width', 'brick-door-height']); return null; }
                     return {
                         volume: (numWindows * windowWidth * windowHeight + numDoors * doorWidth * doorHeight) * thicknessM,
                         numWindows, windowWidth, windowHeight, numDoors, doorWidth, doorHeight,
@@ -76,7 +76,7 @@ window.__calcHandlers.bricks = function (ctx) {
                     // depth). No wall-thickness or leaves input is needed in this mode.
                     totalWallVolume = Number(document.getElementById('brick-wall-volume').value);
                     if (!Number.isFinite(totalWallVolume) || totalWallVolume <= 0) {
-                        showError(T.errTotalVolume);
+                        showError(T.errTotalVolume, ['brick-wall-volume', 'brick-wall-area']);
                         return;
                     }
                     length = null; height = null;
@@ -85,14 +85,14 @@ window.__calcHandlers.bricks = function (ctx) {
                     // old behaviour, unchanged by default).
                     const opThickRaw = document.getElementById('brick-openings-thickness')?.value.trim() ?? '';
                     const opThick = opThickRaw === '' ? brickWidthM : Number(opThickRaw);
-                    if (!Number.isFinite(opThick) || opThick <= 0) { showError(T.errOpeningDimensions); return; }
+                    if (!Number.isFinite(opThick) || opThick <= 0) { showError(T.errOpeningDimensions, ['brick-num-windows', 'brick-window-width', 'brick-window-height', 'brick-num-doors', 'brick-door-width', 'brick-door-height']); return; }
                     if (opThickRaw !== '') volumeWallThicknessM = opThick;
                     const op = readOpenings(opThick);
                     if (!op) return;
                     if (op.volume > 0) {
                         totalWallVolume -= op.volume;
                         if (!Number.isFinite(totalWallVolume) || totalWallVolume <= 0) {
-                            showError(T.errOpeningExceeds);
+                            showError(T.errOpeningExceeds, ['brick-wall-volume']);
                             return;
                         }
                         hasOpenings = true;
@@ -105,7 +105,7 @@ window.__calcHandlers.bricks = function (ctx) {
                     const grossArea = Number(document.getElementById('brick-wall-area')?.value);
                     const areaThick = Number(document.getElementById('brick-area-thickness')?.value);
                     if (!Number.isFinite(grossArea) || grossArea <= 0 || !Number.isFinite(areaThick) || areaThick <= 0) {
-                        showError(T.errDimsWallWidth);
+                        showError(T.errDimsWallWidth, ['brick-wall-area', 'brick-area-thickness']);
                         return;
                     }
                     length = null; height = null;
@@ -114,7 +114,7 @@ window.__calcHandlers.bricks = function (ctx) {
                     if (!op) return;
                     totalWallVolume = grossArea * areaThick - op.volume;
                     if (!Number.isFinite(totalWallVolume) || totalWallVolume <= 0) {
-                        showError(T.errOpeningExceeds);
+                        showError(T.errOpeningExceeds, ['brick-wall-area', 'brick-area-thickness']);
                         return;
                     }
                     hasOpenings = op.volume > 0;
@@ -125,7 +125,7 @@ window.__calcHandlers.bricks = function (ctx) {
                     height = parseFloat(document.getElementById('brick-wall-height').value);
                     
                     if ([length, height, wallWidth].some(v => isNaN(v) || v <= 0)) {
-                        showError(T.errDimsWallWidth);
+                        showError(T.errDimsWallWidth, ['brick-wall-length', 'brick-wall-height', 'brick-wall-width-input']);
                         return;
                     }
                     
@@ -139,13 +139,13 @@ window.__calcHandlers.bricks = function (ctx) {
                     // inside the wall's own length × height.
                     if ((op.numWindows > 0 && (op.windowWidth > length + 1e-9 || op.windowHeight > height + 1e-9)) ||
                         (op.numDoors > 0 && (op.doorWidth > length + 1e-9 || op.doorHeight > height + 1e-9))) {
-                        showError(T.errOpeningExceeds);
+                        showError(T.errOpeningExceeds, ['brick-wall-length', 'brick-wall-height']);
                         return;
                     }
                     totalWallVolume = grossWallVolume - op.volume;
                     
                     if (!Number.isFinite(totalWallVolume) || totalWallVolume <= 0) {
-                        showError(T.errOpeningExceeds);
+                        showError(T.errOpeningExceeds, ['brick-wall-length', 'brick-wall-height', 'brick-wall-width-input']);
                         return;
                     }
                     hasOpenings = op.volume > 0;
@@ -161,7 +161,7 @@ window.__calcHandlers.bricks = function (ctx) {
                 const mortarThicknessRaw = document.getElementById('brick-mortar-thickness').value; const mortarThicknessM = includeMortar ? Number(mortarThicknessRaw) / 100 : 0; // v131: keep the raw text — Number('')===0 must error below, not silently zero the mortar
                 const mortarDryFactor = includeMortar ? Number(document.getElementById('brick-mortar-dry-factor').value) : 1;
                 const wallThicknessM = dimsWallWidth || volumeWallThicknessM || brickWidthM;
-                if (!Number.isFinite(mortarThicknessM) || mortarThicknessM < 0 || !Number.isFinite(mortarDryFactor) || mortarDryFactor < 1 || (includeMortar && String(mortarThicknessRaw).trim() === '') || !Number.isFinite(wallThicknessM) || wallThicknessM <= 0) { showError(T.errRequiredFields); return; }
+                if (!Number.isFinite(mortarThicknessM) || mortarThicknessM < 0 || !Number.isFinite(mortarDryFactor) || mortarDryFactor < 1 || (includeMortar && String(mortarThicknessRaw).trim() === '') || !Number.isFinite(wallThicknessM) || wallThicknessM <= 0) { showError(T.errRequiredFields, ['brick-mortar-thickness', 'brick-mortar-dry-factor', 'brick-wall-width-input']); return; }
                 /* v70: the wall width the user types already says how thick
                    the wall is — layers through the thickness are derived from
                    it automatically (no separate "leaves" question). */
@@ -171,7 +171,7 @@ window.__calcHandlers.bricks = function (ctx) {
                 // went negative, showing the misleading "fill in all required
                 // fields" error for perfectly valid numbers. Say what is wrong.
                 if ((mode === 'dims' || mode === 'area' || volumeWallThicknessM) && wallThicknessM < brickWidthM - 1e-9) {
-                    showError(T.errWallNarrowerBrick);
+                    showError(T.errWallNarrowerBrick, [mode === 'area' ? 'brick-wall-area' : mode === 'volume' ? 'brick-wall-volume' : 'brick-wall-width-input']);
                     return;
                 }
                 const leavesFit = Math.floor((wallThicknessM + 1e-9) / brickWidthM); // never more leaves than physically fit (v129: +1e-9 vs float dust just below an exact fit)
@@ -187,7 +187,7 @@ window.__calcHandlers.bricks = function (ctx) {
                 const wallGapVolume = (totalWallVolume / wallThicknessM) * wallGapM;
                 if (includeMortar) {
                     mortarVolumeNet = totalWallVolume - (mortarBricksUnwasted * singleBrickVolume) - wallGapVolume;
-                    if (mortarVolumeNet < -1e-9) { showError(T.errRequiredFields); return; }
+                    if (mortarVolumeNet < -1e-9) { showError(T.errRequiredFields, ['brick-mortar-thickness', 'brick-wall-width-input']); return; }
                     mortarVolumeNet = Math.max(0, mortarVolumeNet);
                     // Wastage is applied once, to the wet mortar, so cement and sand inherit it
                     // and the shown quantities reconcile with the shown mortar volume.
@@ -223,7 +223,7 @@ window.__calcHandlers.bricks = function (ctx) {
                 const cementOrderedKg = cementBags * getCementBagMass();
 
                 lastCalcData.bricks = {
-                    nums: { histDetail: (length && height ? `${formatQty(length)}×${formatQty(height)} m · ` : '') + `${formatQty(bricksNeeded)} ${unitOf(bricksNeeded, T.pcUnitOne, T.piecesWord)}`, bricks: bricksNeeded, /* v154: histDetail */ cementBags: includeMortar ? cementBags : 0, sand: includeMortar ? sandVolume : 0 , cementBagKg: getCementBagMass() },
+                    nums: { histDetail: (length && height ? `${formatQty(length)}×${formatQty(height)} m · ` : '') + `${formatQty(bricksNeeded)} ${unitOf(bricksNeeded, T.pcUnitOne, T.piecesWord)}`, bricks: bricksNeeded, /* v154: histDetail */ cementBags: includeMortar ? cementBags : 0, sand: includeMortar ? sandVolume : 0 , cementBagKg: getCementBagMass(), cost: materialCostsComplete ? totalCost : partialCost, costComplete: materialCostsComplete, costCur: currency },
                     volume: `${totalWallVolume.toFixed(2)} m³`,
                     bricks: `${formatQty(bricksNeeded)} ${unitOf(bricksNeeded, T.pcUnitOne, T.piecesWord)}`,
                     cement: includeMortar ? `${formatQty(cementBags)} ${unitOf(cementBags, T.bagUnitOne, T.bagsWord)}` : (T.naLabel || 'N/A'), // v153: localized
@@ -232,7 +232,7 @@ window.__calcHandlers.bricks = function (ctx) {
                     quoteLines: [
                         { key: 'bricks', item: T.totalBricks, qty: `${formatQty(bricksNeeded)} ${unitOf(bricksNeeded, T.pcUnitOne, T.piecesWord)}`, unitPrice: brickCost },
                         ...(includeMortar ? [
-                            { key: 'cement', item: T.cementBags, qty: `${formatQty(cementBags)} ${unitOf(cementBags, T.bagUnitOne, T.bagsWord)}`, unitPrice: cementCost },
+                            { key: 'cement', item: T.cementBags, qty: `${formatQty(cementBags)} ${unitOf(cementBags, T.bagUnitOne, T.bagsWord)} × ${getCementBagMass()} ${T.kgUnit}`, unitPrice: cementCost }, // v159: bag size on the order line
                             { key: 'sand', item: T.sand, qty: `${sandVolume.toFixed(2)} m³`, unitPrice: sandCost }
                         ] : [])
                     ]
@@ -252,10 +252,10 @@ window.__calcHandlers.bricks = function (ctx) {
                 if (includeMortar && mortarVolumeOrder > 1e-6) {
                     mortarResultsHTML = `
                         <div class="result-item flex items-center gap-2" data-kind="detail"><i data-lucide="blending"></i><span><strong class="font-semibold block">${T.mortarVolume}</strong> ${mortarVolumeOrder.toFixed(3)} m³ <span class="text-xs opacity-75">(${mortarVolumeNet.toFixed(3)} ${T.netWord} + ${(mortarVolumeOrder - mortarVolumeNet).toFixed(3)} ${T.wasteWord})</span></span></div>
-                        <div class="result-item flex items-center gap-2" data-kind="order"><i data-lucide="shopping-bag"></i><span><strong class="font-semibold block">${T.cementBags}</strong> ${formatQty(cementBags)} ${unitOf(cementBags, T.bagUnitOne, T.bagsWord)}</span></div>
+                        <div class="result-item flex items-center gap-2" data-kind="order"><i data-lucide="shopping-bag"></i><span><strong class="font-semibold block">${T.cementBags}</strong> ${formatQty(cementBags)} ${unitOf(cementBags, T.bagUnitOne, T.bagsWord)} × ${getCementBagMass()} ${T.kgUnit}</span></div>
                         <div class="result-item flex items-center gap-2" data-kind="detail"><i data-lucide="scale"></i><span><strong class="font-semibold block">${T.cementWeight}</strong> ${cementWeight.toFixed(2)} ${T.kgUnit}</span></div>
-                        <div class="result-item flex items-center gap-2" data-kind="detail"><i data-lucide="droplets"></i><span><strong class="font-semibold block">${fill(T.mixingWaterEstimate, { r: '0.60' })}</strong> ${fill(T.trailWaterPerKg, { v: mixingWaterLitres.toFixed(1), r: 0.6 })}</span></div>
-                        <div class="result-item flex items-center gap-2 col-span-2" data-kind="order"><i data-lucide="waves"></i><span><strong class="font-semibold block">${T.sand}</strong> ${sandVolume.toFixed(2)} m³</span></div>
+                        <div class="result-item flex items-center gap-2" data-kind="detail"><i data-lucide="droplets"></i><span><strong class="font-semibold block">${fill(T.mixingWaterEstimate, { r: '0.60' })}</strong> ${fill(T.trailWaterPerKg, { v: mixingWaterLitres.toFixed(1), r: '0.60' })}</span></div>
+                        <div class="result-item flex items-center gap-2" data-kind="order"><i data-lucide="waves"></i><span><strong class="font-semibold block">${T.sand}</strong> ${sandVolume.toFixed(2)} m³</span></div>
                     `;
                     costResultsHTML = rowsCost.join('');
                 } else {
@@ -279,17 +279,18 @@ window.__calcHandlers.bricks = function (ctx) {
                                     <i data-lucide="printer" class="w-4 h-4 pointer-events-none"></i>
                                     <span data-lang="pdfBtn">${T.pdfBtn}</span>
                                 </button>
-<button type="button" class="btn btn-secondary result-action-btn quote-btn" hidden aria-hidden="true" tabindex="-1" title="${T.quoteBtn}">
+<button type="button" class="btn btn-secondary result-action-btn quote-btn" title="${T.quoteBtn}">
                                     <i data-lucide="file-text" class="w-4 h-4 pointer-events-none"></i>
                                     <span data-lang="quoteBtn">${T.quoteBtn}</span>
                                 </button>
 <button type="button" class="btn btn-secondary result-action-btn export-open-btn" data-scope="calc" title="${T.shareExportTitle}"><i data-lucide="share-2" class="w-4 h-4 pointer-events-none"></i><span data-lang="shareExportBtn">${T.shareExportBtn}</span></button>
                              </div>
                         </div>
-                        <div class="result-content">
+                        <div class="result-content">${window.__settingsPriceNote ? window.__settingsPriceNote(T, ['price-brick', 'price-cement-bag', 'price-sand']) : '' /* v164: settings-price provenance note */}
                              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-start">
                                  <div class="result-item flex items-center gap-2" data-kind="detail"><i data-lucide="box-select"></i><span><strong class="font-semibold block">${T.totalWallVolume}</strong> ${totalWallVolume.toFixed(2)} m³</span></div>
-                                <div class="result-item flex items-center gap-2" data-kind="order"><i data-lucide="grip-vertical"></i><span><strong class="font-semibold block">${T.totalBricks}</strong> ${formatQty(bricksNeeded)}</span></div>
+                                <div class="result-item flex items-center gap-2" data-kind="order"><i data-lucide="grip-vertical"></i><span><strong class="font-semibold block">${T.totalBricks}</strong> ${formatQty(bricksNeeded)} ${unitOf(bricksNeeded, T.pcUnitOne, T.piecesWord)}</span></div>
+                                <div class="result-item flex items-center gap-2" data-kind="detail"><i data-lucide="scan"></i><span><strong class="font-semibold block">${T.netWallArea}</strong> ${netWallArea.toFixed(2)} m²</span></div>
                                 <div class="result-item flex items-center gap-2" data-kind="detail"><i data-lucide="ruler"></i><span><strong class="font-semibold block">${T.bricksPerM2}</strong> ${bricksPerM2.toFixed(1)} ${T.pcsPerM2}</span></div>
                                  
                                  ${mortarResultsHTML}
@@ -297,7 +298,7 @@ window.__calcHandlers.bricks = function (ctx) {
 
                                  ${hasOpenings ? `<div class="result-item flex items-center gap-2 sm:col-span-2 text-start" data-kind="detail"><i data-lucide="scan"></i><span><strong class="font-semibold block">${T.totalOpeningVolume}</strong> ${totalOpeningVolumeForDisplay}</span></div>` : ''}
                                 ${hollowBrickNote ? `<div class="result-item flex items-center gap-2 sm:col-span-2 text-start" data-kind="detail"><i data-lucide="info"></i><span>${hollowBrickNote}</span></div>` : ''}
-                                <details class="calculation-trail card p-3 mt-2 sm:col-span-2 text-sm text-start"><summary class="font-semibold">${T.calculationDetails}</summary><div class="mt-2 space-y-1"><div>${mode === 'volume' ? `${T.totalWallVolume}: ${totalWallVolume.toFixed(3)} m³` : `${T.totalWallVolume}: ${totalWallVolume.toFixed(3)} m³; ${T.wallWidth}: ${wallThicknessM.toFixed(3)} m`}</div><div>${T.totalBricks}: ${bricksNeededUnwasted.toFixed(2)} ${T.trailBeforeWaste} + ${(bricksNeeded - bricksNeededUnwasted).toFixed(2)} ${T.wasteWord} = ${formatQty(bricksNeeded)} ${T.orderedWord}</div>${includeMortar ? `<div>${T.mortarVolume}: ${fill(T.trailNetToBatch, { a: mortarVolumeNet.toFixed(3), b: mortarVolumeOrder.toFixed(3), c: (mortarVolumeOrder - mortarVolumeNet).toFixed(3) })}; ${T.mortarDryFactor}: ${mortarDryFactor.toFixed(2)}; ${T.mortarMixRatio}: <bdi dir="ltr">${mortarRatioParts.join(':')}</bdi></div><div>${T.cementWeight}: ${fill(T.trailCementOrdered, { a: cementWeight.toFixed(2), b: cementBags, kg: getCementBagMass(), c: cementOrderedKg.toFixed(0), d: (cementOrderedKg - cementWeight).toFixed(2) })}</div><div>${fill(T.mixingWaterEstimate, { r: '0.60' })}: ${fill(T.trailWaterPerKg, { v: mixingWaterLitres.toFixed(1), r: 0.6 })}</div>` : ''}<div>${T.trailWallLeaves}: ${leaves}</div>${hasOpenings ? `<div>${T.totalOpeningVolume}: ${totalOpeningVolumeForDisplay}</div>` : ''}${hollowBrickNote ? `<div>${hollowBrickNote}</div>` : ''}</div></details>
+                                <details class="calculation-trail card p-3 mt-2 sm:col-span-2 text-sm text-start"><summary class="font-semibold">${T.calculationDetails}</summary><div class="mt-2 space-y-1"><div>${mode === 'volume' ? `${T.totalWallVolume}: ${totalWallVolume.toFixed(3)} m³` : `${T.totalWallVolume}: ${totalWallVolume.toFixed(3)} m³; ${T.wallWidth}: ${wallThicknessM.toFixed(3)} m`}</div><div>${T.totalBricks}: ${bricksNeededUnwasted.toFixed(2)} ${T.trailBeforeWaste} + ${(bricksNeeded - bricksNeededUnwasted).toFixed(2)} ${T.wasteWord} = ${formatQty(bricksNeeded)} ${T.orderedWord}</div>${includeMortar ? `<div>${T.mortarVolume}: ${fill(T.trailNetToBatch, { a: mortarVolumeNet.toFixed(3), b: mortarVolumeOrder.toFixed(3), c: (mortarVolumeOrder - mortarVolumeNet).toFixed(3) })}; ${T.mortarDryFactor}: ${mortarDryFactor.toFixed(2)}; ${T.mortarMixRatio}: <bdi dir="ltr">${mortarRatioParts.join(':')}</bdi></div><div>${T.cementWeight}: ${fill(T.trailCementOrdered, { a: cementWeight.toFixed(2), b: cementBags, kg: getCementBagMass(), c: cementOrderedKg.toFixed(0), d: (cementOrderedKg - cementWeight).toFixed(2) })}</div><div>${fill(T.mixingWaterEstimate, { r: '0.60' })}: ${fill(T.trailWaterPerKg, { v: mixingWaterLitres.toFixed(1), r: '0.60' })}</div>` : ''}<div>${T.trailWallLeaves}: ${leaves}</div>${hasOpenings ? `<div>${T.totalOpeningVolume}: ${totalOpeningVolumeForDisplay}</div>` : ''}${hollowBrickNote ? `<div>${hollowBrickNote}</div>` : ''}</div></details>
                                 
                                  <div class="sm:col-span-2 mt-2 pt-2 border-t border-gray-700">
                                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-start">

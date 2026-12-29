@@ -40,8 +40,9 @@ window.__calcHandlers.concrete = function (ctx) {
                 if (wastageFactor === null) return;
                 const core = window.calculateConcreteEstimate({ mode, type, length: Number(document.getElementById('concrete-length').value), width: Number(document.getElementById('concrete-width').value), thickness: Number(document.getElementById('concrete-thickness').value), totalVolume: Number(document.getElementById('concrete-total-volume').value), quantity, shape: columnShape, diameter: Number(document.getElementById('concrete-column-diameter')?.value), height: Number(document.getElementById('concrete-column-height')?.value), ratio, mixMode, dryFactor, density: cementDensity, bagKg: getCementBagMass(), wastePercent: (wastageFactor - 1) * 100 });
                 if (!core.ok) {
-                    const errorMap = { invalidQuantity: 'errNumElements', invalidTotalVolume: 'errTotalVolumeSingle', invalidDimensions: 'errDimensions', invalidWetVolume: 'errDimensions', invalidDryVolume: 'errRequiredFields', invalidDryFactor: 'errRequiredFields', invalidRatio: 'errRequiredFields', invalidMaterialSettings: 'errRequiredFields', invalidCalculatedQuantity: 'errRequiredFields' };
-                    showError(T[errorMap[core.error] || 'errRequiredFields']);
+                    const errorMap = { invalidQuantity: 'errNumElements', invalidTotalVolume: 'errTotalVolumeSingle', invalidDimensions: 'errDimensions', invalidWetVolume: 'errDimensions', invalidDryVolume: 'errRequiredFields', invalidDryFactor: 'errRequiredFields', invalidRatio: 'errCustomRatio', invalidMaterialSettings: 'errRequiredFields', invalidCalculatedQuantity: 'errRequiredFields' };
+                    const fieldMap = { invalidQuantity: ['concrete-quantity'], invalidTotalVolume: ['concrete-total-volume'], invalidDimensions: ['concrete-column-diameter', 'concrete-column-height', 'concrete-length', 'concrete-width', 'concrete-thickness'], invalidWetVolume: ['concrete-column-diameter', 'concrete-column-height', 'concrete-total-volume', 'concrete-length', 'concrete-width', 'concrete-thickness'] /* v163: dimension fields first (visible-first focus does the rest) */, invalidDryVolume: ['concrete-dry-factor'], invalidDryFactor: ['concrete-dry-factor'], invalidRatio: ['concrete-custom-ratio', 'concrete-ratio'], invalidMaterialSettings: ['concrete-cement-density'], invalidCalculatedQuantity: ['concrete-quantity'] }; // v162 bug 5
+                    const __fields = fieldMap[core.error] || []; const __badFields = (core.error === 'invalidDimensions' || core.error === 'invalidWetVolume' || core.error === 'invalidDryVolume') ? __fields.filter(function (fid) { const el = document.getElementById(fid); if (!el) return false; const v = Number(el.value); return !(Number.isFinite(v) && v > 0); }) : __fields; showError(T[errorMap[core.error] || 'errRequiredFields'], __badFields.length ? __badFields : __fields); // v165: ring only the dimension fields that are actually invalid
                     return;
                 }
                 wetVolume = core.wetVolume; length = Number(document.getElementById('concrete-length').value); width = Number(document.getElementById('concrete-width').value); thickness = Number(document.getElementById('concrete-thickness').value);
@@ -78,9 +79,10 @@ window.__calcHandlers.concrete = function (ctx) {
                 let orderedReadyVolume = null; // v152: hoisted — ready-mix pricing + trail need the ordered m³
                 let readyMixTrucksCount = null; // v153: hoisted for the Project Grand Total
                 if (readyMode) { // v155: the ordered m³ never needed a truck capacity — only the truck count does (empty/0 capacity used to leave orderedReadyVolume null and crash on .toFixed)
-                    const orderedVolume = Math.ceil(wetVolume * wastageFactor - 1e-9);
+                    const roundHalf = !!document.getElementById('concrete-ready-round-half')?.checked; // v159: optional 0.5 m³ rounding
+                    const orderedVolume = roundHalf ? Math.ceil(wetVolume * wastageFactor * 2 - 1e-9) / 2 : Math.ceil(wetVolume * wastageFactor - 1e-9);
                     orderedReadyVolume = orderedVolume; // v152
-                    readyMixRowHTML = `<div class="result-item flex items-center gap-2" data-kind="order"><i data-lucide="cuboid"></i><span><strong class="font-semibold block">${T.readyMixOrdered}</strong> ${formatQty(orderedVolume)} m³${orderedVolume > wetVolume * wastageFactor + 1e-9 ? ` · ${T.readyMixRoundNote}` : ''}</span></div>`; // v151+v154: what to order shows the ordered m³ (with the round-up explained) AND the trucks
+                    readyMixRowHTML = `<div class="result-item flex items-center gap-2" data-kind="order" data-hero="1" data-hero-sub="${T.netVolume} ${wetVolume.toFixed(2)} m³"><i data-lucide="cuboid"></i><span><strong class="font-semibold block">${T.readyMixOrdered}</strong> ${formatQty(orderedVolume)} m³${orderedVolume > wetVolume * wastageFactor + 1e-9 ? ` · ${roundHalf ? T.readyMixRoundHalfNote : T.readyMixRoundNote}` : ''}</span></div>`; // v151+v154: what to order shows the ordered m³ (with the round-up explained) AND the trucks
                     if (Number.isFinite(truckCapacity) && truckCapacity > 0) {
                         const mixerTrucks = Math.ceil(orderedVolume / truckCapacity - 1e-9);
                         readyMixTrucksCount = mixerTrucks; // v153
@@ -89,9 +91,9 @@ window.__calcHandlers.concrete = function (ctx) {
                         readyMixTrailHTML = `<div>${T.readyMixTrucks}: ${readyMixText}</div>`;
                     }
                 }
-                if (readyMode && truckCapRaw !== '' && !(Number.isFinite(truckCapacity) && truckCapacity > 0)) { showError(T.errEarthworkTruck); return; } // v156: explicitly entered 0/negative capacity must not silently render trucks = N/A
+                if (readyMode && truckCapRaw !== '' && !(Number.isFinite(truckCapacity) && truckCapacity > 0)) { showError(T.errEarthworkTruck, ['concrete-truck-capacity']); return; } // v162 bug 5 // v156: explicitly entered 0/negative capacity must not silently render trucks = N/A
                 const costsValid = [cementCost, sandCost, aggregateCost, formworkCostPerM2, readyMixCost].filter(v => v !== null).every(v => Number.isFinite(v) && v >= 0); // v152: ready-mix price validated too
-                if (!costsValid) { showError(T.errRequiredFields); return; }
+                if (!costsValid) { showError(T.errRequiredFields, [['concrete-cement-cost', cementCost], ['concrete-sand-cost', sandCost], ['concrete-aggregate-cost', aggregateCost], ['concrete-formwork-cost', formworkCostPerM2], ['concrete-ready-mix-cost', readyMixCost]].filter(function (p) { return p[1] !== null && (!Number.isFinite(p[1]) || p[1] < 0); }).map(function (p) { return p[0]; })); return; } // v162 bug 5: only the actually-invalid price fields turn red
                 const materialCostsComplete = readyMode ? (readyMixCost !== null && orderedReadyVolume !== null) : (cementCost !== null && sandCost !== null && aggregateCost !== null); // v151: no site materials to price in ready-mix; v152: ready-mix needs its own per-m³ price
                 // Show each entered material subtotal independently. The grand
                 // total remains unavailable until all required material prices exist.
@@ -114,12 +116,7 @@ window.__calcHandlers.concrete = function (ctx) {
                     formwork: T.naLabel || 'N/A', // v153: localized
                     trucks: readyMode ? readyMixText : '—', // v153: site-mix jobs do not fill the ready-mix trucks column
                     cost: materialCostsComplete ? `${currency}${formatMoney(totalCost, currency)}` : T.costNotEntered,
-                    quoteLines: readyMode ? (orderedReadyVolume !== null ? [
-                        { key: 'readyMixM3', item: T.readyMixOrdered, qty: `${formatQty(orderedReadyVolume)} m³`, unitPrice: readyMixCost }, // v152+v154: the Summary ALWAYS bills by ordered m³ — a per-m³ price typed in the sheet multiplies the m³, never the truck count (was: unpriced → trucks-key line whose first number is the truck count)
-                        ...(readyMixCost === null ? [{ key: 'readyMixTrucks', item: T.readyMixTrucks, qty: readyMixText, unitPrice: null }] : []) // v154: truck count stays as an informational, unpriced line
-                    ] : [
-                        { key: 'readyMixTrucks', item: T.readyMixTrucks, qty: readyMixText, unitPrice: null }
-                    ]) : [
+                    quoteLines: readyMode ? [ { key: 'readyMixM3', item: T.readyMixOrdered, qty: orderedReadyVolume !== null ? `${formatQty(orderedReadyVolume)} m³` : readyMixText, unitPrice: readyMixCost } ] : [ // v165: only the ordered m³ line is billable — the trucks line forced "(partial)" when unpriced and double-billed when priced; the count stays on the result card
                         { key: 'cement', item: T.cementBags, qty: `${formatQty(cementBags)} ${unitOf(cementBags, T.bagUnitOne, T.bagsWord)}`, unitPrice: cementCost },
                         { key: 'sand', item: T.sand, qty: `${sandVolume.toFixed(2)} ${materialUnit}`, unitPrice: sandCost },
                         { key: 'aggregate', item: T.aggregate, qty: `${aggregateVolume.toFixed(2)} ${materialUnit}`, unitPrice: aggregateCost }
@@ -152,7 +149,7 @@ window.__calcHandlers.concrete = function (ctx) {
                     const suspendedSlab = type === 'slab' && document.getElementById('concrete-slab-support')?.value === 'suspended'; // v155: on suspended slabs the edge row below (order) is the one rendering — the generic detail row duplicated it in exports
                     if(formworkArea > 0 && !suspendedSlab){
                         additionalResultsHTML += `
-                            <div class="result-item flex items-center gap-2 sm:col-span-2 text-start" data-kind="detail">
+                            <div class="result-item flex items-center gap-2 sm:col-span-2 text-start" data-kind="order">
                                 <i data-lucide="square"></i>
                                 <span><strong class="font-semibold block">${formworkLabel}</strong> ${formworkArea.toFixed(2)} m²</span>
                             </div>`;
@@ -184,6 +181,9 @@ window.__calcHandlers.concrete = function (ctx) {
                 if ((readyMode && readyMixCost === null) || !materialCostsComplete) partialCost += formworkCost; // v152+v154: entered formwork joins the partial subtotal in BOTH modes (site-mode partials silently dropped it)
                 if (materialCostsComplete) totalCost += formworkCost;
                 lastCalcData.concrete.cost = (materialCostsComplete && !(formworkArea > 0 && formworkCostPerM2 === null)) ? `${currency}${formatMoney(totalCost, currency)}` : T.costNotEntered; // v153: formwork still owed a price -> not a complete total, either delivery mode
+                lastCalcData.concrete.nums.cost = (materialCostsComplete && !(formworkArea > 0 && formworkCostPerM2 === null)) ? totalCost : partialCost; // v162: threaded into Project Grand Total (partial = entered prices only)
+                lastCalcData.concrete.nums.costComplete = !!(materialCostsComplete && !(formworkArea > 0 && formworkCostPerM2 === null));
+                lastCalcData.concrete.nums.costCur = currency;
                 if (readyMode && readyMixCost === null && formworkCostPerM2 === null) lastCalcData.concrete.cost = T.costNotEntered; // v152: only when NO price basis exists at all // v151: no price basis in ready-mix without a formwork price — never a fake $0 total
                 // Formwork is first-class in totals: it reaches the session row
                 // (Project Total aggregation) and the Summary sheet like any material.
@@ -207,8 +207,8 @@ window.__calcHandlers.concrete = function (ctx) {
                     : `<div>${T.trailWetVolume}: ${wetVolume.toFixed(3)} m³; ${T.trailDryVolume}: ${dryVolumeText}</div>`;
                 const trailSiteHTML = readyMode ? '' : `<div>${mixDetailsText}</div><div>${T.trailCementBeforeWaste}: ${cementWeight.toFixed(1)} ${T.kgUnit}</div><div>${T.trailCementWasteAllowance}: ${cementWastageAllowance.toFixed(1)} ${T.kgUnit}; ${T.trailOrderQuantity}: ${fill(T.trailBagsOrdered, { n: cementBags, kg: getCementBagMass(), w: cementOrderWeight.toFixed(1) })}</div><div>${fill(T.trailMaterialLine, { name: T.sand, a: sandVolumeBeforeWaste.toFixed(3), u: materialUnit, b: (sandVolume - sandVolumeBeforeWaste).toFixed(3), c: sandVolume.toFixed(3) })}</div><div>${fill(T.trailMaterialLine, { name: T.aggregate, a: aggregateVolumeBeforeWaste.toFixed(3), u: materialUnit, b: (aggregateVolume - aggregateVolumeBeforeWaste).toFixed(3), c: aggregateVolume.toFixed(3) })}</div>`;
                 const trailPriceHTML = readyMode
-                    ? (readyConcreteCost !== null ? `<div>${T.trailPrice}: ${formatQty(orderedReadyVolume)} m³ × ${currency}${formatMoney(readyMixCost, currency)} = ${currency}${formatMoney(readyConcreteCost, currency)}${formworkCostPerM2 !== null && formworkArea > 0 ? ` + ${T.formworkWord} ${currency}${formatMoney(formworkCost, currency)} = ${currency}${formatMoney(readyConcreteCost + formworkCost, currency)}` : ''}</div>` : T.costNotEntered) // v153: priced formwork joins the ready-mix trail price
-                    : (materialCostsComplete ? `<div>${T.trailPrice}: ${cementBags} ${unitOf(cementBags, T.bagUnitOne, T.bagsWord)} × ${currency}${formatMoney(cementCost, currency)} + ${sandVolume.toFixed(3)} ${materialUnit} × ${currency}${formatMoney(sandCost, currency)} + ${aggregateVolume.toFixed(3)} ${materialUnit} × ${currency}${formatMoney(aggregateCost, currency)}${formworkCostPerM2 !== null && formworkArea > 0 ? ` + ${T.formworkWord} ${currency}${formatMoney(formworkCost, currency)}` : ''} = ${currency}${formatMoney(totalCost, currency)}</div>` : T.costNotEntered);
+                    ? (readyConcreteCost !== null ? `<div>${T.trailPrice}: ${formatQty(orderedReadyVolume)} m³ × ${currency}${formatMoney(readyMixCost, currency)} = ${currency}${formatMoney(readyConcreteCost, currency)}${formworkCostPerM2 !== null && formworkArea > 0 ? ` + ${T.formworkWord} ${currency}${formatMoney(formworkCost, currency)} = ${currency}${formatMoney(readyConcreteCost + formworkCost, currency)}` : ''}${formworkCostPerM2 === null && formworkArea > 0 ? ` + ${T.formworkArea} (${T.costNotEntered})` : ''}</div>` /* v163: same honesty in ready-mix mode */ : T.costNotEntered) // v153: priced formwork joins the ready-mix trail price
+                    : (materialCostsComplete ? `<div>${T.trailPrice}: ${cementBags} ${unitOf(cementBags, T.bagUnitOne, T.bagsWord)} × ${currency}${formatMoney(cementCost, currency)} + ${sandVolume.toFixed(3)} ${materialUnit} × ${currency}${formatMoney(sandCost, currency)} + ${aggregateVolume.toFixed(3)} ${materialUnit} × ${currency}${formatMoney(aggregateCost, currency)}${formworkCostPerM2 !== null && formworkArea > 0 ? ` + ${T.formworkWord} ${currency}${formatMoney(formworkCost, currency)}` : (formworkArea > 0 ? ` + ${T.formworkArea} (${T.costNotEntered})` : '')} = ${currency}${formatMoney(totalCost, currency)}</div>` /* v163: never present a materials-only sum as the full price when formwork is unpriced */ : T.costNotEntered);
                 const calculationTrailHTML = `<details class="calculation-trail card p-3 mt-3 text-sm text-start"><summary class="font-semibold">${T.calculationDetails}</summary><div class="mt-2 space-y-1"><div>${T.trailInputs}: ${mode === 'volume' ? `${T.trailTotalVolumeWord} ${wetVolume.toFixed(3)} m³` : `${isCircularColumn ? `Ø${circDiameter} × ${circHeight} m × ${quantity}` : `${length} × ${width} × ${thickness} m × ${quantity}`} ${T.trailElements}`}</div>${trailWetDryHTML}${trailSiteHTML}${readyMixTrailHTML}${readyMode ? '' : `<div>${T.excludedMaterialsNote}</div>`}<div>${trailPriceHTML}</div></div></details>`;
                 // v140 (user request): nominal-ratio limitation paragraph removed
                 // from the result (v124 had made it visible; user asked to delete).
@@ -240,19 +240,19 @@ window.__calcHandlers.concrete = function (ctx) {
                                     <i data-lucide="printer" class="w-4 h-4 pointer-events-none"></i>
                                     <span data-lang="pdfBtn">${T.pdfBtn}</span>
                                 </button>
-<button type="button" class="btn btn-secondary result-action-btn quote-btn" hidden aria-hidden="true" tabindex="-1" title="${T.quoteBtn}">
+<button type="button" class="btn btn-secondary result-action-btn quote-btn" title="${T.quoteBtn}">
                                     <i data-lucide="file-text" class="w-4 h-4 pointer-events-none"></i>
                                     <span data-lang="quoteBtn">${T.quoteBtn}</span>
                                 </button>
 <button type="button" class="btn btn-secondary result-action-btn export-open-btn" data-scope="calc" title="${T.shareExportTitle}"><i data-lucide="share-2" class="w-4 h-4 pointer-events-none"></i><span data-lang="shareExportBtn">${T.shareExportBtn}</span></button>
                             </div>
                         </div>
-                         <div class="result-content">
+                         <div class="result-content">${window.__settingsPriceNote ? window.__settingsPriceNote(T, ['price-cement-bag', 'price-sand', 'price-aggregate', 'price-formwork', 'price-ready-mix']) : '' /* v164: settings-price provenance note */}
                             ${visibleScopeNoteHTML}
                             ${calculationTrailHTML}
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-start">
-                                <div class="result-item flex items-center gap-2" data-kind="detail"><i data-lucide="cuboid"></i><span><strong class="font-semibold block">${T.totalVolume}</strong> ${wetVolume.toFixed(2)} m³</span></div>
-                                ${readyMode ? '' : `<div class="result-item flex items-center gap-2" data-kind="detail"><i data-lucide="scale"></i><span><strong class="font-semibold block">${T.cementRequiredWeight}</strong> ${cementWeight.toFixed(1)} ${T.kgUnit}</span></div>`}${cementOrderRowHTML}${readyMode ? '' : `<div class="result-item flex items-center gap-2" data-kind="detail"><i data-lucide="droplets"></i><span><strong class="font-semibold block">${fill(T.mixingWaterEstimate, { r: wcFactor.toFixed(2) })}</strong> ${fill(T.trailWaterPerKg, { v: mixingWaterLitres.toFixed(1), r: wcFactor })}</span></div>`}
+                                <div class="result-item flex items-center gap-2" data-kind="detail"><i data-lucide="cuboid"></i><span><strong class="font-semibold block">${readyMode ? T.netVolume : T.totalVolume}</strong> ${wetVolume.toFixed(2)} m³</span></div>
+                                ${readyMode ? '' : `<div class="result-item flex items-center gap-2" data-kind="detail"><i data-lucide="scale"></i><span><strong class="font-semibold block">${T.cementRequiredWeight}</strong> ${cementWeight.toFixed(1)} ${T.kgUnit}</span></div>`}${cementOrderRowHTML}${readyMode ? '' : `<div class="result-item flex items-center gap-2" data-kind="detail"><i data-lucide="droplets"></i><span><strong class="font-semibold block">${fill(T.mixingWaterEstimate, { r: wcFactor.toFixed(2) })}</strong> ${fill(T.trailWaterPerKg, { v: mixingWaterLitres.toFixed(1), r: wcFactor.toFixed(2) })}</span></div>`}
                                 ${sandAggOrderHTML}
                                 
                                 ${readyMixRowHTML}

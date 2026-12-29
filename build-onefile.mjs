@@ -34,7 +34,7 @@ for (const m of ['home', ...MATERIALS]) {
   const ref = `url('./icons/nav-${m}.png')`;
   if (css.includes(ref)) {
     css = css.split(ref).join(`url(data:image/png;base64,${readB64('icons/nav-' + m + '.png')})`);
-  } else if (!css.includes(`bn-glyph-${m}`) || !/url\(data:image\/png;base64,/.test(css)) {
+  } else if (!css.includes(`bn-glyph-${m}`) || !/url\(("data:image\/svg\+xml,|data:image\/png;base64,)/.test(css)) { // v161: glyphs are inline SVG now
     throw new Error('nav glyph missing (neither file ref nor data URI): ' + m);
   }
 }

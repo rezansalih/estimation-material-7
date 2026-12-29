@@ -35,14 +35,14 @@ window.__calcHandlers.steel = function (ctx) {
   const costPerKg = costPerKgRaw === '' ? null : Number(costPerKgRaw);
   const selectedElement = document.getElementById('steel-element-selector').value;
   if (!selectedElement) {
-    showError(T.errSelectElement);
+    showError(T.errSelectElement, ['steel-element-selector']);
     return;
   }
   // v114: one-way slab, staircase, BRC mesh and custom bars were deleted from
   // "Choose element" by user request — only footing/beam/column/slab remain.
   const memberQuantity = Number(document.getElementById('steel-member-quantity')?.value || 1);
-  if (!Number.isInteger(memberQuantity) || memberQuantity < 1) { showError(T.errRequiredFields); return; }
-  if (costPerKg !== null && (!Number.isFinite(costPerKg) || costPerKg < 0)) { showError(T.errRequiredFields); return; }
+  if (!Number.isInteger(memberQuantity) || memberQuantity < 1) { showError(T.errRequiredFields, ['steel-member-quantity']); return; }
+  if (costPerKg !== null && (!Number.isFinite(costPerKg) || costPerKg < 0)) { showError(T.errRequiredFields, ['steel-cost']); return; }
 
   // v151: lap splices are added ONLY when the explicit checkbox is ticked —
   // merely opening the advanced section must never change the steel weight.
@@ -54,11 +54,11 @@ window.__calcHandlers.steel = function (ctx) {
   // with lap splices CLOSED — validate it unconditionally, or an empty/0/-5
   // field silently produced NaN/Infinity/negative bar counts everywhere.
   if (isNaN(standardBarLength) || standardBarLength <= 0) {
-    showError(includeLap ? T.errLapSplice : T.errRequiredFields);
+    showError(includeLap ? T.errLapSplice : T.errRequiredFields, ['steel-standard-bar-length']); // v162 bug 5; v165: ring only the field that is actually bad
     return;
   }
   if (includeLap && (isNaN(lapSpliceFactor) || lapSpliceFactor <= 0)) {
-    showError(T.errLapSplice);
+    showError(T.errLapSplice, ['steel-standard-bar-length', 'steel-lap-splice-factor']);
     return;
   }
 
@@ -78,7 +78,7 @@ window.__calcHandlers.steel = function (ctx) {
     byDiameter[d] += lenMeters;
   };
   const lapGuard = (r) => {
-    if (!Number.isFinite(r.totalLength)) { showError(T.errLapSplice); return false; }
+    if (!Number.isFinite(r.totalLength)) { showError(T.errLapSplice, ['steel-standard-bar-length', 'steel-lap-splice-factor']); return false; }
     // v124 (user audit): the headline lap totals must scale with the number
     // of identical members, exactly like the weights and order lengths do.
     results.totalLapLength += r.totalLapLength * memberQuantity;
@@ -87,57 +87,62 @@ window.__calcHandlers.steel = function (ctx) {
   };
 
   if (selectedElement === 'footing' || selectedElement === 'slab') {
-    const mode = document.querySelector(`input[name="${selectedElement}-mode"]:checked`).value;
     const length = parseFloat(document.getElementById(`${selectedElement}-length`).value);
     const width = parseFloat(document.getElementById(`${selectedElement}-width`).value);
     description = `${length} × ${width} m`;
     const coverMmGrid = parseFloat(document.getElementById(`${selectedElement}-cover`)?.value);
     // v131 (user audit): an empty cover field is an error, not a silent 40 mm.
-    if (!Number.isFinite(coverMmGrid) || coverMmGrid < 0) { showError(T.errRequiredFields); return; }
+    if (!Number.isFinite(coverMmGrid) || coverMmGrid < 0) { showError(T.errRequiredFields, [`${selectedElement}-cover`]); return; }
     const coverGrid = coverMmGrid / 1000;
     // v136 (user slab example): identical top/bottom rebar layers for a slab
     // (1 = one layer, 2 = the same grid again on top).
     let layerCount = 1;
     if (selectedElement === 'slab') {
       layerCount = Number(document.getElementById('slab-layers')?.value || 1);
-      if (!Number.isInteger(layerCount) || layerCount < 1) { showError(T.errRequiredFields); return; }
+      if (!Number.isInteger(layerCount) || layerCount < 1) { showError(T.errRequiredFields, ['slab-layers']); return; }
     }
     const runLen = length - 2 * coverGrid;
     const runWid = width - 2 * coverGrid;
 
     let barsAlongLength, diameterLen, barsAlongWidth, diameterWid;
 
-    if (mode === 'spacing') {
-      const spacingLen = parseFloat(document.getElementById(`${selectedElement}-spacing-len`).value);
-      diameterLen = parseFloat(document.getElementById(`${selectedElement}-diameter-len`).value);
-      const spacingWid = parseFloat(document.getElementById(`${selectedElement}-spacing-wid`).value);
-      diameterWid = parseFloat(document.getElementById(`${selectedElement}-diameter-wid`).value);
-
-      // v124 (user audit): oversized cover used to slip through spacing
-      // mode and produce zero/negative bar lengths. Both runs must stay
-      // positive after the cover is deducted from both faces.
-      if ([length, width, spacingLen, diameterLen, spacingWid, diameterWid].some(v => isNaN(v) || v <= 0) || coverGrid < 0 || runLen <= 0 || runWid <= 0) {
-        showError(T.errSpacingInputs);
-        return;
+    // v158: each direction carries its own Spacing|Count choice; with
+    // "same bars both directions" ticked, the length row drives both.
+    const diffDir = !!document.getElementById(`${selectedElement}-same-dir`) && !document.getElementById(`${selectedElement}-same-dir`).checked;
+    const readDir = (dirKey) => {
+      const useKey = dirKey === 'wid' && !diffDir ? 'len' : dirKey;
+      const modeEl = document.getElementById(`${selectedElement}-${useKey}-mode`);
+      const dirMode = modeEl && modeEl.value === 'number' ? 'number' : 'spacing';
+      const dia = parseFloat(document.getElementById(`${selectedElement}-diameter-${useKey}`)?.value);
+      if (dirMode === 'number') {
+        return { mode: dirMode, diameter: dia, count: Number(document.getElementById(`${selectedElement}-number-${useKey}`)?.value) };
       }
-
-      // v136 (user slab example): spaces counted over the CLEAR distribution
-      // length (dimension minus cover at both faces), rounded up, +1 last bar.
-      // e.g. clear 3950 mm @200 -> ceil(19.75) + 1 = 21 bars.
-      barsAlongWidth = Math.ceil(((length * 1000) - 2 * coverMmGrid) / spacingWid - 1e-9) + 1;
-      barsAlongLength = Math.ceil(((width * 1000) - 2 * coverMmGrid) / spacingLen - 1e-9) + 1;
-    } else {
-      barsAlongLength = Number(document.getElementById(`${selectedElement}-number-len`).value);
-      diameterLen = parseFloat(document.getElementById(`${selectedElement}-diameter-len-alt`).value);
-      barsAlongWidth = Number(document.getElementById(`${selectedElement}-number-wid`).value);
-      diameterWid = parseFloat(document.getElementById(`${selectedElement}-diameter-wid-alt`).value);
-
-      if ([length, width, barsAlongLength, diameterLen, barsAlongWidth, diameterWid].some(v => !Number.isFinite(v) || v <= 0) || !Number.isInteger(barsAlongLength) || !Number.isInteger(barsAlongWidth) || coverGrid < 0 || runLen <= 0 || runWid <= 0) {
-        showError(T.errNumberInputs);
-        return;
-      }
+      return { mode: dirMode, diameter: dia, spacing: parseFloat(document.getElementById(`${selectedElement}-spacing-${useKey}`)?.value) };
+    };
+    const dirLen = readDir('len');
+    const dirWid = readDir('wid');
+    diameterLen = dirLen.diameter;
+    diameterWid = dirWid.diameter;
+    const anyNumberMode = dirLen.mode === 'number' || dirWid.mode === 'number';
+    const badNumber = [dirLen, dirWid].some(d => d.mode === 'number' && (!Number.isFinite(d.count) || d.count <= 0 || !Number.isInteger(d.count)));
+    const badSpacing = [dirLen, dirWid].some(d => d.mode === 'spacing' && (!Number.isFinite(d.spacing) || d.spacing <= 0));
+    const badDia = ![diameterLen, diameterWid].every(d => Number.isFinite(d) && d > 0);
+    const dimsBad = !Number.isFinite(length) || !Number.isFinite(width) || length <= 0 || width <= 0 || runLen <= 0 || runWid <= 0; // v124: oversized cover must never yield zero/negative runs
+    if (badNumber || ((badDia || dimsBad) && anyNumberMode)) {
+      showError(T.errNumberInputs, [`${selectedElement}-length`, `${selectedElement}-width`, `${selectedElement}-spacing-len`, `${selectedElement}-spacing-wid`, `${selectedElement}-number-len`, `${selectedElement}-number-wid`, `${selectedElement}-diameter-len`, `${selectedElement}-diameter-wid`]);
+      return;
     }
-
+    if (badSpacing || badDia || dimsBad) {
+      showError(T.errSpacingInputs, [`${selectedElement}-length`, `${selectedElement}-width`, `${selectedElement}-spacing-len`, `${selectedElement}-spacing-wid`, `${selectedElement}-number-len`, `${selectedElement}-number-wid`, `${selectedElement}-diameter-len`, `${selectedElement}-diameter-wid`]);
+      return;
+    }
+    // v136: spacing counts run over the CLEAR distribution length, +1 last bar.
+    barsAlongLength = dirLen.mode === 'spacing'
+      ? Math.ceil(((width * 1000) - 2 * coverMmGrid) / dirLen.spacing - 1e-9) + 1
+      : dirLen.count;
+    barsAlongWidth = dirWid.mode === 'spacing'
+      ? Math.ceil(((length * 1000) - 2 * coverMmGrid) / dirWid.spacing - 1e-9) + 1
+      : dirWid.count;
     barsAlongLength *= layerCount;
     barsAlongWidth *= layerCount;
     const lenLapResult = calculateLengthWithLap(runLen, barsAlongLength, diameterLen, includeLap, standardBarLength, lapSpliceFactor);
@@ -157,6 +162,7 @@ window.__calcHandlers.steel = function (ctx) {
     });
     scheduleRows.push({ dia: diameterLen, shape: T.shapeStraight, count: barsAlongLength, cut: runLen, total: lenLapResult.totalLength });
     scheduleRows.push({ dia: diameterWid, shape: T.shapeStraight, count: barsAlongWidth, cut: runWid, total: widLapResult.totalLength });
+    if (layerCount > 1) breakdownRows.push({ label: T.slabLayers, value: fill(T.layersCountNote, { n: layerCount }) }); // v159: say the grid is counted more than once
 
     addDiameter(diameterLen, lenLapResult.totalLength * memberQuantity);
     addDiameter(diameterWid, widLapResult.totalLength * memberQuantity);
@@ -171,7 +177,7 @@ window.__calcHandlers.steel = function (ctx) {
     description = `${length} m`;
     const coverMmMain = parseFloat(document.getElementById(`${selectedElement}-cover`)?.value);
     // v131 (user audit): an empty cover field is an error, not a silent 40 mm.
-    if (!Number.isFinite(coverMmMain) || coverMmMain < 0) { showError(T.errRequiredFields); return; }
+    if (!Number.isFinite(coverMmMain) || coverMmMain < 0) { showError(T.errRequiredFields, [`${selectedElement}-cover`]); return; }
     const coverMain = coverMmMain / 1000;
     const runLen = length - 2 * coverMain;
 
@@ -179,7 +185,7 @@ window.__calcHandlers.steel = function (ctx) {
     const diameter = parseFloat(document.getElementById(`${selectedElement}-diameter`).value);
 
     if (!Number.isFinite(length) || !Number.isFinite(numBars) || !Number.isFinite(diameter) || length <= 0 || coverMain < 0 || runLen <= 0 || numBars <= 0 || diameter <= 0 || !Number.isInteger(numBars)) {
-      showError(T.errMainBars);
+      showError(T.errMainBars, [selectedElement === 'column' ? 'column-height' : `${selectedElement}-length`, `${selectedElement}-diameter`, `${selectedElement}-bars`, `${selectedElement}-cover`]); // v163: Column's length field is column-height
       return;
     }
 
@@ -204,7 +210,7 @@ window.__calcHandlers.steel = function (ctx) {
       const stirrupDiameter = parseFloat(document.getElementById(`${selectedElement}-stirrup-diameter`).value);
 
       if ([elWidth, elDepth, stirrupSpacing, stirrupDiameter].some(v => !Number.isFinite(v) || v <= 0) || !Number.isFinite(cover) || cover < 0 || elWidth <= 2 * cover + stirrupDiameter || elDepth <= 2 * cover + stirrupDiameter) { // v155: stirrup cover may be 0, like main-bar cover (>= 0)
-        showError(T.errStirrups);
+        showError(T.errStirrups, [`${selectedElement}-width-dim`, `${selectedElement}-depth-dim`, `${selectedElement}-stirrup-spacing`, `${selectedElement}-stirrup-diameter`, `${selectedElement}-cover`]);
         return;
       }
       const singleStirrupLength = (2 * (elWidth - 2 * cover) + 2 * (elDepth - 2 * cover) + 2 * (10 * stirrupDiameter)) / 1000;
@@ -294,7 +300,7 @@ window.__calcHandlers.steel = function (ctx) {
     };
   });
   lastCalcData.steel = {
-    nums: { weightKg: results.totalWeight, byDiameter: steelNumsByDia, histDetail: `${elementName} · ${formatQty(results.totalWeight)} ${T.kgUnit}` }, // v154: history subtitle
+    nums: { weightKg: results.totalWeight, byDiameter: steelNumsByDia, cost: results.totalCost === null ? 0 : results.totalCost, costComplete: results.totalCost !== null, costCur: currency, histDetail: `${elementName} · ${formatQty(results.totalWeight)} ${T.kgUnit}` }, // v154: history subtitle
     element: elementName,
     description: description,
     // v141 (user request): session table also shows bars to buy + total length.
@@ -332,7 +338,7 @@ window.__calcHandlers.steel = function (ctx) {
      stock bar — warn instead of silently counting it as one bar. */
   const overLong = scheduleRows.filter(r => r.cut > standardBarLength + 1e-9);
   if (overLong.length && !includeLap) { // v155: with lap splices ticked the splices already split the bar — warning would be noise
-    rows.push({ kind: 'order', label: fill(T.barTooLongWarn || 'A bar is longer than one standard shop bar', { n: standardBarLength }),
+    rows.push({ kind: 'warn', label: fill(T.barTooLongWarn || 'A bar is longer than one standard shop bar', { n: standardBarLength }),
                 value: overLong.map(r => `<bdi dir="ltr">Ø${r.dia}×${r.cut.toFixed(2)} m</bdi>`).join(', ') });
   }
   Object.keys(byDiameter).map(Number).sort((a, b) => b - a).forEach(d => {
@@ -349,7 +355,7 @@ window.__calcHandlers.steel = function (ctx) {
   });
 
   rows.push({ kind: 'order', hero: true, label: T.totalWeight,
-              value: `${formatQty(results.totalWeight)} ${T.kgUnit}` });
+              value: `${formatQty(results.totalWeight)} ${T.kgUnit}${results.totalWeight >= 1000 ? ` (${formatQty(results.totalWeight / 1000)} ${T.tonnesWord})` : ''}` }); // v159: tonnes alongside kg on big pours
   rows.push({ kind: 'cost', label: T.totalCost, value: results.totalCost === null ? T.costNotEntered : `${currency}${formatMoney(results.totalCost, currency)}` });
 
   let resultsHTML = `
@@ -369,14 +375,14 @@ window.__calcHandlers.steel = function (ctx) {
             <i data-lucide="printer" class="w-4 h-4 pointer-events-none"></i>
             <span data-lang="pdfBtn">${T.pdfBtn}</span>
           </button>
-<button type="button" class="btn btn-secondary result-action-btn quote-btn" hidden aria-hidden="true" tabindex="-1" title="${T.quoteBtn}">
+<button type="button" class="btn btn-secondary result-action-btn quote-btn" title="${T.quoteBtn}">
                                     <i data-lucide="file-text" class="w-4 h-4 pointer-events-none"></i>
                                     <span data-lang="quoteBtn">${T.quoteBtn}</span>
                                 </button>
 <button type="button" class="btn btn-secondary result-action-btn export-open-btn" data-scope="calc" title="${T.shareExportTitle}"><i data-lucide="share-2" class="w-4 h-4 pointer-events-none"></i><span data-lang="shareExportBtn">${T.shareExportBtn}</span></button>
         </div>
       </div>
-      <div class="result-content">
+      <div class="result-content">${window.__settingsPriceNote ? window.__settingsPriceNote(T, ['price-rebar']) : '' /* v164: settings-price provenance note */}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-start">
           ${rows.map(r => `<div class="result-item" data-kind="${r.kind}"${r.hero ? ' data-hero="1"' : ''}><span><strong class="font-semibold block">${r.label}</strong> ${r.value}</span></div>`).join('\n          ')}
         </div>
@@ -410,7 +416,7 @@ window.__calcHandlers.steel = function (ctx) {
             </table>
           </div>
           <p class="text-xs mt-2" style="color: var(--muted);">${fill(T.schedNote, { n: memberQuantity })}</p>
-          ${includeLap && results.totalSplices > 0 ? `<p class="text-xs mt-1" style="color: var(--muted);">${T.lapScheduleNote}</p>` : ''} // v156: cut lengths exclude lap overlap — say so under the schedule
+          ${includeLap && results.totalSplices > 0 ? `<p class="text-xs mt-1" style="color: var(--muted);">${T.lapScheduleNote}</p>` : ''}
         </details>` : ''}
       </div>
     </div>`;

@@ -61,7 +61,7 @@ const vis = (d, sel) => {
     const d = dom.window.document;
     ok('body has view-home', d.body.classList.contains('view-home'));
     ok('home screen visible', vis(d, '#home-screen'));
-    ok('5 calculator tiles rendered', d.querySelectorAll('.app-tile').length === 5, `(${d.querySelectorAll('.app-tile').length})`);
+    ok('v160: 5 calculator tiles + grand-total tile rendered', d.querySelectorAll('.app-tile').length === 6, `(${d.querySelectorAll('.app-tile').length})`);
     ok('no duplicate settings tile', !d.querySelector('.app-tile[data-goto="settings"]'));
     ok('back bar hidden', !vis(d, '#calc-back'));
     ok('tab bar hidden on home', !vis(d, '.calculator-nav'));
@@ -230,11 +230,12 @@ ok('no page errors', errors.length === 0, errors.join(' | '));
     ok('v114: steel elements deleted by user request (no custom bars element)', !/id="steel-custom-inputs"/.test(htmlSrc) && !/id="steel-one-way-inputs"/.test(htmlSrc) && !/id="steel-stair-inputs"/.test(htmlSrc) && !/id="steel-brc-inputs"/.test(htmlSrc));
     ok('steel: diameter lists include 8 and 32 (with kg/m)', /value="8">8 \(/.test(htmlSrc) && /value="32">32 \(/.test(htmlSrc));
     ok('steel: shop bar length field present', /id="steel-standard-bar-length"/.test(htmlSrc) && /data-lang="standardBarLength">/.test(htmlSrc));
+    ok('v158: steel element buttons + wizard-skipped cards (one screen)', (htmlSrc.match(/class="steel-elem-btn[ "]/g) || []).length === 4 && /id="steel-step-2-card"[^>]*data-wizard-skip/.test(htmlSrc) && !/name="footing-mode"/.test(htmlSrc) && !/name="slab-mode"/.test(htmlSrc));
 
     console.log('\n=== 6d. Anyone-can-use aids are in place ===');
-    ok('field hint buttons on technical labels', (htmlSrc.match(/class="hint-btn"/g) || []).length >= 40,
+    ok('field hint buttons on technical labels (v158: steel keeps only the cover hint)', (htmlSrc.match(/class="hint-btn"/g) || []).length >= 18,
        `(${(htmlSrc.match(/class="hint-btn"/g) || []).length})`);
-    ok('plain-language hint texts present', (htmlSrc.match(/class="field-hint hidden"/g) || []).length >= 40);
+    ok('plain-language hint texts present', (htmlSrc.match(/class="field-hint hidden"/g) || []).length >= 18);
     ok('sanity ranges on measured inputs', (htmlSrc.match(/data-sane="/g) || []).length >= 60,
        `(${(htmlSrc.match(/data-sane="/g) || []).length})`);
     ok('first-run intro overlay present', /id="intro-overlay"/.test(htmlSrc) && /id="intro-next"/.test(htmlSrc) && /id="intro-start"/.test(htmlSrc));
@@ -247,9 +248,8 @@ ok('no page errors', errors.length === 0, errors.join(' | '));
       const { dom, errors } = await boot();
       const w = dom.window;
       w.localStorage.setItem('language', lang);
-      const sel = dom.window.document.getElementById('language-selector');
-      sel.value = lang;
-      sel.dispatchEvent(new w.Event('change', { bubbles: true }));
+      const btn = dom.window.document.querySelector(`.lang-btn[data-lang-code="${lang}"]`); // v161: direct buttons
+      btn.click();
       const tip = dom.window.document.querySelector('#home-screen [data-lang="homeTip"]').textContent.trim();
       const tile = dom.window.document.querySelector('#home-screen [data-lang="tabConcrete"]').textContent.trim();
       ok(`${lang} home tip translated`, tip && !/Results are estimates/.test(tip), `"${tip}"`);

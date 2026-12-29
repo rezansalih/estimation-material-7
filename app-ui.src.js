@@ -10,7 +10,6 @@
   var doc = document;
   var body = doc.body;
 
-  var WIZARDS = [];
   // Material ids double as glyph names: nav glyphs are CSS mask-image data
   // URIs (.bn-glyph-<id> in new-style.css) and home-tile art is embedded
   // data URIs in index.html. The PNG masters live in workspace icons/ only
@@ -138,7 +137,7 @@
           // both separators present: the later one is the decimal point
           if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
           else s = s.replace(/,/g, '');
-        } else if ((s.match(/,/g) || []).length >= 2 || /,\d{3}$/.test(s)) {
+        } else if ((s.match(/,/g) || []).length >= 2 || /^(?!0,)[1-9]\d{0,2}(,\d{3})+$/.test(s)) { // v165: 0,115 / 0,200 are decimal commas, never thousands (was a 1000x error)
           // v153: thousands separators (1,500,000 / 1,200) — never a decimal comma
           s = s.replace(/,/g, '');
         } else {
@@ -202,7 +201,7 @@
       if (!isFinite(step) || step <= 0) step = (input.getAttribute('step') || '').indexOf('.') >= 0 ? 0.01 : 1;
       /* v153: metre dimension fields step 5 cm — 1 cm taps made typing 3 m take hundreds of taps */
       var saneSpec = (input.getAttribute('data-sane') || '').split(':');
-      if (saneSpec[2] === 'm' && step < 0.05) step = 0.05;
+      if (saneSpec[2] === 'm' && step < 0.05 && !/thickness|wall-width/.test(input.id || '')) step = 0.05; // v159: thickness fields keep their 1 cm step
       var min = input.hasAttribute('min') ? parseFloat(input.getAttribute('min')) : -Infinity;
       var max = input.hasAttribute('max') ? parseFloat(input.getAttribute('max')) : Infinity;
 
@@ -254,199 +253,6 @@
       sync();
     });
   }
-
-  /* -------------------------------------------------------- 5. wizard ---- */
-  // "1. " / "1) " in Latin, Arabic-Indic (١) and Extended Arabic-Indic (۱)
-  var NUM_PREFIX = /^\s*[\u0660-\u0669\u06F0-\u06F90-9]+\s*[\.\)\-\u00B7]\s*/;
-
-  function stepIndexOf(card) {
-    // v72: cards marked data-wizard-skip (the removed per-tool cost step —
-    // prices live in Project settings only) never join a wizard step.
-    // Cards that are merely hidden (steel reveals its step 2 on selection)
-    // still count, exactly as before.
-    if (card.hasAttribute('data-wizard-skip')) return null;
-    // v118: the Manage Openings card has no numbered step heading of its own
-    // (user request: it must stay visible in BOTH dimension and direct m³
-    // mode) — it joins wizard step 1 alongside the Wall Dimensions / Wall
-    // Volume cards.
-    if (card.id === 'block-openings-card' || card.id === 'brick-openings-card') return 1;
-    var h = card.querySelector('h3');
-    var m = h ? /^\s*(\d+)\s*[\.\)]/.exec(h.textContent) : null;
-    if (m) return parseInt(m[1], 10);
-    var keyed = card.querySelector('[data-lang^="step"]');
-    if (keyed) {
-      var mm = /^step(\d+)/.exec(keyed.getAttribute('data-lang') || '');
-      if (mm) return parseInt(mm[1], 10);
-    }
-    return null;
-  }
-
-  function stepTitle(card) {
-    var h = card.querySelector('h3');
-    if (h) return h.textContent.replace(NUM_PREFIX, '').trim();
-    var keyed = card.querySelector('[data-lang^="step"]');
-    return keyed ? keyed.textContent.replace(NUM_PREFIX, '').trim() : '';
-  }
-
-  function buildWizard(tabEl) {
-    if (tabEl.querySelector('.wizard')) return null;
-
-    var found = Array.prototype.filter.call(tabEl.querySelectorAll('.card'), function (el) {
-      return stepIndexOf(el) !== null;
-    });
-    // drop cards nested inside another step card, then group by their shared parent
-    var top = found.filter(function (c) {
-      return !found.some(function (o) { return o !== c && o.contains(c); });
-    });
-    if (top.length < 2) return null;     // one section: leave it as a plain page
-    var container = top[0].parentElement;
-    var cards = Array.prototype.filter.call(container.children, function (el) {
-      return top.indexOf(el) !== -1;
-    });
-
-    var groups = {};
-    cards.forEach(function (c) {
-      var n = stepIndexOf(c);
-      (groups[n] = groups[n] || []).push(c);
-    });
-    var numbers = Object.keys(groups).map(Number).sort(function (a, b) { return a - b; });
-
-    // The "calculate by" radio group belongs with step 1
-    var modeRadios = tabEl.querySelector('[role="radiogroup"][aria-labelledby^="calcmode"]');
-    var modeWrap = modeRadios ? modeRadios.closest('div.mb-2') || modeRadios.parentElement : null;
-
-    var wizard = doc.createElement('div');
-    wizard.className = 'wizard';
-    container.insertBefore(wizard, cards[0]);        // always inside the container
-
-    var progress = doc.createElement('div');
-    progress.className = 'wizard-progress';
-    numbers.forEach(function () { progress.appendChild(doc.createElement('div')).className = 'wp-seg'; });
-    wizard.appendChild(progress);
-
-    var meta = doc.createElement('div');
-    meta.className = 'wizard-meta';
-    var metaLabel = doc.createElement('span');
-    var metaTitle = doc.createElement('span');
-    meta.appendChild(metaLabel); meta.appendChild(metaTitle);
-    wizard.appendChild(meta);
-
-    var stepsHost = doc.createElement('div');
-    wizard.appendChild(stepsHost);
-
-    var stepEls = numbers.map(function (n, i) {
-      var sec = doc.createElement('section');
-      sec.className = 'wizard-step';
-      sec.setAttribute('data-step', String(i));
-      if (i === 0 && modeWrap) sec.appendChild(modeWrap);
-      groups[n].forEach(function (c) { sec.appendChild(c); });
-      stepsHost.appendChild(sec);
-      return { el: sec, cardEl: groups[n][0], title: stepTitle(groups[n][0]) };
-    });
-
-    var nav = doc.createElement('div');
-    nav.className = 'wizard-nav';
-    var back = doc.createElement('button');
-    back.type = 'button'; back.className = 'btn btn-secondary';
-    var next = doc.createElement('button');
-    next.type = 'button'; next.className = 'btn btn-primary';
-    nav.appendChild(back); nav.appendChild(next);
-    wizard.appendChild(nav);
-
-    // Anything left in the old container (session table etc.) stays visible.
-    var leftovers = Array.prototype.filter.call(container.children, function (el) {
-      return el.classList.contains('card') && stepIndexOf(el) === null;
-    });
-    leftovers.forEach(function (el) { container.insertBefore(el, wizard.nextSibling); });
-
-    var current = 0;
-    function render() {
-      stepEls.forEach(function (s, i) { s.el.classList.toggle('is-current', i === current); });
-      Array.prototype.forEach.call(progress.children, function (seg, i) {
-        seg.classList.toggle('is-current', i === current);
-        seg.classList.toggle('is-done', i < current);
-      });
-      metaLabel.textContent = t('stepOf', 'Step') + ' \u2066' + (current + 1) + ' / ' + stepEls.length + '\u2069';
-      if (stepEls[current].cardEl) stepEls[current].title = stepTitle(stepEls[current].cardEl);
-      metaTitle.textContent = stepEls[current].title || '';
-      back.style.display = current === 0 ? 'none' : '';
-      back.textContent = t('backStep', 'Back');
-      next.textContent = current === stepEls.length - 1
-        ? (t('reviewStep', 'Review & calculate'))
-        : (t('nextStep', 'Next'));
-      /* v152: on the final step the fixed action bar IS the Calculate button —
-         the wizard's own Review button beside it read as two competing
-         calculate buttons. Hide the wizard one (label kept for a11y/tests). */
-      var isFinalStep = current === stepEls.length - 1;
-      next.style.display = isFinalStep ? 'none' : '';
-      nav.style.display = (current === 0 && isFinalStep) ? 'none' : '';
-      if (typeof window.lucide !== 'undefined') window.lucide.createIcons();
-      syncActionBar();
-    }
-    function go(i) {
-      current = Math.max(0, Math.min(stepEls.length - 1, i));
-      render();
-      var top = wizard.getBoundingClientRect().top + window.pageYOffset - 12;
-      window.scrollTo({ top: top, behavior: 'smooth' });
-    }
-    back.addEventListener('click', function () { go(current - 1); });
-    next.addEventListener('click', function () {
-      if (current === stepEls.length - 1) {
-        var btn = tabEl.querySelector('.sticky-action-container [id^="calculate-"], .mobile-actions [id^="calculate-"]');
-        if (btn) btn.click();
-        return;
-      }
-      // v121 bug fix (user report): steel Step 2 could open COMPLETELY BLANK —
-      // #steel-step-2-card stays hidden until an element is chosen, so tapping
-      // Next with no element selected showed only "Step 2 / 2 · Element
-      // Details" and an empty card. Block the advance, show the existing
-      // "Please select an element first." message and focus the selector.
-      var nxtStep = stepEls[current + 1];
-      if (nxtStep && tabEl.id === 'steel' && nxtStep.cardEl && nxtStep.cardEl.id === 'steel-step-2-card') {
-        var sel = doc.getElementById('steel-element-selector');
-        if (sel && !sel.value) {
-          try {
-            var eb = doc.getElementById('error-box'), em = doc.getElementById('error-message');
-            if (eb && em) {
-              em.textContent = t('errSelectElement', 'Please select an element first.');
-              eb.classList.remove('hidden');
-              try { eb.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
-            }
-            sel.focus();
-          } catch (e) {}
-          return;
-        }
-      }
-      go(current + 1);
-    });
-    render();
-
-    // v122 (user improvement): the mobile Calculate bar must not compete
-    // with the wizard's Next button on early steps — syncActionBar() hides it
-    // until the FINAL step, so an accidental tap can never calculate early.
-    function isLast() { return current === stepEls.length - 1; }
-    return { el: wizard, go: go, render: render, count: stepEls.length, isLast: isLast };
-  }
-  // v122: hide/show the fixed mobile action bar depending on the ACTIVE
-  // tool's wizard step (called from every wizard render, from tab switches
-  // and from language refreshes).
-  function syncActionBar() {
-    try {
-      var active = doc.querySelector('.tab-btn.tab-active');
-      var tabEl = active ? doc.getElementById(active.dataset.tab) : null;
-      var wiz = tabEl && tabEl.__wizard;
-      var notFinal = !!(wiz && wiz.isLast && !wiz.isLast());
-      body.classList.toggle('wiz-not-final', notFinal);
-    } catch (e) {}
-  }
-  // v122: let the app layer send a wizard back to Step 1 (the Reset button).
-  window.__wizardGoTo = function (tabId, i) {
-    try {
-      var tab = doc.getElementById(tabId);
-      if (tab && tab.__wizard && tab.__wizard.go) tab.__wizard.go(i || 0);
-      syncActionBar();
-    } catch (e) {}
-  };
 
   /* --------------------------------------------------- 6. result hero ---- */
   var VOLUME = /m[\u00b3\u0f33]|ft[\u00b33]|yd[\u00b33]|c\.?f|c\.?y|ltr|l\b/i;
@@ -563,16 +369,19 @@
     if (parsed.unit) {
       var u = doc.createElement('span');
       u.className = 'rh-unit';
-      u.textContent = parsed.unit;
+      u.textContent = parsed.unit.split('\u00b7')[0].trim(); // v164: hero shows the bare unit (notes like 'rounded up' stay in the order row)
+      hero.querySelector('.rh-value').appendChild(doc.createTextNode(' ')); // v165: space before the unit (was "4.00m³" in WhatsApp/Copy text)
       hero.querySelector('.rh-value').appendChild(u);
     }
     if (money) {
       hero.querySelector('.rh-cost span').textContent = costLabel;
       hero.querySelector('.rh-cost strong').textContent = money;
     }
+    var heroSub = marked ? (marked.getAttribute('data-hero-sub') || '') : ''; // v164: e.g. ready-mix hero = ordered volume + net volume as a subtle line
+    if (heroSub) { var hsEl = doc.createElement('div'); hsEl.className = 'rh-sub'; hsEl.textContent = heroSub; hero.appendChild(hsEl); }
     grid.insertBefore(hero, grid.firstChild);
     // v153: cost-scope note(s) baked above the grid belong UNDER the hero.
-    var scopeAnchor = hero;
+    var scopeAnchor = grid.querySelector('.order-list') || hero; // v161: notes sit under What to order when it already exists
     Array.prototype.forEach.call(card.querySelectorAll('.result-scope-note'), function (n) {
       if (n.parentElement !== grid && n !== grid && !n.contains(grid)) { grid.insertBefore(n, scopeAnchor.nextSibling); scopeAnchor = n; } // v154: never insert a node into itself/its descendant
     });
@@ -593,6 +402,13 @@
       // but hidden plumbing, the row itself stays hidden too.
       if (!row.querySelector('button:not([hidden])')) row.hidden = true;
       grid.insertBefore(row, hero.nextSibling);
+      if (!money && toolId !== 'earthwork') { // v162: quiet one-tap path to the price fields whenever cost is missing
+        var plink = doc.createElement('button');
+        plink.type = 'button'; plink.className = 'prices-link result-prices-link'; plink.setAttribute('data-lang', 'pricesLink');
+        try { plink.textContent = ((window.__translations || {})[localStorage.getItem('language') || 'en'] || {}).pricesLink || 'Add prices in Project settings'; } catch (e) { plink.textContent = 'Add prices in Project settings'; }
+        plink.addEventListener('click', function () { if (window.openTool) window.openTool('settings'); });
+        row.parentElement.insertBefore(plink, row.nextSibling);
+      }
     }
 
     // The headline and the grand total are now inside the hero, so stop showing
@@ -630,10 +446,10 @@
   // Nothing is removed from the DOM, only moved/hidden, so CSV/PDF
   // export (which enumerates .result-item) keeps working exactly as before.
   var RESULT_STRINGS = {
-    en: { order: 'What to order', more: 'See details', share: 'Share list', copied: 'Copied ✓', listTitle: 'Order list', edit: 'Edit inputs', hide: 'Hide inputs' },
-    ku: { order: 'لیستا کڕینێ', more: 'هویرکارییان ببینە', share: 'لیستێ هاوبەش بکە', copied: 'هاتە کۆپیکرن ✓', listTitle: 'لیستا کڕینێ', edit: 'دەستکاریا تێخستنان', hide: 'ڤەشارتنا تێخستنان' },
-    ks: { order: 'لیستی کڕین', more: 'وردەکاری ببینە', share: 'هاوبەشکردنی لیست', copied: 'کۆپی کرا ✓', listTitle: 'لیستی کڕین', edit: 'دەستکاری تێخستنەکان', hide: 'شاردنەوە' },
-    ar: { order: 'قائمة الشراء', more: 'عرض التفاصيل', share: 'مشاركة القائمة', copied: 'تم النسخ ✓', listTitle: 'قائمة الشراء', edit: 'تعديل المدخلات', hide: 'إخفاء المدخلات' }
+    en: { order: 'What to order', more: 'See details', share: 'Share list', copied: 'Copied ✓', copy: 'Copy', listTitle: 'Order list', edit: 'Edit inputs', hide: 'Hide inputs' },
+    ku: { order: 'لیستا کڕینێ', more: 'هویرکارییان ببینە', share: 'لیستێ هاوبەش بکە', copied: 'هاتە کۆپیکرن ✓', copy: 'کۆپی بکە', listTitle: 'لیستا کڕینێ', edit: 'دەستکاریا تێخستنان', hide: 'ڤەشارتنا تێخستنان' },
+    ks: { order: 'لیستی کڕین', more: 'وردەکاری ببینە', share: 'هاوبەشکردنی لیست', copied: 'کۆپی کرا ✓', copy: 'کۆپی بکە', listTitle: 'لیستی کڕین', edit: 'دەستکاری تێخستنەکان', hide: 'شاردنەوە' },
+    ar: { order: 'قائمة الشراء', more: 'عرض التفاصيل', share: 'مشاركة القائمة', copied: 'تم النسخ ✓', copy: 'نسخ', listTitle: 'قائمة الشراء', edit: 'تعديل المدخلات', hide: 'إخفاء المدخلات' }
   };
   function resultStrings() {
     var lang = 'en';
@@ -657,9 +473,10 @@
     });
     if (!items.length) return;
 
-    var order = [], more = [];
+    var order = [], more = [], warns = []; // v159: warn rows (steel bar-too-long) stay visible above the order list
     items.forEach(function (it) {
       var kind = it.getAttribute('data-kind');
+      if (kind === 'warn') { warns.push(it); return; } // v159
       if (kind === 'cost') {
         if (!/\d/.test(rawValue(it))) { it.style.display = 'none'; it.setAttribute('aria-hidden', 'true'); return; }
         more.push(it); return;
@@ -679,7 +496,7 @@
       // v153: no order-kind rows (mortar-free walls, notes-only results) still
       // needs a shopping list — promote the shortest visible non-cost rows so
       // Shopping List Copy/WhatsApp never silently no-op.
-      var visibleShort = items.filter(function (it) { return it.style.display !== 'none' && it.getAttribute('data-kind') !== 'cost' && !isCostItem(it); });
+      var visibleShort = items.filter(function (it) { return it.style.display !== 'none' && it.getAttribute('data-kind') !== 'cost' && it.getAttribute('data-kind') !== 'warn' && !isCostItem(it); }); // v159: never promote a warning into the order list
       visibleShort.sort(function (a, b) { return a.textContent.trim().length - b.textContent.trim().length; });
       visibleShort.slice(0, 3).forEach(function (it) { order.push(it); });
       for (var vi = more.length - 1; vi >= 0; vi--) { if (order.indexOf(more[vi]) > -1) more.splice(vi, 1); }
@@ -717,6 +534,7 @@
       }
     });
 
+    var warnBlock = null;
     var section = doc.createElement('section');
     section.className = 'order-list';
     var heading = doc.createElement('div');
@@ -732,8 +550,8 @@
       var hv = card.querySelector('.rh-value'), hl = card.querySelector('.rh-label');
       if (hl && hv) lines.push(hl.textContent.trim() + ': ' + hv.textContent.trim());
       order.forEach(function (it) { lines.push('- ' + it.textContent.replace(/\s+/g, ' ').trim()); });
-      var cost = card.querySelector('.rh-cost strong');
-      if (cost) lines.push(cost.textContent.trim());
+      var cost = card.querySelector('.rh-cost strong'), costLab = card.querySelector('.rh-cost span');
+      if (cost) lines.push(((costLab && costLab.textContent.trim()) ? costLab.textContent.trim() + ': ' : '') + cost.textContent.trim()); // v165: keep the cost label, not just the amount
       // v119 (user-approved): the contact line (Instagram) goes at the bottom
       // of every shared document — same source as the Summary / order / PDFs.
       var cf = (window.__contactFooterText && window.__contactFooterText()) || '';
@@ -749,7 +567,19 @@
       else if (navigator.clipboard) navigator.clipboard.writeText(text).then(done).catch(function () {});
       if (navigator.vibrate) navigator.vibrate(20);
     });
-    heading.appendChild(h); heading.appendChild(shareBtn);
+    heading.appendChild(h);
+    var copyBtn = doc.createElement('button'); // v164: 1-tap Copy of the order list (foremen paste into WhatsApp/Viber)
+    copyBtn.type = 'button'; copyBtn.className = 'btn btn-secondary order-copy';
+    copyBtn.textContent = strings.copy || 'Copy';
+    copyBtn.addEventListener('click', function () {
+      var text = buildOrderText();
+      var done = function () { copyBtn.textContent = strings.copied; setTimeout(function () { copyBtn.textContent = strings.copy || 'Copy'; }, 1600); };
+      if (window.__copyTextCompat) window.__copyTextCompat(text).then(function (okFlag) { if (okFlag) done(); }, function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(text).then(done).catch(function () {});
+      if (navigator.vibrate) navigator.vibrate(20);
+    });
+    heading.appendChild(copyBtn);
+    heading.appendChild(shareBtn);
     var rows = doc.createElement('div'); rows.className = 'order-rows';
     order.forEach(function (it) { rows.appendChild(it); });
     section.appendChild(heading); section.appendChild(rows);
@@ -757,11 +587,18 @@
       var barsNote = doc.createElement('p');
       barsNote.className = 'order-note';
       barsNote.setAttribute('data-lang', 'orderBarsNote');
-      barsNote.innerHTML = t('orderBarsNote', 'Yards sell steel as standard 12 m commercial bars — the counts above are bars to order.').replace(/(\d+(?:\.\d+)?\s*m)\b/, '<bdi dir="ltr">$1</bdi>'); // v153: keep "12 m" LTR inside RTL sentences
+      barsNote.innerHTML = t('orderBarsNote', 'Yards sell steel as standard 12 m commercial bars — the counts above are bars to order.'); // v163: dead 12 m regex removed — no translation ever matched it
       rows.appendChild(barsNote);
     }
 
     grid.insertBefore(section, grid.firstChild);
+    if (warns.length) { // v159: amber warnings sit between the buttons and What-to-order, never buried in details
+      warnBlock = doc.createElement('div');
+      warnBlock.className = 'result-warn';
+      warnBlock.setAttribute('role', 'status');
+      warns.forEach(function (it) { warnBlock.appendChild(it); });
+      grid.insertBefore(warnBlock, section);
+    }
 
     // One single collapsed section: the cost/breakdown rows AND the
     // calculation trail (flattened) live behind one "See details" tap.
@@ -800,55 +637,31 @@
     var actions = card.querySelector('.result-actions');
     if (hero) grid.appendChild(hero);
     if (actions) grid.appendChild(actions);
+    if (warnBlock) grid.insertBefore(warnBlock, section); // v159
     grid.appendChild(section);
     var merged = grid.querySelector('.result-more');
     if (merged) grid.appendChild(merged);
+    // v161: concrete scope notes sit directly under What to order (above See details), never parked at the end
+    var noteAnchor = section;
+    Array.prototype.forEach.call(card.querySelectorAll('.result-scope-note'), function (n) {
+      if (n.parentElement === grid) { grid.insertBefore(n, noteAnchor.nextSibling); noteAnchor = n; }
+    });
     // Park export-only (hidden) leftovers after the visible blocks.
     Array.prototype.slice.call(grid.children).forEach(function (n) {
-      if (n !== hero && n !== actions && n !== section && n !== merged) grid.appendChild(n);
+      if (n !== hero && n !== actions && n !== section && n !== merged && n !== warnBlock && !n.classList.contains('result-scope-note')) grid.appendChild(n); // v159+v161: keep warn block + scope notes parked in place
     });
 
     card.classList.add('result-ready');
     if (navigator.vibrate) navigator.vibrate(25);
     var heroFinal = card.querySelector('.result-hero');
-    if (heroFinal) setTimeout(function () { heroFinal.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
   }
 
 
   /* Collapse the input wizard behind an "Edit inputs" bar once a result
      exists, so on a phone the result is the page, not the form + result.
      Reset/hiding the result restores the wizard (see watchResults). */
-  function collapseInputs(resultEl) {
-    var tab = resultEl.closest('.tab-content');
-    if (!tab) return;
-    var wizard = tab.querySelector('.wizard');
-    if (!wizard || resultEl.querySelector('.edit-inputs-bar')) return;
-    var strings = resultStrings();
-    wizard.classList.add('wizard-collapsed');
-    var bar = doc.createElement('div');
-    bar.className = 'edit-inputs-bar';
-    var btn = doc.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn btn-secondary edit-inputs-btn';
-    btn.setAttribute('aria-expanded', 'false');
-    btn.textContent = '\u270e ' + strings.edit;
-    btn.addEventListener('click', function () {
-      var collapsed = wizard.classList.toggle('wizard-collapsed');
-      btn.setAttribute('aria-expanded', String(!collapsed));
-      btn.textContent = collapsed ? '\u270e ' + strings.edit : strings.hide;
-      if (!collapsed) setTimeout(function () { wizard.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 40);
-    });
-    bar.appendChild(btn);
-    resultEl.insertBefore(bar, resultEl.firstChild);
-  }
-  function restoreInputs(resultEl) {
-    var tab = resultEl.closest('.tab-content');
-    if (!tab) return;
-    var wizard = tab.querySelector('.wizard');
-    if (wizard) wizard.classList.remove('wizard-collapsed');
-    var bar = resultEl.querySelector('.edit-inputs-bar');
-    if (bar) bar.remove();
-  }
+  function collapseInputs(resultEl) { /* v163: single-screen tools — the calc handler owns the one smooth scroll; no input collapsing any more. */ }
+  function restoreInputs(resultEl) { var bar = resultEl.querySelector('.edit-inputs-bar'); if (bar) bar.remove(); }
 
   function watchResults() {
     ['concrete', 'blocks', 'bricks', 'steel', 'earthwork'].forEach(function (type) {
@@ -868,14 +681,29 @@
     initMobileKeyboard();
     buildBottomNav();
     buildActionBar();
+    var settingsChip = doc.getElementById('settings-chip'); // v159: header chip opens Project settings (highlighted while settings are open)
+    var concPricesLink = doc.getElementById('concrete-prices-link-btn'); // v162: quiet "set prices" path from the Concrete cost card
+    if (concPricesLink) concPricesLink.addEventListener('click', function () { if (window.openTool) window.openTool('settings'); });
+    if (concPricesLink) { var __crEl = doc.getElementById('concrete-result'); if (__crEl && window.MutationObserver) new MutationObserver(function () { if (window.__syncConcPricesLink) window.__syncConcPricesLink(); else concPricesLink.classList.toggle('hidden', !__crEl.classList.contains('hidden')); }).observe(__crEl, { attributes: true, attributeFilter: ['class'] }); } // v165: shortcut hides once a result exists
+    if (settingsChip) settingsChip.addEventListener('click', function () { if (window.openTool) window.openTool('settings'); });
 
     ['concrete', 'blocks', 'bricks', 'steel', 'earthwork'].forEach(function (id) {
       var tab = doc.getElementById(id);
       if (!tab) return;
       addSteppers(tab);
       markSegments(tab);
-      var wiz = buildWizard(tab);
-      if (wiz) { tab.__wizard = wiz; WIZARDS.push(wiz); }
+      /* v162 (user decision): single-screen tools — no wizard steps anywhere;
+         every form is one scroll with Calculate always reachable. */
+    });
+
+    /* v164: unit badges inside numeric inputs (m / mm / cm / m² / m³ / % / kg)
+       so metres and millimetres can never be confused at a glance. */
+    doc.querySelectorAll('input[data-unit]').forEach(function (input) {
+      if (input.parentElement && input.parentElement.classList.contains('unit-wrap')) return;
+      var wrap = doc.createElement('span'); wrap.className = 'unit-wrap';
+      input.parentNode.insertBefore(wrap, input); wrap.appendChild(input);
+      var b = doc.createElement('span'); b.className = 'unit-badge'; b.textContent = input.getAttribute('data-unit'); b.setAttribute('aria-hidden', 'true');
+      wrap.appendChild(b);
     });
 
     // Soft-keyboard flow per card: every typed field advances with "next",
@@ -895,6 +723,31 @@
         if (cap) { cap.value = btn.dataset.v; cap.dispatchEvent(new Event('input', { bubbles: true })); }
         if (navigator.vibrate) navigator.vibrate(10);
       });
+    });
+
+    // v159: backfill compaction presets fill the shrinkage % (backfill only).
+    doc.querySelectorAll('.compaction-preset').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var sw = doc.getElementById('earthwork-swell');
+        if (sw) { sw.value = btn.dataset.v; sw.dispatchEvent(new Event('input', { bubbles: true })); }
+        if (navigator.vibrate) navigator.vibrate(10);
+      });
+    });
+
+    // v162: tapped preset chips keep a visible active state (and manual edits clear it).
+    ['#earthwork-truck-presets', '#earthwork-compaction-picks', '#earthwork-soil-picks'].forEach(function (sel) {
+      var host = doc.querySelector(sel);
+      if (!host) return;
+      host.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest && e.target.closest('button');
+        if (!btn || !host.contains(btn)) return;
+        host.querySelectorAll('button').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+      });
+    });
+    [['earthwork-truck-capacity', '#earthwork-truck-presets'], ['earthwork-swell', '#earthwork-compaction-picks'], ['earthwork-swell', '#earthwork-soil-picks']].forEach(function (pair) {
+      var inp = doc.getElementById(pair[0]);
+      var host = doc.querySelector(pair[1]);
+      if (inp && host) inp.addEventListener('input', function () { host.querySelectorAll('button.is-active').forEach(function (b) { b.classList.remove('is-active'); }); });
     });
 
     // v63 soil types: picking a soil fills the swell factor (excavation only).
@@ -920,6 +773,8 @@
       var back = doc.querySelector('input[name="earthwork-mode"][value="backfill"]');
       var picks = doc.getElementById('earthwork-soil-picks');
       if (picks && back) picks.classList.toggle('hidden', back.checked);
+      var cpicks = doc.getElementById('earthwork-compaction-picks'); // v159: mirror of the soil picks for backfill
+      if (cpicks && back) cpicks.classList.toggle('hidden', !back.checked);
     };
     doc.querySelectorAll('input[name="earthwork-mode"]').forEach(function (r) {
       r.addEventListener('change', syncSoilPicks);
@@ -959,12 +814,17 @@
       btn.setAttribute('data-lang-aria', 'menuClose');
       btn.setAttribute('aria-label', 'Clear');
       btn.innerHTML = '<svg class="lucide lucide-default" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg>';
+      var syncClear = function () { btn.classList.toggle('hidden', !String(el.value || '').trim()); }; // v162 bug 4: the (x) only appears on a filled field
+      el.addEventListener('input', syncClear);
+      doc.addEventListener('app:lang', syncClear);
       btn.addEventListener('click', function () {
         el.value = '';
         el.dispatchEvent(new Event('input', { bubbles: true }));
         el.focus();
       });
       wrap.appendChild(btn);
+      syncClear();
+      setTimeout(syncClear, 60); // v162: catch preset fills applied after init
     });
 
     // v63 micro: the site crew must know the app will work underground/offline.
@@ -996,7 +856,7 @@
       pre = pre || 'beam';
       var w = specNum(pre + '-width-dim'), d = specNum(pre + '-depth-dim');
       if (!w || !d) return ''; // v151: no fake example section before dimensions are typed
-      var cover = specNum(pre + '-cover') || 25; // v152: match the field default (cover is a main-bars field now, always visible)
+      var cover = specNum(pre + '-cover'); if (!Number.isFinite(cover) || cover <= 0) cover = 25; // v165: explicit finite/default check for the SVG cover
       var bars = Math.max(2, Math.round(specNum(pre + '-bars') || 2));
       var dia = specNum(pre + '-diameter') || 12;
       var stirrups = (doc.getElementById(pre + '-include-stirrups') || {}).checked;
@@ -1025,7 +885,7 @@
       t = bars + '-\u00d8' + dia;
       out += specText(160, 16, t);
       if (stirrups && sp > 0) out += specText(160, 182, '\u00d8' + sDia + ' @ ' + sp + ' mm');
-      out += specText(x0 - 8, y0 + rh / 2, cover + ' mm', 'end');
+      out += specText(Math.max(46, x0 - 8), y0 + rh / 2, cover + ' mm', 'end'); // v159: never clip off the left edge
       out += '<line x1="' + (x0 - 5) + '" y1="' + (y0 + 2) + '" x2="' + (x0 - 5) + '" y2="' + (y0 + cPx) + '" class="spec-dim"></line>';
       out += '</svg>';
       return out;
@@ -1044,31 +904,27 @@
       var Lm = specNum(pre + '-length'), Wm = specNum(pre + '-width');
       if (!Lm || !Wm) return ''; // v151: no fake 3x2 m example before dimensions are typed
       var L = Lm * 1000, W = Wm * 1000;          // mm, like the spacing fields
-      var dL = specNum(pre + '-diameter-len') || 12, dW = specNum(pre + '-diameter-wid') || 12;
-      var spacingMode = true;
-      try {
-        var chk = doc.querySelector('input[name="' + pre + '-mode"]:checked');
-        if (chk && chk.value === 'number') spacingMode = false;
-      } catch (e) {}
+      // v158: per-direction Spacing|Count (hidden *-len-mode / *-wid-mode);
+      // with "same bars" ticked the width direction mirrors the length row.
+      var diffDir = false;
+      var sameBox = doc.getElementById(pre + '-same-dir');
+      if (sameBox && !sameBox.checked) diffDir = true;
+      function dirMode(k) { var m = doc.getElementById(pre + '-' + k + '-mode'); return m && m.value === 'number' ? 'number' : 'spacing'; }
+      var lenMode = dirMode('len');
+      var widMode = diffDir ? dirMode('wid') : lenMode;
+      var dL = specNum(pre + '-diameter-len') || 12, dW = diffDir ? (specNum(pre + '-diameter-wid') || 12) : dL;
       var nVert, nHorz, labelTop, labelBottom;
       var coverMm = specNum(pre + '-cover'); // v152: mirror the calc — counts run over the CLEAR length (dimension minus cover at both faces)
       var i, n;
-      if (spacingMode) {
-        var spL = specNum(pre + '-spacing-len') || 150, spW = specNum(pre + '-spacing-wid') || 150;
-        // vertical lines run along the width → widthwise bars, distributed
-        // along the length at spacing-wid; horizontal lines = lengthwise
-        // bars, distributed along the width at spacing-len (same as calc).
-        nVert = Math.min(24, Math.max(1, Math.ceil((L - 2 * coverMm) / spW - 1e-9) + 1)); // v152: clear-length counts like the calc
-        nHorz = Math.min(24, Math.max(1, Math.ceil((W - 2 * coverMm) / spL - 1e-9) + 1));
-        labelTop = '\u00d8' + dL + ' @ ' + spL + ' mm';
-        labelBottom = '\u00d8' + dW + ' @ ' + spW + ' mm';
-      } else {
-        var numL = Math.max(1, Math.round(specNum(pre + '-number-len') || 1));
-        var numW = Math.max(1, Math.round(specNum(pre + '-number-wid') || 1));
-        nVert = Math.min(24, numW); nHorz = Math.min(24, numL); // v153: vertical lines are the WIDTHWISE bars (their count runs along the length) — number-wid; horizontal lines are lengthwise — number-len (labels already matched this)
-        labelTop = numL + '-\u00d8' + dL;
-        labelBottom = numW + '-\u00d8' + dW;
-      }
+      var spL = 150, spW = 150, numL = 1, numW = 1;
+      if (lenMode === 'spacing') spL = specNum(pre + '-spacing-len') || 150; else numL = Math.max(1, Math.round(specNum(pre + '-number-len') || 1));
+      if (widMode === 'spacing') spW = diffDir ? (specNum(pre + '-spacing-wid') || 150) : spL; else numW = diffDir ? Math.max(1, Math.round(specNum(pre + '-number-wid') || 1)) : numL;
+      // vertical lines are the WIDTHWISE bars (distributed along the length);
+      // horizontal lines are the LENGTHWISE bars (distributed along the width)
+      nVert = widMode === 'spacing' ? Math.min(24, Math.max(1, Math.ceil((L - 2 * coverMm) / spW - 1e-9) + 1)) : Math.min(24, numW);
+      nHorz = lenMode === 'spacing' ? Math.min(24, Math.max(1, Math.ceil((W - 2 * coverMm) / spL - 1e-9) + 1)) : Math.min(24, numL);
+      labelTop = lenMode === 'spacing' ? '\u00d8' + dL + ' @ ' + spL + ' mm' : numL + '-\u00d8' + dL;
+      labelBottom = widMode === 'spacing' ? '\u00d8' + dW + ' @ ' + spW + ' mm' : numW + '-\u00d8' + dW;
       var boxW = 250, boxH = 128;
       var sc = Math.min(boxW / L, boxH / W);
       var rw = Math.max(40, L * sc), rh = Math.max(30, W * sc);
@@ -1170,7 +1026,7 @@
     }
     // Sync straight away (same tick) and once more after the app's own handler
     // has swapped the active tab, so the nav is correct either way.
-    doc.addEventListener('click', function () { syncNav(); setTimeout(syncNav, 0); setTimeout(syncActionBar, 0); });
+    doc.addEventListener('click', function () { syncNav(); setTimeout(syncNav, 0); }); // v163: syncActionBar (wizard) deleted
     syncNav();
 
     // Re-read every string when the language changes (applyTranslations runs first).
@@ -1179,12 +1035,10 @@
         var lbl = b.querySelector('.bn-label');
         if (lbl) lbl.textContent = t(b.getAttribute('data-lang-key'), lbl.textContent);
       });
-      WIZARDS.forEach(function (w) { w.render(); });
-      syncNav();
-      syncActionBar();
+      syncNav(); // v163: wizard renders deleted
     }
     doc.addEventListener('change', function (e) {
-      if (e.target && e.target.id !== 'language-selector') return;
+      if (!(e.target && e.target.closest && e.target.closest('.lang-btn'))) return; // v161: picker is buttons now (app:lang below also refreshes)
       setTimeout(refreshLang, 0);
     });
     // The main app applies the saved language on DOMContentLoaded and emits
