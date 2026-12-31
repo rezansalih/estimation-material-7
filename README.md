@@ -13,6 +13,28 @@ Open `http://localhost:8000` on your computer. For a phone on the same Wi-Fi net
 
 ## What changed in this revision
 
+- **Menu & Instagram polish (v178)**: the Instagram field's clear × no longer overlaps the handle (the wrap flexes and reserves padding, and the row is LTR so the × lands on the right side in RTL too), its font is 16px so iOS Safari stops zooming on focus, `m.instagram.com` pasted links strip correctly, and the field allows 128 chars so tracking parameters survive long enough to be stripped; menu button labels wrap instead of clipping on narrow/zoomed screens, the contact section aligns with the buttons (with a matching top divider), the empty offline-pill row no longer leaves a blank gap in the onefile, and the menu now sits above the toasts with background scroll locked while open; WhatsApp spelling is unified across ku/ks; "Start a new project" tooltip and confirmation now honestly list everything deleted (session rows, result cards, form fields, saved history, Summary details) in all four languages; Summary tapped before any calculation now shows its hint inside the menu instead of flashing an error behind the sheet; the Instagram input uses the `done` enter key, the Open button's aria-label keeps the full "Open Instagram" in every language, and the danger button has a real hover state.
+
+- **Critique fixes (v177)**: background refreshes no longer scroll (the lang-recalc flag is captured before the 100 ms timer, all five calculators); Summary WhatsApp/Copy rebuilds from the latest quote lines (no more stale quantities after a recalc or price edit); partial subtotals only count prices that apply to the active mode (ready-mix vs site mix, glue vs mortar, formwork only with formwork area), and Project Grand Total keeps an explicit partial 0; Arabic duals regain their "2" when the language switches away from Arabic; the wastage sanity warning is unblocked on calculator tabs; mixed cement bag sizes round UP in the Grand Total; openings toggles are keyboard-operable (Enter/Space, aria-expanded); the earthwork truck-preset chip re-syncs after Reset; Grand Total can no longer miss a tool row during a forced refresh; "This calculation" exports include the hero sub-line; earthwork gains the settings prices shortcut; the RTL tracking reset now covers result-item/export labels and headings; jsPDF measures Latin text with helvetica metrics (right-aligned amounts no longer shift); narrow-print table stacking is scoped to screen; an empty steel member count shows the number-of-elements error instead of silently defaulting to 1; Grand Total no longer duplicates its total label; the openings thickness unit follows the trail language; index fallbacks synced; README version and changelog order corrected.
+
+- **Critique fixes (v176)**: empty cost-divider wrapper dropped from Blocks/Bricks results; steel stepper min attributes (counts min 1, dimensions min 0); RTL letter-spacing reset for Arabic/Kurdish joining; mobile toasts lifted clear of the Calculate bar; custom-currency maxlength 8; every storage JSON.parse guarded (corrupted entries can no longer crash boot or the sheets); WhatsApp/Copy "This calculation" rows gain the label colon like the Shopping list; Grand Total print gains the date/project/client header; openings deduction line omits zero-count window/door parts.
+
+- **Critique fixes (v175)**: hero text is now fixed white (dark-mode `--on-accent` is near-black ink for bright buttons and was unreadable on the v173 gradients), with the bright gradient ends deepened (concrete/blocks/bricks/earthwork) for small-text contrast in both modes; Summary amounts now compute from an explicit numeric `numQty` on every quote line instead of regex-scraping localized quantity text — Arabic duals ("كيسان" = 2 bags, no digit) no longer bill 50× or drop the line, and non-ASCII browser locales (ar-EG/fa) parse correctly; the Project Grand Total labels itself "Subtotal (partial)" whenever any session row is unpriced (costComplete === false across all rows, not just numeric-cost ones); confirms queue instead of overwriting each other's resolver, and History restores currency/bag settings silently (no stacked dialogs, no hanging promise, recalc runs clean); the concrete trail no longer prints "cement cement" in ar/ku/ks; Summary PDF unit prices shrink-to-fit and the Grand Total PDF anchors values after the widest label line; background refreshes (settings edits, language switch) no longer buzz or replay the hero pop; the dark quick button exposes `aria-pressed`; entering explicit 0 prices reads "Subtotal (partial): 0" instead of "Cost not entered"; glue-rate sanity unit corrected to kg/m²; the settings panel heading says "Project settings" like the menu; apple-touch-icon gets the version query.
+
+- **Critique fixes (v174)**: fixed an unclosed comment after the theme-color meta that leaked raw text into `<head>` (manifest/title/CSS now parse in `<head>` as intended, and the mobile-geometry leak scan now covers body-visible text, unclosed `/*`, and head integrity); hero pills corrected — steel reads "Beam · 4Ø12" (bars, not beams) with a "× N members" suffix when Number of members > 1, and the concrete pill is delivery-only in Total Volume mode; changing Currency or Cement bag size now holds the deferred meta-save/badge/refresh timers while the confirm dialog is open, persisting only after confirmation (a slow Cancel leaves localStorage, badges and open results untouched); the steel hero gradient is now warm stone `#57534e→#44403c` matching its home tile; warnings and the in-card prices link span the desktop result grid; the hero pill sits in a flex header row so short pills no longer reserve half the label width; New Project resets the auto-swell tracker; print cleanup fallback extended 5s → 60s; Summary PDF footer total shrinks-to-fit like row amounts; the earthwork trail note drops the "backfill not modeled" clause in Backfill mode; copied headlines include the hero sub-line (round-up note, tonnes); Badini wording fixes (بانێن, ڕێکخستنێن, بلۆکێ/خشتێ); Arabic language-switch cells drop the numeral before duals; brick area-thickness sanity aligned with blocks (0.05:1.5 m).
+
+- **Result hero colour-coding (v173, proposal #1)**: each tool's result hero now wears its home-tile gradient — concrete teal, blocks blue, bricks terracotta, steel slate, earthwork amber — under a subtle blueprint-grid texture, with a small element/mode pill in the corner (e.g. "Slab · Site mix", "Beam × 4", "By Area", "Excavation") read from the form's own localized labels. Pure CSS + one hero hook: no formulas, no result-DOM changes, so copy/CSV/PDF text is untouched; in print the hero collapses to the usual forced-white sheet, the pill gets a black outline, and the texture never prints.
+
+- **Critique fixes (v172)**: export-sheet buttons now set their own text colour (no more iOS ButtonText dark-on-dark in Dark Mode); the ready-mix round-up note stays visible in the hero sub-line ("Net volume 3.60 m³ · rounded up to whole m³"); the Earthwork hero keeps spaced custom currencies together ("EUR € 500.00"); copied/WhatsApp shopping lists now read "Cement Bags: 27 bags"; steel result rows carry icons (ruler/layers/scale/wallet/warning triangle) like the other tools and tonnes appear as a hero sub-line instead of squeezed into the unit; numbers inside "See details" and trail notes get `<bdi>` isolation for RTL; price inputs reserve 60px for long custom currencies; Blocks/Bricks wall fields parse through the locale-safe `num()`; steel stirrup sections start in their checked state (no boot flash); closing the app menu restores `aria-hidden`; the orphan concrete prices link above the result is removed for uniformity across tools; the misleading `no-print` class is dropped from `.app-shell`; the bar schedule matches the dashed See-details accordion; manifest gains `id`/`categories`, theme colour aligns to `--bg` (`#edf3f5`), and the service worker matches precached icons across `?v=` queries.
+
+- **Critique fixes (v171)**: raw Ctrl+P in dark mode now forces every surface white (result rows, order rows, calculation trails, table headers/zebra rows, inputs, secondary buttons) and hides the header, calculator nav, mobile guide and sticky action bars; the steel home tile gets a full-bleed warm-stone rebar icon matching the set (no off-white frame); the Summary quantity parser handles mixed European formats ("1.234,5" → 1234.5); the result hero keeps spaced custom currencies together ("EUR € 12,500.00"); History restores custom currencies via the custom field; plus ks ئامادە spelling restored, Arabic cost-scope wording aligned (القالب), homeTip static fallback aligned, and dead wizard leftovers (.edit-inputs-bar cleanup, edit/hide mini-dict keys) removed.
+
+- **Critique fixes (v170)**: print cleanup now waits for `afterprint` (500 ms timers could blank slow mobile print previews); Arabic dual quantities no longer print a stray numeral ("2 كيسان" → "كيسان"); sanity warnings run once per mobile Calculate; steel stirrup errors ring only the bad fields, as do the blocks/bricks openings-thickness and mortar errors; long Summary-PDF amounts shrink to fit their column instead of running under neighbours; plus static-fallback text aligned to the live strings (swell hint/placeholder, dry factors, thickness label), glue-rate badge now reads kg/m², dead CSS/listeners removed, and ku/ar wording fixes (ناشێت, خشتی, قەبارەی alignment, حصى ~20, م³ in ready-mix strings).
+
+- **Critique fixes (v169)**: dry-joint walls no longer promote wall-volume details into "What to order" (the block/brick count now stays on the shopping list); malformed numbers like 4.2.5 are rejected instead of silently truncated in Blocks/Bricks/Steel/Earthwork; dark-mode printing no longer puts black text on charcoal cards and hides app chrome; currency prints one way everywhere ("EUR 12,500.00", Grand Total included, digit-currencies like KD3 survive the hero); CSV exports skip hidden cost rows and keep notes whole; plus precision alignments (openings thickness, ready-mix wastage trail), the settings breakpoint unified at 640px, dead chunk-loader/CSS/listeners removed, unused nav PNG icons deleted, and ku/ks/ar wording fixes.
+
+- **Critique fixes (v168)**: settings/language edits now refresh Session rows and Grand Total money in place (they used to freeze the old-language row); the export sheet's calc Print runs the real export builder instead of printing raw app chrome; Escape/Tab always act on the topmost open sheet (open-order stack); Summary quantities parse locale-formatted numbers correctly (12,5 m³ no longer becomes 125); Reset/New Project clear the stuck stepper error ring and the forgotten pre-glue joint thickness; a fast double-tap on Save can no longer erase its label; steel reports unpriced cost as `null` like every other tool; the three cement-density fields carry the kg/m³ badge; validation rings only the fields that are actually wrong; history entries snapshot and restore their currency/bag/wastage settings; earthwork preset chips light up for boot/mode values; the blocked-out RTL Summary Amount column regains its full width; steel button groups gained aria labels; plus translation fragment fixes (ku/ks), sanity units in m²/m³, and dead CSS/JS/asset cleanup.
+
 - **Steel simplified to one screen (v158)**: the Rebar wizard and its Next
   button are gone — four big element buttons (Footing · Slab · Beam ·
   Column, Slab preselected) switch the form in place, driven by the same
@@ -23,7 +45,7 @@ Open `http://localhost:8000` on your computer. For a phone on the same Wi-Fi net
   directions — untick it for a different width row. The hidden mirrored
   `-diameter-*-alt` selects and the global `footing-mode`/`slab-mode`
   radios are deleted. Beam/Column stirrups now pre-fill Spacing 200 + Ø8.
-  Shop bar length, slab layers and lap splices live in one collapsed
+  Slab layers sit beside Cover; shop bar length and lap splices live in one collapsed
   **Advanced settings** section; the preset button is a small link; the
   steel `?` hints are removed except Cover. No formula changed (460 keys
   per language, +`sameBarsBoth`).
@@ -105,7 +127,7 @@ Open `http://localhost:8000` on your computer. For a phone on the same Wi-Fi net
 - Removed the desktop metric dashboard from the small-screen calculator view, so the form starts higher on the screen. Phone tabs live in the bottom navigation; tablet/desktop use the standard tabs and action buttons.
 - Bottom navigation respects the device safe area, and the keyboard hides the fixed action bar while typing.
 - Fixed the specific iPhone screenshot failure: universal `border-box` sizing, full-width constrained number-field wrappers, and no native duplicate spinners. The width and padding of numeric inputs now stay inside their cards, just like selects.
-- The service-worker cache name tracks the app version (currently **v165**), so an updated copy replaces the old shell cleanly instead of serving a stale one.
+- The service-worker cache name tracks the app version (currently **v178**), so an updated copy replaces the old shell cleanly instead of serving a stale one.
 
 ## Verification
 
@@ -148,7 +170,7 @@ Phone-UX fixes (October 2026): the status-bar/browser-bar colour now tracks the 
 > **Historical changelog:** the entries below describe their own revision.
 > Features they mention that no longer exist (BRC mesh, custom bars, one-way
 > slab, 40 mm default covers) were removed or changed later — the newest
-> entry (v165, first entry below) describes current behaviour.
+> entry (v174, first entry below) describes current behaviour.
 
 ## v53
 
@@ -1285,6 +1307,145 @@ Root cause: on the user's mobile path, separate image FILE requests fail
   pixel-identical to the normal render (logo, 5 tiles, bottom-bar glyphs)
 
 No calculation logic changed. Test pins updated with stated reason (v117).
+
+## v168 — Critique sweep: stale results, dialog stack, locale quantities, rings (2026-10-14)
+
+**Stale results fixed.** Settings and language edits now refresh the visible
+card AND its session row (Session tables + Grand Total money follow) instead of
+leaving the old-language/old-currency row frozen behind the __langRecalc guard.
+The swap is guarded by a quantity fingerprint: currency, language and price
+edits (quantities unchanged) swap the fresh row in; bag-size and wastage edits
+keep the frozen row, so ordered mass never rewrites itself (v162 semantics) and
+a manual Calculate still adds its own row.
+
+**Print + dialogs.** The export sheet's calc Print runs the real export builder
+(fills #print-area like PDF) instead of printing raw app chrome. Escape/Tab now
+act on the topmost open sheet via a true open-order stack (was a fixed list
+order, so Escape often closed a sheet underneath, e.g. the Summary under the
+export sheet).
+
+**Quantities in any locale.** Summary quantity parsing normalizes the browser-
+formatted token (1,483 grouping, 12,5 comma-decimal, 2.500 dot-thousands)
+instead of blindly dropping commas, which turned 12,5 m³ into 125.
+Grand Total steel cost is now `null` when unpriced like every other tool (was
+0), and the RTL Summary Amount column regains its full width (the v163 gap now
+comes out of the wide Item zone).
+
+**Rings, save, history.** Reset/New Project clear the stuck stepper `.num-error`
+group ring and forget the pre-glue joint thickness. A fast double-tap on Save
+can no longer snapshot the check icon as the button label. History entries
+snapshot their currency/bag/wastage settings and restore them on load. Steel
+validation rings only the fields that are actually bad (was: every field,
+including hidden modes); the three cement-density fields carry the kg/m³ badge.
+
+**Polish.** Earthwork preset chips light up for boot/mode values, not just taps;
+steel button groups gained aria-labelledby labels from their visible captions;
+the Grand Total tile image carries explicit dimensions; the block dropdown
+orders hollow 20/15/12/10; sanity units print m²/m³; ku/ks ratioLooseVolume
+lost its leading-colon fragment (cement word restored) and the Arabic
+bar-too-long warning is singular like the source. Dead code removed: the
+language-`<select>` CSS rule, a duplicate `.export-type` rule merged, the stale
+`archive/lang-table.json` dump deleted, and the onefile builder comment updated.
+
+**Tests.** calculations.test.js gains v168 pins; probe-v168.cjs verifies live
+(22/22: language/currency session swaps, bag-freeze, ring reset, save double-
+tap, Escape stack, print builder, de-DE quantity parse, preset chip, steel
+rings, glue memory, history settings, density badge, tile dims, dropdown
+order, Arabic price padding). Full battery green; formula-audit 94/94.
+sw cache → `material-estimator-v168`; manifest `?v=168`. No calculation
+formulas changed.
+
+## v167 — Second critique pass: Sorani-leak purges, natural phrasing, unified terms (2026-10-14)
+
+**Kurdish Badini.** Sorani leftovers purged: backfill presets are now
+"ڕێژێن ئامادە یێن کۆمپاکتکرنێ" (پێشبینی meant forecasts), the half-rounding note
+uses the Badini passive (هاتییە بەرزکرن), تەواو → تەمام in the cost-scope notes,
+هەناردە → هنارتن/بهنێرە in share/export, گەیاندن → گەهاندن, and confirm Yes is
+بەڵێ with the velarized ڵ. Grammar/gender repaired: looseOrder ("ماددەیا سست یا
+پێدڤی بۆ کڕینێ"), sameBarsBoth, intro2Body's stray د, bagPriceWarn's کیسکێ,
+errSelectElement's ئەندامەکی, homeBlocksDesc's چیمەنتۆی. The formwork-from-volume
+note gained its subject (ناکرێت…قاڵبی…قەبارێ), soffit wording matches بنی بانی
+(قاڵبێ بنی), truck capacity reads تراکا کۆنکریتێ, the earth note is لاکێشەیی with
+سنوورێن باری, sanityUnusual uses هیڤییە like the rest of Badini, generatedByLine
+is هاتییە, introSkip is دەرباز بکە, and the Grand-Total badge counts کەرەستە
+instead of the informal تشت.
+
+**Kurdish Sorani.** The opening-dimensions error no longer "hits" the thickness
+(ئەپەکە ڕووبەرەکە جارانی ئەستووریی دیوار دەکات). Grand Total is a purchase list
+(لیستی کڕینی یەکگرتوو, not بەرنامە), its hint gained لە هەموو ئامرازەکان, presetBtn
+fills بەها ئاساییەکان (not باوەڕپێکراو), bars read شیشەکان بە درێژایی/پانایی,
+includeStirrups is ئەتاریش هەژمار بکرێت, pricesHint uses خانەکانی نرخ بە هەمان نرخ,
+the truck error asks for قەبارەی بارهەڵگرێک, columnDiameter is تیرەی ستوونەکە, and
+و wastage allowance is زیادە (not the Arabic loanword هامش). Bag presets use کگم,
+the guide says فۆرمەکە like resetFormLabel, and every preset dimension carries
+its space ((40×20×20 سم), (215×102.5×65 مم)).
+
+**Arabic.** Soil export/import are site terms now (تربة فائضة للترحيل / مادة ردم
+للتورد), the schedule note names the real «قائمة الشراء» heading, gtSourceNote
+reads الأدوات الخمس (feminine grammar), backfill presets use الحدل like every
+other string, ready-mix pricing reads (لكل م³), slab support is إسناد, bag size
+is وزن كيس الإسمنت (the options are weights), thermo blocks are مفرغ like hollow
+blocks, hollow notes use تقديرًا tanween, common soil is تربة عادية, and the
+element-count error requires a whole number (رقمًا صحيحًا موجبًا).
+
+**English.** bar/bars lowercase like bag/bags, "Number of elements (same size)"
+for both keys, errNumElements says "positive whole number", steel yards "sell
+rebar as standard commercial bars", the dry-factor hint explains the 1.33
+multiply, errMainBars gained its articles, the beam note uses an em-dash, and
+Earthwork is one word everywhere (tab, title, result).
+
+**Tests.** calculations.test.js gains v167 pins across all four languages;
+probe-v167.cjs verifies live (ku dict + home desc, ks title/guide/presets,
+ar soil/gtSource/errNumElements, en nav + lowercase bars). sw cache →
+`material-estimator-v167`; manifest `?v=167`. No calculation formulas changed.
+
+## v166 — Cross-language critique: Arabic plurals, clear-button name, dialect wording (2026-10-14)
+
+**Arabic plural categories.** `unitOf` now knows the four Arabic count forms —
+1 singular, 2 dual (كيسان), 3-10 short plural (أكياس), 11+ accusative singular
+(كيساً) — for bags, pieces and steel bars, at every call site (results, session
+rows, order lists, Summary) and in the order trail. The session-cell localizer
+got the same count-aware treatment, so a row calculated in English still reads
+`1,483 قطعةً` / `5 أكياس` after switching to Arabic. English trails read
+"1 × 50 kg bag" for a single bag.
+
+**Accessibility + error wording.** The input clear button is announced as
+"Clear" (پاک بکە / سڕینەوە / مسح), not "Close". Error messages now match what
+they validate: "valid numbers" where 0 is accepted (required fields, stirrup
+cover), "positive numbers" where it is not (block/brick dims, total volume);
+the By-Area mode has its own error naming wall area + thickness; opening
+errors note that window/door counts must be whole numbers. The slab layers row
+shows "(top + bottom)" only for exactly 2 layers. Cement weight is labelled
+"(with wastage)" in all four languages, and the mix label/trail now both say
+"by volume" (no more "by loose volume" in the trail).
+
+**Static fallbacks synced.** The Summary print button reads "Print" (was
+"Print / Save as PDF"), the column stirrup labels read Stirrup Spacing/
+Diameter even before JS runs, the steel order note no longer hardcodes
+"12 m", and the file-preview guard titles match the live app titles.
+
+**Kurdish (Badini) + Sorani terminology.** Badini: جۆرێ, پیڤان, قووڵیا,
+ڕێژەیا, ستووریا/پانیا/بلندیا unified; بها (not بەها/نرخ) in price labels;
+زێدە/جودا, نەتەمام, پارێزراوە/تنێ, lap-schedule and beam-formwork notes
+rewritten; gender chains unified (چیمەنتۆی, کۆنکریتی oblique, بلۆکی, بانی,
+شیشێ, قەبارێ, خەلتێ); initial ر → ڕ in settings/deduct words. Sorani:
+ناویی (not ناودار, and the English leftovers nominalWord/customNominalWord/
+errCustomRatio/backfillPresets/readyMixRoundHalf/beamSpanLabel localized),
+ئاسایی mortar, شیش (not شیشە/glass), تێهەڵکێش lap wording, سپانی جسر,
+Estimator title (خەمڵێنەری), Urdu ھ → ه, کگم everywhere, چیمەنتۆ/ماددە
+consistent, بۆش presets. Arabic: أسياخ and الحصى and القالب unified;
+صحيح → صالح; للخلط; فقيرة; thickness wording with سماكة; glue note now says
+غراء الطبقة الرقيقة / المونة الإسمنتية. All dictionaries standardized on
+western digits (0-9) — presets, hints and errors now agree. The C25-C30 grade
+reads "Structural rich mix" instead of "High strength".
+
+**Tests.** calculations.test.js gains v166 pins (clearBtn in all four
+languages, dual/acc plural wiring, area error key, layers gate, static
+fallbacks, no eastern digits, no Urdu heh, dialect spot-checks);
+probe-v166.cjs verifies live behaviour (clear aria en/ar, trail singular/
+كيسان/كيساً, layers 2-vs-3 note, area error, swell ~20, ks title + presets,
+Arabic قطعةً session row). sw cache → `material-estimator-v166`; manifest
+`?v=166`. No calculation formulas changed.
 
 ## v165 — Audit fixes: leak-free schedule, RTL badges, honest money, billable summary lines (2026-12-29)
 

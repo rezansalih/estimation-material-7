@@ -406,7 +406,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
       ok('v136 example: order = 21 stock bars (v153 first-fit packing shares remainders; was 22 by per-group ceil)', /≈\s*21\s/.test(t136), t136.replace(/\s+/g, ' ').slice(0, 220));
       // v138 (user request): order shows ONLY what to buy — no placed pcs/metres confusion
       const orderTexts136 = [...d.querySelectorAll('#steel-result .order-list .result-item')].map(r => r.textContent.replace(/\s+/g, ' ').trim());
-      ok('v138 example: visible order = 21 Bars only (no 52 pcs, no placed metres)', orderTexts136.some(r => /21\s*Bars/.test(r)) && !orderTexts136.some(r => /52\s*pcs/.test(r)) && !orderTexts136.some(r => /247\./.test(r)), orderTexts136.join(' | '));
+      ok('v138 example: visible order = 21 Bars only (no 52 pcs, no placed metres)', orderTexts136.some(r => /21\s*bars/.test(r)) && !orderTexts136.some(r => /52\s*pcs/.test(r)) && !orderTexts136.some(r => /247\./.test(r)), orderTexts136.join(' | '));
     }
     // v136: two identical layers (top + bottom) double counts, weight and stock
     set('slab-layers', 2);
@@ -418,7 +418,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
       ok('v136 example: 2 layers = 439.82 kg', Math.abs(hero136b - 439.82) < 0.1, String(hero136b));
       ok('v136 example: 2 layers order = 42 stock bars', /≈\s*42\s/.test(t136b), t136b.replace(/\s+/g, ' ').slice(0, 220));
       const orderTexts136b = [...d.querySelectorAll('#steel-result .order-list .result-item')].map(r => r.textContent.replace(/\s+/g, ' ').trim());
-      ok('v138 example: 2 layers visible order = 42 Bars only (no 104 pcs)', orderTexts136b.some(r => /42\s*Bars/.test(r)) && !orderTexts136b.some(r => /104\s*pcs/.test(r)), orderTexts136b.join(' | '));
+      ok('v138 example: 2 layers visible order = 42 Bars only (no 104 pcs)', orderTexts136b.some(r => /42\s*bars/.test(r)) && !orderTexts136b.some(r => /104\s*pcs/.test(r)), orderTexts136b.join(' | '));
     }
     set('slab-layers', 1); set('wastage', 5);
     // v114: one-way element deleted by user request — diameter list still unified
@@ -591,7 +591,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('hero label switched language', !/Bricks Required/.test(res.querySelector('.result-hero')?.textContent || '') &&
        /الطابوق/.test(res.querySelector('.result-hero')?.textContent || ''));
     const cell = d.querySelector('#bricks-table-body').textContent;
-    ok('session row localized to Arabic', /كيس/.test(cell) && !/\bbags\b/.test(cell),
+    ok('session row localized to Arabic', /أكياس/.test(cell) && /قطعةً/.test(cell) && !/\bbags\b/.test(cell), // v166: 5 bags = أكياس, 1483 pieces = accusative قطعةً
        cell.replace(/\s+/g, ' ').slice(0, 80));
     ok('no duplicate session row after switch', d.querySelectorAll('#bricks-table-body tr').length === rowsBefore,
        `(${d.querySelectorAll('#bricks-table-body tr').length} vs ${rowsBefore})`);
@@ -972,7 +972,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('dark mode sets status-bar color dark', metaEl.getAttribute('content') === '#0b1417', metaEl.getAttribute('content'));
     d.getElementById('theme-toggle').click();
     await tick(60);
-    ok('light mode restores status-bar color', metaEl.getAttribute('content') === '#f2f6f7');
+    ok('light mode restores status-bar color', metaEl.getAttribute('content') === '#edf3f5'); /* v172: aligned to --bg */
     const beforeRows = d.querySelectorAll('#bricks-table-section tbody tr').length;
     d.getElementById('clear-bricks-table').click();
     await tick(60);
@@ -1089,7 +1089,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('purchase order aggregates cement bags', /Cement Bags/.test(gt) && /bags/.test(gt), gt.replace(/\s+/g, ' ').slice(0, 90));
     ok('purchase order aggregates sand and aggregate', /Sand/.test(gt) && /Aggregate/.test(gt));
     ok('purchase order aggregates steel weight with tonnes', /Total Weight/.test(gt) && /kg \(\d+\.\d+ t\)/.test(gt), gt.replace(/\s+/g, ' ').slice(0, 140));
-    ok('purchase order lists steel by diameter with bars', /Ø12 mm/.test(gt) && /Bars/.test(gt), gt.replace(/\s+/g, ' ').slice(0, 200));
+    ok('purchase order lists steel by diameter with bars', /Ø12 mm/.test(gt) && /bars/.test(gt), gt.replace(/\s+/g, ' ').slice(0, 200));
     dom.window.print = () => {};
     d.getElementById('grandtotal-print-btn').click();
     await tick(60);
@@ -1148,7 +1148,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('whatsapp launches wa.me with the order text (v162 unified)', openedUrl.indexOf('https://wa.me/?text=') === 0, openedUrl.slice(0, 60));
     ok('whatsapp order has date and currency header', /Date:/.test(waText) && /Currency:/.test(waText), waText.replace(/\n/g, ' | ').slice(0, 120));
     ok('whatsapp order totals cement with tonnes', /Cement Bags: \d+ bags \(\d+\.\d+ t\)/.test(waText), waText.replace(/\n/g, ' | ').slice(0, 200));
-    ok('whatsapp order lists steel by diameter with bars', /Ø12 mm: \d+\.\d+ kg ≈ \d+ Bars/.test(waText), waText.replace(/\n/g, ' | ').slice(0, 300));
+    ok('whatsapp order lists steel by diameter with bars', /Ø12 mm: \d+\.\d+ kg ≈ \d+ bars/.test(waText), waText.replace(/\n/g, ' | ').slice(0, 300));
     d.getElementById('grandtotal-close-btn').click();
     await tick(40);
     // v114: Project Total nav button deleted by user request — the menu
@@ -1753,7 +1753,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     await tick(120);
     const gt = d.getElementById('grandtotal-content').textContent;
     ok('v118: order shows a Bricks section with what to buy for bricks', /Bricks[\s\S]*Bricks Required/.test(gt), gt.replace(/\s+/g, ' ').slice(0, 170));
-    ok('v118: order shows an Earth Work section', /Earth Work[\s\S]*Total Excavation Volume/.test(gt));
+    ok('v118+v167: order shows an Earthwork section', /Earthwork[\s\S]*Total Excavation Volume/.test(gt));
     ok('v118: order shows a Blocks section too (every material gets its own)', /Blocks[\s\S]*Blocks Required/.test(gt));
     ok('v118: order ends with the combined Grand total section', /Grand total/.test(gt));
     ok('no errors in all v118 pins', errs.length === 0, errs.join(' | '));
@@ -1953,7 +1953,7 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     ok('v122: empty thickness keeps the old single-unit deduction', /0\.200 m³/.test(d.getElementById('block-openings-summary').textContent), d.getElementById('block-openings-summary').textContent);
     set('block-openings-thickness', 0.40);
     await tick(120);
-    ok('v122: typed thickness deducts the double-leaf volume (0.40 m³)', /0\.400 m³/.test(d.getElementById('block-openings-summary').textContent) && /\(× 0\.4 m\)/.test(d.getElementById('block-openings-summary').textContent), d.getElementById('block-openings-summary').textContent); // v156: summary thickness via parseFloat(toFixed(3)) — '0.4 m' not '0.40 m' (result card still toFixed(2))
+    ok('v122: typed thickness deducts the double-leaf volume (0.40 m³)', /0\.400 m³/.test(d.getElementById('block-openings-summary').textContent) && /\(× 0\.40 m\)/.test(d.getElementById('block-openings-summary').textContent), d.getElementById('block-openings-summary').textContent); // v156: summary thickness via parseFloat(toFixed(3)) — '0.4 m' not '0.40 m' (result card still toFixed(2))
     d.getElementById('calculate-blocks').click();
     await tick(300);
     const res122 = d.getElementById('blocks-result').textContent.replace(/\s+/g, ' ');
@@ -1991,8 +1991,8 @@ const vis = (d, sel) => { const el = d.querySelector(sel); return !!el && !el.cl
     d.querySelector('.lang-btn[data-lang-code="ku"]').click(); // v161
     await tick(200);
     const lblKu = d.getElementById('concrete-length-label').textContent;
-    ok('v123: Column labels survive the language switch (Badini)', /بلندییا ستوین/.test(lblKu), lblKu);
-    ok('v123: Column width label survives too', /پانییا ستوین/.test(d.getElementById('concrete-width-label').textContent), d.getElementById('concrete-width-label').textContent);
+    ok('v123: Column labels survive the language switch (Badini)', /بلندیا ستوین/.test(lblKu), lblKu); // v166: بلندیا standardized
+    ok('v123: Column width label survives too', /پانیا ستوین/.test(d.getElementById('concrete-width-label').textContent), d.getElementById('concrete-width-label').textContent); // v166: پانیا standardized
     d.querySelector('.lang-btn[data-lang-code="en"]').click(); // v161
     await tick(200);
     ok('v123: back to English keeps the Column label', /Column height/i.test(d.getElementById('concrete-length-label').textContent), d.getElementById('concrete-length-label').textContent);

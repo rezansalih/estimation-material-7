@@ -1,4 +1,4 @@
-const CACHE = 'material-estimator-v165';
+const CACHE = 'material-estimator-v178';
 const CACHE_PREFIX = 'material-estimator-';
 const APP_SHELL = [
   './index.html',
@@ -62,7 +62,7 @@ self.addEventListener('fetch', event => {
   }
 
   event.respondWith(
-    caches.match(event.request).then(cached => {
+    caches.match(event.request, { ignoreSearch: true }).then(cached => {
       if (cached) return cached;
       return fetch(event.request).then(response => {
         if (!response || response.status !== 200 || response.type === 'opaque') return response;

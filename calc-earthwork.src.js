@@ -4,12 +4,13 @@ window.__calcHandlers = window.__calcHandlers || {};
 window.__calcHandlers.earthwork = function (ctx) {
   var localStorage = window.__meStorage;
   const { translations, renderSessionTable, showError, sessionResults, lastCalcData, errorBox, formatQty, getCurrency, formatMoney } = ctx; // v164: currency helpers for the optional earthwork price
+                const num = (v) => { const s = String(v == null ? '' : v).trim(); return s === '' ? NaN : Number((window.__normalizeNumText || ((x) => x))(s)); }; // v165: normalize Arabic-Indic digits + decimal commas like every other calculator
                 const lang = localStorage.getItem('language') || 'en';
                 const T = translations[lang];
 
-                const length = parseFloat(document.getElementById('earthwork-length').value);
-                const width = parseFloat(document.getElementById('earthwork-width').value);
-                const height = parseFloat(document.getElementById('earthwork-height').value);
+                const length = num(document.getElementById('earthwork-length').value);
+                const width = num(document.getElementById('earthwork-width').value);
+                const height = num(document.getElementById('earthwork-height').value);
                 const quantity = Number(document.getElementById('earthwork-quantity').value);
                 const truckCapacityRaw = String(document.getElementById('earthwork-truck-capacity').value).trim();
                 const mode = (document.querySelector('input[name="earthwork-mode"]:checked') || {}).value || 'excavation';
@@ -61,9 +62,9 @@ window.__calcHandlers.earthwork = function (ctx) {
                     volume: `${volume.toFixed(2)} m³`,
                     truckLoads: mode === 'backfill' ? `${formatQty(totalLoads)} (${truckCapacity} m³, ${T.shrinkWord} ${factorUsed}%)` : `${formatQty(totalLoads)} (${truckCapacity} m³, +${swellPct}%)`,
                     quoteLines: (ewPrice !== null && Number.isFinite(ewPrice) && ewPrice >= 0) ? [
-                        { key: 'volume', item: mode === 'backfill' ? T.backfillMode : T.excavationMode, qty: `${volume.toFixed(2)} m³`, unitPrice: ewPrice } // v165: the per-m³ settings price bills the volume in the Summary (was hardcoded to the unpriced loads line)
+                        { key: 'volume', item: mode === 'backfill' ? T.backfillMode : T.excavationMode, numQty: volume, qty: `${volume.toFixed(2)} m³`, unitPrice: ewPrice } // v165: the per-m³ settings price bills the volume in the Summary (was hardcoded to the unpriced loads line)
                     ] : [
-                        { key: 'loads', item: T.truckLoads, qty: `${formatQty(totalLoads)} × ${truckCapacity} m³`, unitPrice: null }
+                        { key: 'loads', item: T.truckLoads, numQty: totalLoads, qty: `${formatQty(totalLoads)} × ${truckCapacity} m³`, unitPrice: null }
                     ]
                 };
 
@@ -74,7 +75,7 @@ window.__calcHandlers.earthwork = function (ctx) {
                 // MutationObserver mode-trail, removed — it only ever rendered
                 // for earthwork). Text kept identical to the old trailText.
                 const trailFactorWord = mode === 'backfill' ? T.compactionFactorLabel : T.trailSwell;
-                const earthTrailStr = `${T.trailModeWord}: ${mode === 'backfill' ? T.backfillMode : T.excavationMode}. ${T.trailGrossVolume}: ${document.getElementById('earthwork-length')?.value || '—'} × ${document.getElementById('earthwork-width')?.value || '—'} × ${document.getElementById('earthwork-height')?.value || '—'} × ${document.getElementById('earthwork-quantity')?.value || '—'} m³. ${trailFactorWord}: ${document.getElementById('earthwork-swell')?.value || '0'}%. ${T.trailTruckCapacity}: ${document.getElementById('earthwork-truck-capacity')?.value || '—'} m³. ${T.trailEarthNote}`;
+                const earthTrailStr = `${T.trailModeWord}: ${mode === 'backfill' ? T.backfillMode : T.excavationMode}. ${T.trailGrossVolume}: ${document.getElementById('earthwork-length')?.value || '—'} × ${document.getElementById('earthwork-width')?.value || '—'} × ${document.getElementById('earthwork-height')?.value || '—'} × ${document.getElementById('earthwork-quantity')?.value || '—'} m³. ${trailFactorWord}: ${document.getElementById('earthwork-swell')?.value || '0'}%. ${T.trailTruckCapacity}: ${document.getElementById('earthwork-truck-capacity')?.value || '—'} m³. ${mode === 'backfill' ? (T.trailEarthNoteBackfill || T.trailEarthNote) : T.trailEarthNote}` /* v174: backfill runs claim no unmodeled backfill */;
                 const resultDiv = document.getElementById('earthwork-result');
                 resultDiv.innerHTML = `
                     <div class="result-card">
@@ -133,7 +134,8 @@ window.__calcHandlers.earthwork = function (ctx) {
                 if (!window.__langRecalc) errorBox.classList.add('hidden'); // v156: background settings/language refresh must not erase another tool's validation error (shared error box; mirrors the showError guard)
                 
                 // Smooth scroll to the result
+                const __isBg177 = !!window.__langRecalc; /* v177: capture now — the refresh walker clears the flag long before the 100 ms timer fires */
                 setTimeout(() => {
-                    if (!window.__langRecalc) resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    if (!__isBg177) resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }, 100);
 };

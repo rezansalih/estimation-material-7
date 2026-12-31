@@ -88,7 +88,7 @@ ok('no page errors', errors.length === 0, errors.join(' | '));
     // (it used to keep the previous tool's name — the user saw "Steel" while
     // Earth Work was open).
     d.querySelector('.tab-btn[data-tab="earthwork"]').click();
-    ok('tab switch moves back bar to "Earth Work"', d.getElementById('calc-back-title').textContent.trim() === 'Earth Work',
+    ok('tab switch moves back bar to "Earthwork"', d.getElementById('calc-back-title').textContent.trim() === 'Earthwork',
        `("${d.getElementById('calc-back-title').textContent.trim()}")`);
     d.querySelector('.tab-btn[data-tab="steel"]').click();
     ok('tab switch moves back bar to "Steel"', d.getElementById('calc-back-title').textContent.trim() === 'Steel',
@@ -154,7 +154,7 @@ ok('no page errors', errors.length === 0, errors.join(' | '));
     const { dom, errors } = await boot();
     const d = dom.window.document;
     ok('default is light (no theme-dark)', !d.body.classList.contains('theme-dark'));
-    ok('theme meta is light', d.getElementById('theme-color-meta').getAttribute('content') === '#f2f6f7',
+    ok('theme meta is light', d.getElementById('theme-color-meta').getAttribute('content') === '#edf3f5',
        d.getElementById('theme-color-meta').getAttribute('content'));
     const toggle = d.getElementById('theme-toggle');
     toggle.checked = true;

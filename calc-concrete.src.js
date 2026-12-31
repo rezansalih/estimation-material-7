@@ -3,7 +3,7 @@
 window.__calcHandlers = window.__calcHandlers || {};
 window.__calcHandlers.concrete = function (ctx) {
   var localStorage = window.__meStorage;
-  const { translations, fill, getCementBagMass, getCurrency, getWastageFactor, renderSessionTable, showError, sessionResults, lastCalcData, errorBox, formatMoney, formatQty, unitOf } = ctx;
+  const { translations, fill, getCementBagMass, getCurrency, getWastageFactor, renderSessionTable, showError, sessionResults, lastCalcData, errorBox, formatMoney, formatQty, unitOf, unitQty } = ctx;
                 const lang = localStorage.getItem('language') || 'en';
                 const T = translations[lang];
                 
@@ -41,7 +41,7 @@ window.__calcHandlers.concrete = function (ctx) {
                 const core = window.calculateConcreteEstimate({ mode, type, length: Number(document.getElementById('concrete-length').value), width: Number(document.getElementById('concrete-width').value), thickness: Number(document.getElementById('concrete-thickness').value), totalVolume: Number(document.getElementById('concrete-total-volume').value), quantity, shape: columnShape, diameter: Number(document.getElementById('concrete-column-diameter')?.value), height: Number(document.getElementById('concrete-column-height')?.value), ratio, mixMode, dryFactor, density: cementDensity, bagKg: getCementBagMass(), wastePercent: (wastageFactor - 1) * 100 });
                 if (!core.ok) {
                     const errorMap = { invalidQuantity: 'errNumElements', invalidTotalVolume: 'errTotalVolumeSingle', invalidDimensions: 'errDimensions', invalidWetVolume: 'errDimensions', invalidDryVolume: 'errRequiredFields', invalidDryFactor: 'errRequiredFields', invalidRatio: 'errCustomRatio', invalidMaterialSettings: 'errRequiredFields', invalidCalculatedQuantity: 'errRequiredFields' };
-                    const fieldMap = { invalidQuantity: ['concrete-quantity'], invalidTotalVolume: ['concrete-total-volume'], invalidDimensions: ['concrete-column-diameter', 'concrete-column-height', 'concrete-length', 'concrete-width', 'concrete-thickness'], invalidWetVolume: ['concrete-column-diameter', 'concrete-column-height', 'concrete-total-volume', 'concrete-length', 'concrete-width', 'concrete-thickness'] /* v163: dimension fields first (visible-first focus does the rest) */, invalidDryVolume: ['concrete-dry-factor'], invalidDryFactor: ['concrete-dry-factor'], invalidRatio: ['concrete-custom-ratio', 'concrete-ratio'], invalidMaterialSettings: ['concrete-cement-density'], invalidCalculatedQuantity: ['concrete-quantity'] }; // v162 bug 5
+                    const fieldMap = { invalidQuantity: ['concrete-quantity'], invalidTotalVolume: ['concrete-total-volume'], invalidDimensions: ['concrete-column-diameter', 'concrete-column-height', 'concrete-length', 'concrete-width', 'concrete-thickness'], invalidWetVolume: ['concrete-column-diameter', 'concrete-column-height', 'concrete-total-volume', 'concrete-length', 'concrete-width', 'concrete-thickness'], /* v163: dimension fields first (visible-first focus does the rest) */ invalidDryVolume: ['concrete-dry-factor'], invalidDryFactor: ['concrete-dry-factor'], invalidRatio: ['concrete-custom-ratio', 'concrete-ratio'], invalidMaterialSettings: ['concrete-cement-density'], invalidCalculatedQuantity: ['concrete-quantity'] }; // v162 bug 5
                     const __fields = fieldMap[core.error] || []; const __badFields = (core.error === 'invalidDimensions' || core.error === 'invalidWetVolume' || core.error === 'invalidDryVolume') ? __fields.filter(function (fid) { const el = document.getElementById(fid); if (!el) return false; const v = Number(el.value); return !(Number.isFinite(v) && v > 0); }) : __fields; showError(T[errorMap[core.error] || 'errRequiredFields'], __badFields.length ? __badFields : __fields); // v165: ring only the dimension fields that are actually invalid
                     return;
                 }
@@ -82,7 +82,7 @@ window.__calcHandlers.concrete = function (ctx) {
                     const roundHalf = !!document.getElementById('concrete-ready-round-half')?.checked; // v159: optional 0.5 m³ rounding
                     const orderedVolume = roundHalf ? Math.ceil(wetVolume * wastageFactor * 2 - 1e-9) / 2 : Math.ceil(wetVolume * wastageFactor - 1e-9);
                     orderedReadyVolume = orderedVolume; // v152
-                    readyMixRowHTML = `<div class="result-item flex items-center gap-2" data-kind="order" data-hero="1" data-hero-sub="${T.netVolume} ${wetVolume.toFixed(2)} m³"><i data-lucide="cuboid"></i><span><strong class="font-semibold block">${T.readyMixOrdered}</strong> ${formatQty(orderedVolume)} m³${orderedVolume > wetVolume * wastageFactor + 1e-9 ? ` · ${roundHalf ? T.readyMixRoundHalfNote : T.readyMixRoundNote}` : ''}</span></div>`; // v151+v154: what to order shows the ordered m³ (with the round-up explained) AND the trucks
+                    readyMixRowHTML = `<div class="result-item flex items-center gap-2" data-kind="order" data-hero="1" data-hero-sub="${T.netVolume} ${wetVolume.toFixed(2)} m³${orderedVolume > wetVolume * wastageFactor + 1e-9 ? ' · ' + (roundHalf ? T.readyMixRoundHalfNote : T.readyMixRoundNote) : ''}"><i data-lucide="cuboid"></i><span><strong class="font-semibold block">${T.readyMixOrdered}</strong> ${formatQty(orderedVolume)} m³${orderedVolume > wetVolume * wastageFactor + 1e-9 ? ` · ${roundHalf ? T.readyMixRoundHalfNote : T.readyMixRoundNote}` : ''}</span></div>`; // v151+v154: what to order shows the ordered m³ (with the round-up explained) AND the trucks
                     if (Number.isFinite(truckCapacity) && truckCapacity > 0) {
                         const mixerTrucks = Math.ceil(orderedVolume / truckCapacity - 1e-9);
                         readyMixTrucksCount = mixerTrucks; // v153
@@ -110,16 +110,16 @@ window.__calcHandlers.concrete = function (ctx) {
                     nums: readyMode ? { cementBags: 0, sand: 0, aggregate: 0, cementBagKg: getCementBagMass(), readyMixM3: orderedReadyVolume, readyMixTrucks: readyMixTrucksCount } : { cementBags: cementBags, sand: sandVolume, aggregate: aggregateVolume, cementBagKg: getCementBagMass() }, // v151+153: ready-mix orders no site materials, but its m³/trucks join the Project Grand Total
                     description: mode === 'volume' ? `${wetVolume.toFixed(2)} m³` : dimsText,
                     totalVolume: `${wetVolume.toFixed(2)} m³`,
-                    cement: readyMode ? '—' : `${formatQty(cementBags)} ${unitOf(cementBags, T.bagUnitOne, T.bagsWord)}`, // v152: ready-mix orders no site materials
+                    cement: readyMode ? '—' : `${unitQty(cementBags, T.bagUnitOne, T.bagsWord, T.bagsDualWord, T.bagsAccWord)}`, // v152: ready-mix orders no site materials
                     sand: readyMode ? '—' : `${sandVolume.toFixed(2)} ${materialUnit}`,
                     aggregate: readyMode ? '—' : `${aggregateVolume.toFixed(2)} ${materialUnit}`,
                     formwork: T.naLabel || 'N/A', // v153: localized
                     trucks: readyMode ? readyMixText : '—', // v153: site-mix jobs do not fill the ready-mix trucks column
                     cost: materialCostsComplete ? `${currency}${formatMoney(totalCost, currency)}` : T.costNotEntered,
-                    quoteLines: readyMode ? [ { key: 'readyMixM3', item: T.readyMixOrdered, qty: orderedReadyVolume !== null ? `${formatQty(orderedReadyVolume)} m³` : readyMixText, unitPrice: readyMixCost } ] : [ // v165: only the ordered m³ line is billable — the trucks line forced "(partial)" when unpriced and double-billed when priced; the count stays on the result card
-                        { key: 'cement', item: T.cementBags, qty: `${formatQty(cementBags)} ${unitOf(cementBags, T.bagUnitOne, T.bagsWord)}`, unitPrice: cementCost },
-                        { key: 'sand', item: T.sand, qty: `${sandVolume.toFixed(2)} ${materialUnit}`, unitPrice: sandCost },
-                        { key: 'aggregate', item: T.aggregate, qty: `${aggregateVolume.toFixed(2)} ${materialUnit}`, unitPrice: aggregateCost }
+                    quoteLines: readyMode ? [ { key: 'readyMixM3', item: T.readyMixOrdered, numQty: orderedReadyVolume, qty: orderedReadyVolume !== null ? `${formatQty(orderedReadyVolume)} m³` : readyMixText, unitPrice: readyMixCost } ] : [ // v165: only the ordered m³ line is billable — the trucks line forced "(partial)" when unpriced and double-billed when priced; the count stays on the result card
+                        { key: 'cement', item: T.cementBags, numQty: cementBags, qty: `${unitQty(cementBags, T.bagUnitOne, T.bagsWord, T.bagsDualWord, T.bagsAccWord)}`, unitPrice: cementCost },
+                        { key: 'sand', item: T.sand, numQty: sandVolume, qty: `${sandVolume.toFixed(2)} ${materialUnit}`, unitPrice: sandCost },
+                        { key: 'aggregate', item: T.aggregate, numQty: aggregateVolume, qty: `${aggregateVolume.toFixed(2)} ${materialUnit}`, unitPrice: aggregateCost }
                     ]
                 };
                 
@@ -181,7 +181,7 @@ window.__calcHandlers.concrete = function (ctx) {
                 if ((readyMode && readyMixCost === null) || !materialCostsComplete) partialCost += formworkCost; // v152+v154: entered formwork joins the partial subtotal in BOTH modes (site-mode partials silently dropped it)
                 if (materialCostsComplete) totalCost += formworkCost;
                 lastCalcData.concrete.cost = (materialCostsComplete && !(formworkArea > 0 && formworkCostPerM2 === null)) ? `${currency}${formatMoney(totalCost, currency)}` : T.costNotEntered; // v153: formwork still owed a price -> not a complete total, either delivery mode
-                lastCalcData.concrete.nums.cost = (materialCostsComplete && !(formworkArea > 0 && formworkCostPerM2 === null)) ? totalCost : partialCost; // v162: threaded into Project Grand Total (partial = entered prices only)
+                lastCalcData.concrete.nums.cost = (materialCostsComplete && !(formworkArea > 0 && formworkCostPerM2 === null)) ? totalCost : ((readyMode ? readyMixCost !== null : ([cementCost, sandCost, aggregateCost].some(v => v !== null) || (formworkArea > 0 && formworkCostPerM2 !== null))) ? partialCost : null) /* v175 */; // v169: unpriced is null everywhere (steel/earthwork already were) // v162: threaded into Project Grand Total (partial = entered prices only)
                 lastCalcData.concrete.nums.costComplete = !!(materialCostsComplete && !(formworkArea > 0 && formworkCostPerM2 === null));
                 lastCalcData.concrete.nums.costCur = currency;
                 if (readyMode && readyMixCost === null && formworkCostPerM2 === null) lastCalcData.concrete.cost = T.costNotEntered; // v152: only when NO price basis exists at all // v151: no price basis in ready-mix without a formwork price — never a fake $0 total
@@ -191,10 +191,10 @@ window.__calcHandlers.concrete = function (ctx) {
                     lastCalcData.concrete.nums.formworkArea = formworkArea;
                     lastCalcData.concrete.formwork = `${formworkArea.toFixed(2)} m²`;
                     if (suspendedSoffitArea > 0 && suspendedEdgeArea > 0) { // v154+v155: same lines the customer saw in What-to-order — DISTINCT price keys now (both were 'formwork', so one Summary price overwrote the other)
-                        lastCalcData.concrete.quoteLines.push({ key: 'formworkEdge', item: T.slabFormwork, qty: `${suspendedEdgeArea.toFixed(2)} m²`, unitPrice: formworkCostPerM2 });
-                        lastCalcData.concrete.quoteLines.push({ key: 'formworkSoffit', item: T.soffitFormwork, qty: `${suspendedSoffitArea.toFixed(2)} m²`, unitPrice: formworkCostPerM2 });
+                        lastCalcData.concrete.quoteLines.push({ key: 'formworkEdge', item: T.slabFormwork, numQty: suspendedEdgeArea, qty: `${suspendedEdgeArea.toFixed(2)} m²`, unitPrice: formworkCostPerM2 });
+                        lastCalcData.concrete.quoteLines.push({ key: 'formworkSoffit', item: T.soffitFormwork, numQty: suspendedSoffitArea, qty: `${suspendedSoffitArea.toFixed(2)} m²`, unitPrice: formworkCostPerM2 });
                     } else {
-                        lastCalcData.concrete.quoteLines.push({ key: 'formwork', item: T.formworkArea, qty: `${formworkArea.toFixed(2)} m²`, unitPrice: formworkCostPerM2 });
+                        lastCalcData.concrete.quoteLines.push({ key: 'formwork', item: T.formworkArea, numQty: formworkArea, qty: `${formworkArea.toFixed(2)} m²`, unitPrice: formworkCostPerM2 });
                     }
                 }
                 if (!window.__langRecalc) (window.__pushSessionResult || function (t, e) { sessionResults[t].push(e); })('concrete', lastCalcData.concrete); // v152: identical re-calculate replaces the last row
@@ -203,12 +203,13 @@ window.__calcHandlers.concrete = function (ctx) {
                 /* v152: ready-mix trail shows the order maths only — no site-mix
                    cement/sand/aggregate lines and no site price line. */
                 const trailWetDryHTML = readyMode
-                    ? `<div>${T.trailWetVolume}: ${wetVolume.toFixed(3)} m³ × ${wastageFactor.toFixed(2)} = ${(wetVolume * wastageFactor).toFixed(3)} m³${orderedReadyVolume !== null ? ` → ${T.readyMixOrdered}: ${formatQty(orderedReadyVolume)} m³` : ''}</div>` // v153: show the round-up so 4.20 m³ → 5 m³ is explained
+                    ? `<div>${T.trailWetVolume}: ${wetVolume.toFixed(3)} m³ × ${String(parseFloat(wastageFactor.toFixed(3)))} = ${(wetVolume * wastageFactor).toFixed(3)} m³${orderedReadyVolume !== null ? ` → ${T.readyMixOrdered}: ${formatQty(orderedReadyVolume)} m³` : ''}</div>` // v153: show the round-up so 4.20 m³ → 5 m³ is explained
                     : `<div>${T.trailWetVolume}: ${wetVolume.toFixed(3)} m³; ${T.trailDryVolume}: ${dryVolumeText}</div>`;
-                const trailSiteHTML = readyMode ? '' : `<div>${mixDetailsText}</div><div>${T.trailCementBeforeWaste}: ${cementWeight.toFixed(1)} ${T.kgUnit}</div><div>${T.trailCementWasteAllowance}: ${cementWastageAllowance.toFixed(1)} ${T.kgUnit}; ${T.trailOrderQuantity}: ${fill(T.trailBagsOrdered, { n: cementBags, kg: getCementBagMass(), w: cementOrderWeight.toFixed(1) })}</div><div>${fill(T.trailMaterialLine, { name: T.sand, a: sandVolumeBeforeWaste.toFixed(3), u: materialUnit, b: (sandVolume - sandVolumeBeforeWaste).toFixed(3), c: sandVolume.toFixed(3) })}</div><div>${fill(T.trailMaterialLine, { name: T.aggregate, a: aggregateVolumeBeforeWaste.toFixed(3), u: materialUnit, b: (aggregateVolume - aggregateVolumeBeforeWaste).toFixed(3), c: aggregateVolume.toFixed(3) })}</div>`;
+                                const bagsOrderedText = (() => { let t = fill(T.trailBagsOrdered, { n: cementBags, kg: getCementBagMass(), w: cementOrderWeight.toFixed(1) }); if (Number(cementBags) === 1) t = t.replace(' kg bags ', ' kg bag '); try { if ((localStorage.getItem('language') || 'en') === 'ar') { const __bw = unitOf(cementBags, T.bagUnitOne, T.bagsWord, T.bagsDualWord, T.bagsAccWord); t = Number(cementBags) === 2 ? t.replace(/^\S+\s+كيس/, __bw) : t.replace('كيس', __bw); } /* v170: dual drops the numeral */ } catch (e) {} return t; })(); // v166: "1 bag" singular + Arabic plural categories in the order trail
+                const trailSiteHTML = readyMode ? '' : `<div>${mixDetailsText}</div><div>${T.trailCementBeforeWaste}: ${cementWeight.toFixed(1)} ${T.kgUnit}</div><div>${T.trailCementWasteAllowance}: ${cementWastageAllowance.toFixed(1)} ${T.kgUnit}; ${T.trailOrderQuantity}: ${bagsOrderedText}</div><div>${fill(T.trailMaterialLine, { name: T.sand, a: sandVolumeBeforeWaste.toFixed(3), u: materialUnit, b: (sandVolume - sandVolumeBeforeWaste).toFixed(3), c: sandVolume.toFixed(3) })}</div><div>${fill(T.trailMaterialLine, { name: T.aggregate, a: aggregateVolumeBeforeWaste.toFixed(3), u: materialUnit, b: (aggregateVolume - aggregateVolumeBeforeWaste).toFixed(3), c: aggregateVolume.toFixed(3) })}</div>`;
                 const trailPriceHTML = readyMode
                     ? (readyConcreteCost !== null ? `<div>${T.trailPrice}: ${formatQty(orderedReadyVolume)} m³ × ${currency}${formatMoney(readyMixCost, currency)} = ${currency}${formatMoney(readyConcreteCost, currency)}${formworkCostPerM2 !== null && formworkArea > 0 ? ` + ${T.formworkWord} ${currency}${formatMoney(formworkCost, currency)} = ${currency}${formatMoney(readyConcreteCost + formworkCost, currency)}` : ''}${formworkCostPerM2 === null && formworkArea > 0 ? ` + ${T.formworkArea} (${T.costNotEntered})` : ''}</div>` /* v163: same honesty in ready-mix mode */ : T.costNotEntered) // v153: priced formwork joins the ready-mix trail price
-                    : (materialCostsComplete ? `<div>${T.trailPrice}: ${cementBags} ${unitOf(cementBags, T.bagUnitOne, T.bagsWord)} × ${currency}${formatMoney(cementCost, currency)} + ${sandVolume.toFixed(3)} ${materialUnit} × ${currency}${formatMoney(sandCost, currency)} + ${aggregateVolume.toFixed(3)} ${materialUnit} × ${currency}${formatMoney(aggregateCost, currency)}${formworkCostPerM2 !== null && formworkArea > 0 ? ` + ${T.formworkWord} ${currency}${formatMoney(formworkCost, currency)}` : (formworkArea > 0 ? ` + ${T.formworkArea} (${T.costNotEntered})` : '')} = ${currency}${formatMoney(totalCost, currency)}</div>` /* v163: never present a materials-only sum as the full price when formwork is unpriced */ : T.costNotEntered);
+                    : (materialCostsComplete ? `<div>${T.trailPrice}: ${unitQty(cementBags, T.bagUnitOne, T.bagsWord, T.bagsDualWord, T.bagsAccWord)} × ${currency}${formatMoney(cementCost, currency)} + ${sandVolume.toFixed(3)} ${materialUnit} × ${currency}${formatMoney(sandCost, currency)} + ${aggregateVolume.toFixed(3)} ${materialUnit} × ${currency}${formatMoney(aggregateCost, currency)}${formworkCostPerM2 !== null && formworkArea > 0 ? ` + ${T.formworkWord} ${currency}${formatMoney(formworkCost, currency)}` : (formworkArea > 0 ? ` + ${T.formworkArea} (${T.costNotEntered})` : '')} = ${currency}${formatMoney(totalCost, currency)}</div>` /* v163: never present a materials-only sum as the full price when formwork is unpriced */ : T.costNotEntered);
                 const calculationTrailHTML = `<details class="calculation-trail card p-3 mt-3 text-sm text-start"><summary class="font-semibold">${T.calculationDetails}</summary><div class="mt-2 space-y-1"><div>${T.trailInputs}: ${mode === 'volume' ? `${T.trailTotalVolumeWord} ${wetVolume.toFixed(3)} m³` : `${isCircularColumn ? `Ø${circDiameter} × ${circHeight} m × ${quantity}` : `${length} × ${width} × ${thickness} m × ${quantity}`} ${T.trailElements}`}</div>${trailWetDryHTML}${trailSiteHTML}${readyMixTrailHTML}${readyMode ? '' : `<div>${T.excludedMaterialsNote}</div>`}<div>${trailPriceHTML}</div></div></details>`;
                 // v140 (user request): nominal-ratio limitation paragraph removed
                 // from the result (v124 had made it visible; user asked to delete).
@@ -259,7 +260,7 @@ window.__calcHandlers.concrete = function (ctx) {
                                 ${additionalResultsHTML}
                                 ${siteCostRowsHTML}
                                 <div class="col-span-2 text-center mt-2 pt-2 border-t border-gray-700 total-cost-print">
-                                    <strong class="font-bold text-lg header-title">${(materialCostsComplete && !(formworkArea > 0 && formworkCostPerM2 === null)) /* v152: formwork still owed a price -> partial, not Grand Total */ ? `${T.totalCost} ${currency + formatMoney(totalCost, currency)}` : (partialCost > 0 ? `${T.partialSubtotal}: ${currency + formatMoney(partialCost, currency)}` : `${T.totalCost} ${T.costNotEntered}`)}</strong>
+                                    <strong class="font-bold text-lg header-title">${(materialCostsComplete && !(formworkArea > 0 && formworkCostPerM2 === null)) /* v152: formwork still owed a price -> partial, not Grand Total */ ? `${T.totalCost} ${currency + formatMoney(totalCost, currency)}` : ((readyMode ? readyMixCost !== null : ([cementCost, sandCost, aggregateCost].some(v => v !== null) || (formworkArea > 0 && formworkCostPerM2 !== null))) ? `${T.partialSubtotal}: ${currency + formatMoney(partialCost, currency)}` : `${T.totalCost} ${T.costNotEntered}`)}</strong>
                                 </div>
                              </div>
                          </div>
@@ -269,7 +270,8 @@ window.__calcHandlers.concrete = function (ctx) {
                 if (!window.__langRecalc) errorBox.classList.add('hidden'); // v156: background settings/language refresh must not erase another tool's validation error (shared error box; mirrors the showError guard)
                 
                 // Smooth scroll to the result
+                const __isBg177 = !!window.__langRecalc; /* v177: capture now — the refresh walker clears the flag long before the 100 ms timer fires */
                 setTimeout(() => {
-                    if (!window.__langRecalc) resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    if (!__isBg177) resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }, 100);
 };

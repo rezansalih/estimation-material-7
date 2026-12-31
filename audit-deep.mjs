@@ -29,7 +29,7 @@ function extractTables(src) {
   };
   const evalObj = (txt) => (new Function('return ' + txt))();
   const translations = evalObj(grab('translations'));
-  const extras = ['concreteExtraLabels', 'blockExtraLabels', 'brickExtraLabels', 'v159ExtraLabels', 'v160ExtraLabels', 'v162ExtraLabels', 'v164ExtraLabels'].map(grab).map(evalObj); // v159/v160/v164: keys merged from the versioned extra-label blocks
+  const extras = ['concreteExtraLabels', 'blockExtraLabels', 'brickExtraLabels', 'v159ExtraLabels', 'v160ExtraLabels', 'v162ExtraLabels', 'v164ExtraLabels', 'v166ExtraLabels'].map(grab).map(evalObj); // v166: dual/acc plural + area-error keys // v159/v160/v164: keys merged from the versioned extra-label blocks
   extras.forEach(x => Object.keys(x).forEach(l => Object.assign(translations[l], x[l])));
   // merge concreteRecipeLabels (assigned onto concreteExtraLabels entries)
   const recipe = evalObj(grab('concreteRecipeLabels'));
@@ -356,7 +356,7 @@ console.log('\n================ 6. PHONE / PWA READINESS ================');
 
   // html head links
   const linkFiles = [...htmlSrc.matchAll(/(?:href|src)="(\.[^"]+)"/g)].map(m => m[1]);
-  const missingLinks = linkFiles.filter(f => !fs.existsSync(path.join(ROOT, f.replace('./', ''))));
+  const missingLinks = linkFiles.filter(f => !fs.existsSync(path.join(ROOT, f.replace('./', '').replace(/\?.*$/, ''))));
   ok('index.html: every referenced file exists', missingLinks.length === 0, missingLinks.join(', '));
   ok('index.html: viewport-fit=cover', /viewport-fit=cover/.test(htmlSrc));
   ok('index.html: apple standalone meta', /apple-mobile-web-app-capable/.test(htmlSrc));

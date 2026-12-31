@@ -26,9 +26,9 @@ for (const f of ['symbols', 'vazirmatn-arabic', 'vazirmatn-extra', 'vazirmatn-la
   if (css === before) throw new Error('font ref not found in css: ' + f);
 }
 if (/url\(['"]?\.?\/?fonts\//.test(css)) throw new Error('unresolved font url left in css');
-// v117: nav glyph masks are already embedded as data URIs in new-style.css
-// (user's phone could not fetch separate image files — v117 bug fix). If a
-// source ever regresses to a file reference, inline it here; otherwise verify.
+// v168: nav glyphs are inline SVG in new-style.css since v161 (no file
+// refs exist to inline); the loop below still guards against a regression
+// to './icons/nav-*.png' file references.
 const MATERIALS = ['concrete', 'blocks', 'bricks', 'steel', 'earthwork'];
 for (const m of ['home', ...MATERIALS]) {
   const ref = `url('./icons/nav-${m}.png')`;

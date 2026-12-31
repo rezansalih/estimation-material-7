@@ -9,11 +9,13 @@
    cannot see because it has no layout engine.
    Run standalone:  npm run test:mobile-geometry
    (needs the Playwright browser once:  npx playwright install chromium)
-   v127 extensions: wizard Step 2 (custom masonry; steel went one-screen in v158), the Summary /
+   v127 extensions: wizard Step 2 (custom masonry; steel went one-screen in v158).
    v164 extensions: no // comment text ever renders in results, .num-field error
    rings stay visible, steel mm placeholders >= 100, exactly one smooth scroll
-   per Calculate, and desktop scroll-margin clears the sticky header.
-   Grand Total / Export sheets with backdrop-tap dismissal, and ar/ku RTL
+   per Calculate, desktop scroll-margin clears the sticky header, Summary /
+   Grand Total / Export sheets with backdrop-tap dismissal, and ar/ku/ks RTL
+   widths. v169 adds: RTL price-input badge padding, cement-density badge
+   padding, and Export->Print running the export builder (never raw chrome).
    widths. checkSurface now scans the whole document so modal controls count. */
 const http = require('node:http');
 const fs = require('node:fs');
@@ -215,6 +217,18 @@ async function checkSurface(page, label) {
       await page.mouse.click(Math.round(w / 2), 24);
       await page.waitForTimeout(350);
       ok(`${w}px export sheet: backdrop tap closes`, await page.evaluate(() => document.getElementById('export-overlay').classList.contains('hidden')));
+      /* v169: Export -> This calculation -> Print must run the export builder (PDF download or a filled #print-area), never raw chrome */
+      await page.evaluate(() => { window.__printAreaLen = -1; window.print = () => { const pa = document.getElementById('print-area'); window.__printAreaLen = pa ? pa.innerHTML.length : 0; }; });
+      let pdfDownloaded169 = false;
+      const onDl169 = async (d) => { pdfDownloaded169 = true; try { await d.cancel(); } catch (e) {} };
+      page.on('download', onDl169);
+      await page.evaluate(() => { if (typeof window.openExport === 'function') window.openExport({ doc: 'calc', tool: 'concrete' }); });
+      await page.waitForTimeout(500);
+      await page.evaluate(() => { const b = document.querySelector('#export-sheet .export-type[data-type="print"]'); b && b.click(); });
+      await page.waitForTimeout(1500);
+      page.off('download', onDl169);
+      const printLen169 = await page.evaluate(() => window.__printAreaLen);
+      ok(`${w}px v169: calc Print runs the export builder`, pdfDownloaded169 || printLen169 > 200, `download=${pdfDownloaded169} printArea=${printLen169}`);
       await page.click('#header-menu-btn');
       await page.waitForTimeout(400);
       await page.click('#grand-total-btn');
@@ -229,16 +243,23 @@ async function checkSurface(page, label) {
          steel mm placeholders, single smooth scroll. Results for all tools were
          produced above in this same context. */
       const leak = await page.evaluate(() => {
-        const bad = /\/\/\s*v\d{2,4}\s*:|\/\*[\s\S]*?\*\//i; // v165: block-comment leaks count too (steel schedule)
+        const bad = /\/\/\s*v\d{2,4}\s*:|\/\*|\*\//i; // v174: closed AND unclosed block-comment leaks
         const hits = [];
         ['concrete', 'blocks', 'bricks', 'steel', 'earthwork'].forEach((id) => {
           const el = document.getElementById(id + '-result');
           if (el && bad.test(el.textContent || '')) hits.push(id);
           if (el) el.querySelectorAll('details').forEach((det) => { if (bad.test(det.textContent || '')) hits.push(id + '-details'); });
         });
-        return hits;
+        if (bad.test(document.body.innerText || '')) hits.push('body-visible-text'); // v174: a head leak lands as visible body text
+        const headBad = [];
+        if (!document.head.querySelector('link[rel="manifest"]')) headBad.push('manifest-not-in-head');
+        if (!document.head.querySelector('#theme-color-meta')) headBad.push('theme-meta-not-in-head');
+        const ttl = document.head.querySelector('title');
+        if (!ttl || !ttl.textContent.trim()) headBad.push('no-title-in-head');
+        return { hits, headBad };
       });
-      ok(`${w}px v164: no // comment text renders in any result card or details`, leak.length === 0, leak.join(','));
+      ok(`${w}px v164+v174: no comment text renders in results, details or body`, leak.hits.length === 0, leak.hits.join(','));
+      ok(`${w}px v174: head intact (manifest link, theme meta, title inside <head>)`, leak.headBad.length === 0, leak.headBad.join(','));
       /* v165 assertions: settings grids stack; confirm sheet fits the phone */
       await page.evaluate(() => { if (window.openTool) window.openTool('settings'); });
       await page.waitForTimeout(350);
@@ -322,6 +343,10 @@ async function checkSurface(page, label) {
           return els.map(e => ({ u: e.getAttribute('data-unit'), pr: Math.round(parseFloat(getComputedStyle(e).paddingRight) || 0) }));
         });
         ok(`${w}px ${lang} v165: unit inputs reserve badge space (physical right padding)`, padInfo.length > 0 && padInfo.every(p => p.pr >= (p.u === 'kg/m\u00b3' ? 60 : 50)), JSON.stringify(padInfo.slice(0, 3)));
+        const pricePad169 = await page.evaluate(() => { const e = document.getElementById('price-sand'); return e ? Math.round(parseFloat(getComputedStyle(e).paddingRight) || 0) : -1; });
+        ok(`${w}px ${lang} v169+v172: RTL price input reserves currency-badge space`, pricePad169 === 60, 'pad=' + pricePad169);
+        const densPad169 = await page.evaluate(() => { const e = document.getElementById('concrete-cement-density'); return e ? Math.round(parseFloat(getComputedStyle(e).paddingRight) || 0) : -1; });
+        ok(`${w}px ${lang} v169: cement-density badge space (kg/m³)`, densPad169 === 64, 'pad=' + densPad169);
         ok(`${w}px ${lang}: no page errors`, errors.length === 0, errors.join(' | '));
         await ctx.close();
       }

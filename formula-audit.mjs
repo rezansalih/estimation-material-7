@@ -524,7 +524,7 @@ async function run() {
   set(d, 'brick-wall-volume', 0);
   d.getElementById('calculate-bricks').click();
   await tick(300);
-  ok(/valid total volume/.test(errT()), 'K6 volume mode error names the total volume', errT().slice(0, 160));
+  ok(/positive total volume/.test(errT()), 'K6 volume mode error names the total volume (v166 wording)', errT().slice(0, 160));
 
   // ============ CASE B7 — preset units, thermo hint, wastage-once display =====
   pick(d, 'block-mode', 'dims');
@@ -617,7 +617,7 @@ async function run() {
   d.querySelector('#concrete-result .export-btn').click();
   await tick(300);
   const phtml = d.getElementById('print-area').innerHTML;
-  ok(phtml.includes('95.00') && phtml.includes('105.08'), 'C5 exported sheet carries panel prices (95.00 / 105.08)', phtml.slice(0, 200));
+  ok(phtml.includes('95.00') && phtml.includes('105.09'), 'C5 exported sheet carries panel prices (95.00 / 105.09)', phtml.slice(0, 200));
   qBtn.click();
   await tick(250);
   set(d, 'quote-project', 'Villa A');

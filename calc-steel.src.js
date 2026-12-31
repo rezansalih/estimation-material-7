@@ -3,8 +3,9 @@
 window.__calcHandlers = window.__calcHandlers || {};
 window.__calcHandlers.steel = function (ctx) {
   var localStorage = window.__meStorage;
-  const { translations, fill, getCurrency, getWastageFactor, renderSessionTable, showError, sessionResults, lastCalcData, errorBox , formatMoney, formatQty, unitOf } = ctx;
+  const { translations, fill, getCurrency, getWastageFactor, renderSessionTable, showError, sessionResults, lastCalcData, errorBox , formatMoney, formatQty, unitOf, unitQty } = ctx;
 
+  const num = (v) => { const t = String(v == null ? '' : v).trim(); return t === '' ? NaN : Number((window.__normalizeNumText || ((x) => x))(t)); }; // v169: strict parse — parseFloat silently truncated "4.2.5" to 4.2 (concrete already used Number)
   const calculateLengthWithLap = (singleBarLength, numberOfBars, diameter, includeLap, standardLength, lapFactor) => {
     if (!includeLap || singleBarLength <= standardLength) {
       return { totalLength: singleBarLength * numberOfBars, totalLapLength: 0, spliceCount: 0 };
@@ -40,15 +41,15 @@ window.__calcHandlers.steel = function (ctx) {
   }
   // v114: one-way slab, staircase, BRC mesh and custom bars were deleted from
   // "Choose element" by user request — only footing/beam/column/slab remain.
-  const memberQuantity = Number(document.getElementById('steel-member-quantity')?.value || 1);
-  if (!Number.isInteger(memberQuantity) || memberQuantity < 1) { showError(T.errRequiredFields, ['steel-member-quantity']); return; }
+  const memberQuantity = Number(document.getElementById('steel-member-quantity')?.value);
+  if (!Number.isInteger(memberQuantity) || memberQuantity < 1) { showError(T.errNumElements, ['steel-member-quantity']); return; } /* v177: empty member count errors like concrete/earthwork quantity instead of silently defaulting to 1 */
   if (costPerKg !== null && (!Number.isFinite(costPerKg) || costPerKg < 0)) { showError(T.errRequiredFields, ['steel-cost']); return; }
 
   // v151: lap splices are added ONLY when the explicit checkbox is ticked —
   // merely opening the advanced section must never change the steel weight.
   const includeLap = !!document.getElementById('steel-include-lap')?.checked;
-  const standardBarLength = parseFloat(document.getElementById('steel-standard-bar-length').value);
-  const lapSpliceFactor = parseFloat(document.getElementById('steel-lap-splice-factor').value);
+  const standardBarLength = num(document.getElementById('steel-standard-bar-length').value);
+  const lapSpliceFactor = num(document.getElementById('steel-lap-splice-factor').value);
 
   // v131 (user audit): the shop bar length also feeds the bars-to-buy count
   // with lap splices CLOSED — validate it unconditionally, or an empty/0/-5
@@ -87,10 +88,10 @@ window.__calcHandlers.steel = function (ctx) {
   };
 
   if (selectedElement === 'footing' || selectedElement === 'slab') {
-    const length = parseFloat(document.getElementById(`${selectedElement}-length`).value);
-    const width = parseFloat(document.getElementById(`${selectedElement}-width`).value);
+    const length = num(document.getElementById(`${selectedElement}-length`).value);
+    const width = num(document.getElementById(`${selectedElement}-width`).value);
     description = `${length} × ${width} m`;
-    const coverMmGrid = parseFloat(document.getElementById(`${selectedElement}-cover`)?.value);
+    const coverMmGrid = num(document.getElementById(`${selectedElement}-cover`)?.value);
     // v131 (user audit): an empty cover field is an error, not a silent 40 mm.
     if (!Number.isFinite(coverMmGrid) || coverMmGrid < 0) { showError(T.errRequiredFields, [`${selectedElement}-cover`]); return; }
     const coverGrid = coverMmGrid / 1000;
@@ -113,11 +114,11 @@ window.__calcHandlers.steel = function (ctx) {
       const useKey = dirKey === 'wid' && !diffDir ? 'len' : dirKey;
       const modeEl = document.getElementById(`${selectedElement}-${useKey}-mode`);
       const dirMode = modeEl && modeEl.value === 'number' ? 'number' : 'spacing';
-      const dia = parseFloat(document.getElementById(`${selectedElement}-diameter-${useKey}`)?.value);
+      const dia = num(document.getElementById(`${selectedElement}-diameter-${useKey}`)?.value);
       if (dirMode === 'number') {
         return { mode: dirMode, diameter: dia, count: Number(document.getElementById(`${selectedElement}-number-${useKey}`)?.value) };
       }
-      return { mode: dirMode, diameter: dia, spacing: parseFloat(document.getElementById(`${selectedElement}-spacing-${useKey}`)?.value) };
+      return { mode: dirMode, diameter: dia, spacing: num(document.getElementById(`${selectedElement}-spacing-${useKey}`)?.value) };
     };
     const dirLen = readDir('len');
     const dirWid = readDir('wid');
@@ -129,11 +130,21 @@ window.__calcHandlers.steel = function (ctx) {
     const badDia = ![diameterLen, diameterWid].every(d => Number.isFinite(d) && d > 0);
     const dimsBad = !Number.isFinite(length) || !Number.isFinite(width) || length <= 0 || width <= 0 || runLen <= 0 || runWid <= 0; // v124: oversized cover must never yield zero/negative runs
     if (badNumber || ((badDia || dimsBad) && anyNumberMode)) {
-      showError(T.errNumberInputs, [`${selectedElement}-length`, `${selectedElement}-width`, `${selectedElement}-spacing-len`, `${selectedElement}-spacing-wid`, `${selectedElement}-number-len`, `${selectedElement}-number-wid`, `${selectedElement}-diameter-len`, `${selectedElement}-diameter-wid`]);
+      const __badIds = []; // v168: ring only the fields that are actually bad (was: every field incl. hidden/inactive modes)
+      if (dimsBad) __badIds.push(`${selectedElement}-length`, `${selectedElement}-width`);
+      if (runLen <= 0 || runWid <= 0) __badIds.push(`${selectedElement}-cover`);
+      if (badDia) { __badIds.push(`${selectedElement}-diameter-len`); if (diffDir) __badIds.push(`${selectedElement}-diameter-wid`); }
+      if (badNumber) { if (dirLen.mode === 'number') __badIds.push(`${selectedElement}-number-len`); if (diffDir && dirWid.mode === 'number') __badIds.push(`${selectedElement}-number-wid`); }
+      showError(T.errNumberInputs, __badIds);
       return;
     }
     if (badSpacing || badDia || dimsBad) {
-      showError(T.errSpacingInputs, [`${selectedElement}-length`, `${selectedElement}-width`, `${selectedElement}-spacing-len`, `${selectedElement}-spacing-wid`, `${selectedElement}-number-len`, `${selectedElement}-number-wid`, `${selectedElement}-diameter-len`, `${selectedElement}-diameter-wid`]);
+      const __badIds2 = []; // v168: same precise ringing for the spacing branch
+      if (dimsBad) __badIds2.push(`${selectedElement}-length`, `${selectedElement}-width`);
+      if (runLen <= 0 || runWid <= 0) __badIds2.push(`${selectedElement}-cover`);
+      if (badDia) { __badIds2.push(`${selectedElement}-diameter-len`); if (diffDir) __badIds2.push(`${selectedElement}-diameter-wid`); }
+      if (badSpacing) { if (dirLen.mode === 'spacing') __badIds2.push(`${selectedElement}-spacing-len`); if (diffDir && dirWid.mode === 'spacing') __badIds2.push(`${selectedElement}-spacing-wid`); }
+      showError(T.errSpacingInputs, __badIds2);
       return;
     }
     // v136: spacing counts run over the CLEAR distribution length, +1 last bar.
@@ -154,15 +165,15 @@ window.__calcHandlers.steel = function (ctx) {
 
     breakdownRows.push({
       label: `${T.lengthwiseBars} (<bdi dir="ltr">Ø${diameterLen}mm</bdi>)`,
-      value: `${formatQty(barsAlongLength)} ${unitOf(barsAlongLength, T.barUnitOne, T.barsLabel)} · ${formatQty(weightAlongLength)} ${T.kgUnit}${wasteNote}`
+      value: `${unitQty(barsAlongLength, T.barUnitOne, T.barsLabel, T.barsDualWord, T.barsAccWord)} · ${formatQty(weightAlongLength)} ${T.kgUnit}${wasteNote}`
     });
     breakdownRows.push({
       label: `${T.widthwiseBars} (<bdi dir="ltr">Ø${diameterWid}mm</bdi>)`,
-      value: `${formatQty(barsAlongWidth)} ${unitOf(barsAlongWidth, T.barUnitOne, T.barsLabel)} · ${formatQty(weightAlongWidth)} ${T.kgUnit}${wasteNote}`
+      value: `${unitQty(barsAlongWidth, T.barUnitOne, T.barsLabel, T.barsDualWord, T.barsAccWord)} · ${formatQty(weightAlongWidth)} ${T.kgUnit}${wasteNote}`
     });
     scheduleRows.push({ dia: diameterLen, shape: T.shapeStraight, count: barsAlongLength, cut: runLen, total: lenLapResult.totalLength });
     scheduleRows.push({ dia: diameterWid, shape: T.shapeStraight, count: barsAlongWidth, cut: runWid, total: widLapResult.totalLength });
-    if (layerCount > 1) breakdownRows.push({ label: T.slabLayers, value: fill(T.layersCountNote, { n: layerCount }) }); // v159: say the grid is counted more than once
+    if (layerCount > 1) breakdownRows.push({ label: T.slabLayers, value: layerCount === 2 ? fill(T.layersCountNote, { n: layerCount }) : String(layerCount) }); // v159+v166: "(top + bottom)" only makes sense for exactly 2 layers
 
     addDiameter(diameterLen, lenLapResult.totalLength * memberQuantity);
     addDiameter(diameterWid, widLapResult.totalLength * memberQuantity);
@@ -173,16 +184,16 @@ window.__calcHandlers.steel = function (ctx) {
   }
   else if (selectedElement === 'beam' || selectedElement === 'column') {
     const isBeam = selectedElement === 'beam';
-    const length = parseFloat(document.getElementById(isBeam ? 'beam-length' : 'column-height').value);
+    const length = num(document.getElementById(isBeam ? 'beam-length' : 'column-height').value);
     description = `${length} m`;
-    const coverMmMain = parseFloat(document.getElementById(`${selectedElement}-cover`)?.value);
+    const coverMmMain = num(document.getElementById(`${selectedElement}-cover`)?.value);
     // v131 (user audit): an empty cover field is an error, not a silent 40 mm.
     if (!Number.isFinite(coverMmMain) || coverMmMain < 0) { showError(T.errRequiredFields, [`${selectedElement}-cover`]); return; }
     const coverMain = coverMmMain / 1000;
     const runLen = length - 2 * coverMain;
 
     const numBars = Number(document.getElementById(`${selectedElement}-bars`).value);
-    const diameter = parseFloat(document.getElementById(`${selectedElement}-diameter`).value);
+    const diameter = num(document.getElementById(`${selectedElement}-diameter`).value);
 
     if (!Number.isFinite(length) || !Number.isFinite(numBars) || !Number.isFinite(diameter) || length <= 0 || coverMain < 0 || runLen <= 0 || numBars <= 0 || diameter <= 0 || !Number.isInteger(numBars)) {
       showError(T.errMainBars, [selectedElement === 'column' ? 'column-height' : `${selectedElement}-length`, `${selectedElement}-diameter`, `${selectedElement}-bars`, `${selectedElement}-cover`]); // v163: Column's length field is column-height
@@ -196,21 +207,27 @@ window.__calcHandlers.steel = function (ctx) {
     addDiameter(diameter, lapResult.totalLength * memberQuantity);
     breakdownRows.push({
       label: `${T.mainBarDetails} (<bdi dir="ltr">Ø${diameter}mm</bdi>)`,
-      value: `${formatQty(numBars)} ${unitOf(numBars, T.barUnitOne, T.barsLabel)} · ${formatQty(mainWeight)} ${T.kgUnit}${wasteNote}`
+      value: `${unitQty(numBars, T.barUnitOne, T.barsLabel, T.barsDualWord, T.barsAccWord)} · ${formatQty(mainWeight)} ${T.kgUnit}${wasteNote}`
     });
     scheduleRows.push({ dia: diameter, shape: T.shapeStraight, count: numBars, cut: runLen, total: lapResult.totalLength });
 
     let stirrupWeight = 0;
     const includeStirrups = document.getElementById(`${selectedElement}-include-stirrups`).checked;
     if (includeStirrups) {
-      const elWidth = parseFloat(document.getElementById(`${selectedElement}-width-dim`).value);
-      const elDepth = parseFloat(document.getElementById(`${selectedElement}-depth-dim`).value);
-      const cover = parseFloat(document.getElementById(`${selectedElement}-cover`).value);
-      const stirrupSpacing = parseFloat(document.getElementById(`${selectedElement}-stirrup-spacing`).value);
-      const stirrupDiameter = parseFloat(document.getElementById(`${selectedElement}-stirrup-diameter`).value);
+      const elWidth = num(document.getElementById(`${selectedElement}-width-dim`).value);
+      const elDepth = num(document.getElementById(`${selectedElement}-depth-dim`).value);
+      const cover = num(document.getElementById(`${selectedElement}-cover`).value);
+      const stirrupSpacing = num(document.getElementById(`${selectedElement}-stirrup-spacing`).value);
+      const stirrupDiameter = num(document.getElementById(`${selectedElement}-stirrup-diameter`).value);
 
       if ([elWidth, elDepth, stirrupSpacing, stirrupDiameter].some(v => !Number.isFinite(v) || v <= 0) || !Number.isFinite(cover) || cover < 0 || elWidth <= 2 * cover + stirrupDiameter || elDepth <= 2 * cover + stirrupDiameter) { // v155: stirrup cover may be 0, like main-bar cover (>= 0)
-        showError(T.errStirrups, [`${selectedElement}-width-dim`, `${selectedElement}-depth-dim`, `${selectedElement}-stirrup-spacing`, `${selectedElement}-stirrup-diameter`, `${selectedElement}-cover`]);
+        const __sBad = []; // v170: ring only the actually-bad stirrup fields
+        if (!Number.isFinite(elWidth) || elWidth <= 0 || elWidth <= 2 * cover + stirrupDiameter) __sBad.push(`${selectedElement}-width-dim`);
+        if (!Number.isFinite(elDepth) || elDepth <= 0 || elDepth <= 2 * cover + stirrupDiameter) __sBad.push(`${selectedElement}-depth-dim`);
+        if (!Number.isFinite(stirrupSpacing) || stirrupSpacing <= 0) __sBad.push(`${selectedElement}-stirrup-spacing`);
+        if (!Number.isFinite(stirrupDiameter) || stirrupDiameter <= 0) __sBad.push(`${selectedElement}-stirrup-diameter`);
+        if (!Number.isFinite(cover) || cover < 0) __sBad.push(`${selectedElement}-cover`);
+        showError(T.errStirrups, __sBad);
         return;
       }
       const singleStirrupLength = (2 * (elWidth - 2 * cover) + 2 * (elDepth - 2 * cover) + 2 * (10 * stirrupDiameter)) / 1000;
@@ -220,7 +237,7 @@ window.__calcHandlers.steel = function (ctx) {
       addDiameter(stirrupDiameter, stirrupTotalLength * memberQuantity);
       breakdownRows.push({
         label: `${T.stirrupDetails} (<bdi dir="ltr">Ø${stirrupDiameter}mm</bdi>)`,
-        value: `${formatQty(numStirrups)} ${unitOf(numStirrups, T.barUnitOne, T.barsLabel)} · ${formatQty(stirrupWeight)} ${T.kgUnit}${wasteNote} · ${T.schedCutLen.split('(')[0].trim()} ${singleStirrupLength.toFixed(2)} m (2×10d)`
+        value: `${unitQty(numStirrups, T.barUnitOne, T.barsLabel, T.barsDualWord, T.barsAccWord)} · ${formatQty(stirrupWeight)} ${T.kgUnit}${wasteNote} · ${T.schedCutLen.split('(')[0].trim()} ${singleStirrupLength.toFixed(2)} m (2×10d)`
       });
       scheduleRows.push({
         dia: stirrupDiameter,
@@ -300,7 +317,7 @@ window.__calcHandlers.steel = function (ctx) {
     };
   });
   lastCalcData.steel = {
-    nums: { weightKg: results.totalWeight, byDiameter: steelNumsByDia, cost: results.totalCost === null ? 0 : results.totalCost, costComplete: results.totalCost !== null, costCur: currency, histDetail: `${elementName} · ${formatQty(results.totalWeight)} ${T.kgUnit}` }, // v154: history subtitle
+    nums: { weightKg: results.totalWeight, byDiameter: steelNumsByDia, cost: results.totalCost, costComplete: results.totalCost !== null, costCur: currency, histDetail: /* v162: threaded into Project Grand Total */ `${elementName} · ${formatQty(results.totalWeight)} ${T.kgUnit}` }, // v154: history subtitle
     element: elementName,
     description: description,
     // v141 (user request): session table also shows bars to buy + total length.
@@ -314,8 +331,8 @@ window.__calcHandlers.steel = function (ctx) {
       const barsToBuy = stockBarsByDia[d];
       return {
         key: `dia-${d}`,
-        item: `Ø${d} mm`,
-        qty: `${formatQty(weight)} ${T.kgUnit} ≈ ${formatQty(barsToBuy)} ${unitOf(barsToBuy, T.barUnitOne, T.barsLabel)} (${standardBarLength} m)`,
+        item: `Ø${d} mm`, numQty: weight,
+        qty: `${formatQty(weight)} ${T.kgUnit} ≈ ${unitQty(barsToBuy, T.barUnitOne, T.barsLabel, T.barsDualWord, T.barsAccWord)} (${standardBarLength} m)`,
         unitPrice: costPerKg
       };
     })
@@ -327,18 +344,18 @@ window.__calcHandlers.steel = function (ctx) {
   /* ---- flat result rows: breakdown (details) -> order by diameter ->
            total weight (headline) -> grand total (cost). ---- */
   const rows = [];
-  breakdownRows.forEach(r => rows.push({ kind: 'detail', label: r.label, value: r.value }));
+  breakdownRows.forEach(r => rows.push({ kind: 'detail', icon: 'ruler', label: r.label, value: r.value })); /* v172: icons like the other tools */
 
   if (includeLap && results.totalSplices > 0) {
-    rows.push({ kind: 'detail', label: T.totalNumberOfSplices, value: String(results.totalSplices) });
-    rows.push({ kind: 'detail', label: T.totalLapLengthAdded, value: `${results.totalLapLength.toFixed(2)} m` });
+    rows.push({ kind: 'detail', icon: 'layers', label: T.totalNumberOfSplices, value: String(results.totalSplices) });
+    rows.push({ kind: 'detail', icon: 'ruler', label: T.totalLapLengthAdded, value: `${results.totalLapLength.toFixed(2)} m` });
   }
 
   /* v153: a single cut/run longer than one shop bar cannot come from one
      stock bar — warn instead of silently counting it as one bar. */
   const overLong = scheduleRows.filter(r => r.cut > standardBarLength + 1e-9);
   if (overLong.length && !includeLap) { // v155: with lap splices ticked the splices already split the bar — warning would be noise
-    rows.push({ kind: 'warn', label: fill(T.barTooLongWarn || 'A bar is longer than one standard shop bar', { n: standardBarLength }),
+    rows.push({ kind: 'warn', icon: 'alert-triangle', label: fill(T.barTooLongWarn || 'A bar is longer than one standard shop bar', { n: standardBarLength }),
                 value: overLong.map(r => `<bdi dir="ltr">Ø${r.dia}×${r.cut.toFixed(2)} m</bdi>`).join(', ') });
   }
   Object.keys(byDiameter).map(Number).sort((a, b) => b - a).forEach(d => {
@@ -346,17 +363,17 @@ window.__calcHandlers.steel = function (ctx) {
     const weight = meters * weightPerMeter(d) * wastageFactor;
     const barsToBuy = stockBarsByDia[d];
     rows.push({
-      kind: 'order',
+      kind: 'order', icon: 'layers',
       label: `<bdi dir="ltr">Ø${d} mm</bdi>`,
       // v138 (user request): "What to order" shows ONLY what to buy — weight
       // and shop bars. Placed-piece counts stay in the details schedule.
-      value: `${formatQty(weight)} ${T.kgUnit} ≈ ${formatQty(barsToBuy)} ${unitOf(barsToBuy, T.barUnitOne, T.barsLabel)} (${standardBarLength} m)`
+      value: `${formatQty(weight)} ${T.kgUnit} ≈ ${unitQty(barsToBuy, T.barUnitOne, T.barsLabel, T.barsDualWord, T.barsAccWord)} (${standardBarLength} m)`
     });
   });
 
-  rows.push({ kind: 'order', hero: true, label: T.totalWeight,
-              value: `${formatQty(results.totalWeight)} ${T.kgUnit}${results.totalWeight >= 1000 ? ` (${formatQty(results.totalWeight / 1000)} ${T.tonnesWord})` : ''}` }); // v159: tonnes alongside kg on big pours
-  rows.push({ kind: 'cost', label: T.totalCost, value: results.totalCost === null ? T.costNotEntered : `${currency}${formatMoney(results.totalCost, currency)}` });
+  rows.push({ kind: 'order', hero: true, icon: 'scale', sub: results.totalWeight >= 1000 ? `${formatQty(results.totalWeight / 1000)} ${T.tonnesWord}` : '', label: T.totalWeight,
+              value: `${formatQty(results.totalWeight)} ${T.kgUnit}${results.totalWeight >= 1000 ? ` · ${formatQty(results.totalWeight / 1000)} ${T.tonnesWord}` : ''}` }); /* v172: tonnes move to the hero sub-line (value keeps them for exports; hero unit stays a clean kg) */
+  rows.push({ kind: 'cost', icon: 'wallet', label: T.totalCost, value: results.totalCost === null ? T.costNotEntered : `${currency}${formatMoney(results.totalCost, currency)}` });
 
   let resultsHTML = `
     <div class="result-card">
@@ -384,10 +401,10 @@ window.__calcHandlers.steel = function (ctx) {
       </div>
       <div class="result-content">${window.__settingsPriceNote ? window.__settingsPriceNote(T, ['price-rebar']) : '' /* v164: settings-price provenance note */}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-start">
-          ${rows.map(r => `<div class="result-item" data-kind="${r.kind}"${r.hero ? ' data-hero="1"' : ''}><span><strong class="font-semibold block">${r.label}</strong> ${r.value}</span></div>`).join('\n          ')}
+          ${rows.map(r => `<div class="result-item" data-kind="${r.kind}"${r.hero ? ' data-hero="1"' : ''}${r.sub ? ` data-hero-sub="${r.sub}"` : ''}>${r.icon ? `<i data-lucide="${r.icon}"></i>` : ''}<span><strong class="font-semibold block">${r.label}</strong> ${r.value}</span></div>`).join('\n          ')}
         </div>
         ${scheduleRows.length ? `
-        <details class="bar-schedule card p-3 mt-2 sm:col-span-2 text-sm text-start">
+        <details class="bar-schedule mt-2 sm:col-span-2 text-sm text-start">
           <summary class="font-semibold">${T.barSchedule}</summary>
           <div class="table-wrapper mt-2">
             <table class="w-full text-start">
@@ -428,7 +445,8 @@ window.__calcHandlers.steel = function (ctx) {
   if (!window.__langRecalc) errorBox.classList.add('hidden'); // v156: background settings/language refresh must not erase another tool's validation error (shared error box; mirrors the showError guard)
 
   // Smooth scroll to the result
+  const __isBg177 = !!window.__langRecalc; /* v177: capture now — the refresh walker clears the flag long before the 100 ms timer fires */
   setTimeout(() => {
-    if (!window.__langRecalc) resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!__isBg177) resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, 100);
 };

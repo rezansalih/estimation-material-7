@@ -132,6 +132,8 @@
         .replace(/\u066B/g, ',')   // Arabic decimal separator -> decimal comma
         .replace(/\u066C/g, '');   // Arabic thousands separator -> drop
       s = s.replace(/\s/g, '');
+      /* v169: units stripped BEFORE the thousands-comma decision below — "5,200 m" used to fail the grouping regex and parse as 5.200 */
+      s = s.replace(/(mm|cm|m2|m3|m²|m³|kg|litres?|liters?|bags?|ltr|l|m)\s*$/i, '');
       if (s.indexOf(',') !== -1) {
         if (s.indexOf('.') !== -1) {
           // both separators present: the later one is the decimal point
@@ -145,7 +147,6 @@
         }
       }
       /* v153: drop a unit typed after the number ("100 mm", "2.5 m³", "20 cm") */
-      s = s.replace(/(mm|cm|m2|m3|m²|m³|kg|litres?|liters?|bags?|ltr|l)\s*$/i, '');
       return s.replace(/[^\d.-]/g, '');
     }
     window.__normalizeNumText = normalizeNumText;
@@ -271,6 +272,17 @@
     return /[^\d\s]/.test(text) && /\d/.test(text) && !/^\s*[\d]/.test(text);
   }
 
+  function isolateItemValues(root) { /* v172: same value-wrapping the order rows already get, for rows parked in See details */
+    Array.prototype.forEach.call(root.querySelectorAll('.result-item'), function (it) {
+      var sp = it.querySelector('span');
+      if (!sp) return;
+      if (Array.prototype.some.call(sp.childNodes, function (n) { return n.nodeName === 'BDI'; })) return;
+      var st = sp.querySelector('strong');
+      var bdi = doc.createElement('bdi'); bdi.setAttribute('dir', 'ltr');
+      Array.prototype.slice.call(sp.childNodes).forEach(function (n) { if (n !== st) bdi.appendChild(n); });
+      if (bdi.textContent.trim()) sp.appendChild(bdi);
+    });
+  }
   function rawValue(item) {
     var strong = item.querySelector('strong');
     var span = item.querySelector('span');
@@ -280,6 +292,44 @@
     return txt;
   }
 
+  function heroPillText(toolId) { /* v173: mode/element pill from the already-localized form labels */
+    try {
+      var lab = function (el) { return el ? (el.textContent || '').replace(/\s+/g, ' ').trim().replace(/\s*\([^)]*\)\s*$/, '') : ''; };
+      if (toolId === 'concrete') {
+        var parts = [];
+        var cmode = doc.querySelector('input[name="concrete-mode"]:checked');
+        var ty = (cmode && cmode.value === 'volume') ? null : doc.getElementById('concrete-type'); /* v174: volume mode has no element — pill is delivery-only */
+        if (ty && ty.selectedIndex >= 0) { var et = lab(ty.options[ty.selectedIndex]).split('/')[0].trim(); if (et) parts.push(et); }
+        var dv = doc.querySelector('input[name="concrete-delivery"]:checked');
+        var dl = dv ? lab(dv.closest('label')) : '';
+        if (dl) parts.push(dl);
+        return parts.join(' · ');
+      }
+      if (toolId === 'earthwork') {
+        var em = doc.querySelector('input[name="earthwork-mode"]:checked');
+        return em ? lab(em.closest('label')) : '';
+      }
+      if (toolId === 'steel') {
+        var btn = doc.querySelector('.steel-elem-btn.is-on');
+        var bt = lab(btn);
+        if (btn && btn.getAttribute('data-element') === 'beam') {
+          var nb = doc.getElementById('beam-bars'), nd = doc.getElementById('beam-diameter');
+          var nv = nb ? String(nb.value || '').trim() : '', dvv = nd ? String(nd.value || '').trim() : '';
+          if (nv) bt = bt + ' · ' + nv + 'Ø' + dvv; /* v174: bars, not beams — "Beam · 4Ø12" */
+        }
+        var mq = doc.getElementById('steel-member-quantity');
+        var mv = mq ? parseInt(String(mq.value || '1'), 10) : 1;
+        if (mv > 1) bt = bt + ' × ' + mv; /* v174: members multiplier for every element */
+        return bt;
+      }
+      if (toolId === 'blocks' || toolId === 'bricks') {
+        var md = doc.querySelector('input[name="' + (toolId === 'blocks' ? 'block-mode' : 'brick-mode') + '"]:checked');
+        if (!md || md.value === 'dims') return '';
+        return lab(md.closest('label'));
+      }
+    } catch (e) { }
+    return '';
+  }
   function heroFromResult(resultEl, toolId) {
     var card = resultEl.querySelector('.result-card');
     if (!card || card.querySelector('.result-hero')) return;
@@ -293,7 +343,7 @@
     var totalEl = card.querySelector('.total-cost-print strong');
     var totalTxt = totalEl ? totalEl.textContent.trim() : '';
     // "Grand Total (Estimated) $12.34"  ->  label / currency / amount
-    var tm = /^(.*?\))[\s:]*([^\s\d]+(?:\s[^\s\d]+)*?)\s*([\d][\d,\.]*)\s*$/.exec(totalTxt) || /^(.*?)[\s:]+([^\s\d]+?)\s*([\d][\d,\.]*)\s*$/.exec(totalTxt); // v131: the cost label ends at its parenthetical in all 4 languages, so a spaced custom currency ("EUR €") stays in the currency slot
+    var tm = /^(.*?[):])[\s:]*(.+?)\s*([\d][\d,]*(?:\.\d{2})?)\s*$/.exec(totalTxt) || /^(.*?)[\s:]*([^\s]+)\s*([\d][\d,]*(?:\.\d{2})?)\s*$/.exec(totalTxt); // v171: label-anchored first (currency may contain spaces: "EUR €"); fallback keeps the v169 single-token digit-currency parse // v131: the cost label ends at its parenthetical
     var money = tm ? tm[2] + ' ' + tm[3] : '';
     var costLabel = tm ? tm[1].replace(/[:\s]+$/, '') /* v152: keep (partial); only a trailing colon goes */.trim() : '';
 
@@ -335,7 +385,7 @@
     if (!money && isMoneyItem && lastItem !== head) {
       var rawLast = rawValue(lastItem);
       var lmStrong = lastItem.querySelector('strong') ? lastItem.querySelector('strong').textContent.trim() : '';
-      var lm = /^(.*?\))[\s:]*([^\s\d]+(?:\s[^\s\d]+)*?)\s*([\d][\d,\.]*)\s*$/.exec(rawLast); // v131: label-with-parenthetical first (see tm above)
+      var lm = /^(.*?[):])[\s:]*(.+?)\s*([\d][\d,]*(?:\.\d{2})?)\s*$/.exec(rawLast) || /^(.*?)[\s:]*([^\s\d][\s\S]*?)\s*([\d][\d,]*(?:\.\d{2})?)\s*$/.exec(rawLast); /* v172: multi-word currency fallback — earthwork has no .total-cost-print and its label is already stripped, so the full prefix ("EUR €") stays with the amount */
       if (lm) {
         money = lm[2] + ' ' + lm[3];
         costLabel = (lm[1] || lmStrong).replace(/[:\s]+$/, '') /* v152: keep (partial); only a trailing colon goes */.trim();
@@ -359,17 +409,19 @@
     }
 
     var hero = doc.createElement('div');
-    hero.className = 'result-hero';
+    hero.className = 'result-hero hero-' + toolId; /* v173: per-material gradient */
     hero.innerHTML =
-      '<div class="rh-label"></div>' +
+      '<div class="rh-head"><div class="rh-label"></div><span class="rh-pill" hidden></span></div>' +
       '<div class="rh-value"></div>' +
       (money ? '<div class="rh-cost"><span></span><strong></strong></div>' : '');
     hero.querySelector('.rh-label').textContent = label;
+    var pillTxt = heroPillText(toolId); /* v173 */
+    if (pillTxt) { var pillEl = hero.querySelector('.rh-pill'); pillEl.textContent = pillTxt; pillEl.hidden = false; hero.classList.add('has-pill'); }
     hero.querySelector('.rh-value').textContent = groupDigits(parsed.qty) || '\u2014';
     if (parsed.unit) {
       var u = doc.createElement('span');
       u.className = 'rh-unit';
-      u.textContent = parsed.unit.split('\u00b7')[0].trim(); // v164: hero shows the bare unit (notes like 'rounded up' stay in the order row)
+      u.textContent = parsed.unit.split('·')[0].trim(); /* v168: pill shows the leading unit only */
       hero.querySelector('.rh-value').appendChild(doc.createTextNode(' ')); // v165: space before the unit (was "4.00m³" in WhatsApp/Copy text)
       hero.querySelector('.rh-value').appendChild(u);
     }
@@ -402,7 +454,7 @@
       // but hidden plumbing, the row itself stays hidden too.
       if (!row.querySelector('button:not([hidden])')) row.hidden = true;
       grid.insertBefore(row, hero.nextSibling);
-      if (!money && toolId !== 'earthwork') { // v162: quiet one-tap path to the price fields whenever cost is missing
+      if (!money) { // v162+v177: quiet one-tap path to the price fields whenever cost is missing (earthwork included — its price field exists since v164)
         var plink = doc.createElement('button');
         plink.type = 'button'; plink.className = 'prices-link result-prices-link'; plink.setAttribute('data-lang', 'pricesLink');
         try { plink.textContent = ((window.__translations || {})[localStorage.getItem('language') || 'en'] || {}).pricesLink || 'Add prices in Project settings'; } catch (e) { plink.textContent = 'Add prices in Project settings'; }
@@ -446,10 +498,10 @@
   // Nothing is removed from the DOM, only moved/hidden, so CSV/PDF
   // export (which enumerates .result-item) keeps working exactly as before.
   var RESULT_STRINGS = {
-    en: { order: 'What to order', more: 'See details', share: 'Share list', copied: 'Copied ✓', copy: 'Copy', listTitle: 'Order list', edit: 'Edit inputs', hide: 'Hide inputs' },
-    ku: { order: 'لیستا کڕینێ', more: 'هویرکارییان ببینە', share: 'لیستێ هاوبەش بکە', copied: 'هاتە کۆپیکرن ✓', copy: 'کۆپی بکە', listTitle: 'لیستا کڕینێ', edit: 'دەستکاریا تێخستنان', hide: 'ڤەشارتنا تێخستنان' },
-    ks: { order: 'لیستی کڕین', more: 'وردەکاری ببینە', share: 'هاوبەشکردنی لیست', copied: 'کۆپی کرا ✓', copy: 'کۆپی بکە', listTitle: 'لیستی کڕین', edit: 'دەستکاری تێخستنەکان', hide: 'شاردنەوە' },
-    ar: { order: 'قائمة الشراء', more: 'عرض التفاصيل', share: 'مشاركة القائمة', copied: 'تم النسخ ✓', copy: 'نسخ', listTitle: 'قائمة الشراء', edit: 'تعديل المدخلات', hide: 'إخفاء المدخلات' }
+    en: { order: 'What to order', more: 'See details', share: 'Share list', copied: 'Copied ✓', copy: 'Copy', listTitle: 'Order list', clearBtn: 'Clear' },
+    ku: { order: 'لیستا کڕینێ', more: 'هویرکارییان ببینە', share: 'لیستێ هاوبەش بکە', copied: 'هاتە کۆپیکرن ✓', copy: 'کۆپی بکە', listTitle: 'لیستا کڕینێ', clearBtn: 'پاک بکە' },
+    ks: { order: 'لیستی کڕین', more: 'وردەکاری ببینە', share: 'هاوبەشکردنی لیست', copied: 'کۆپی کرا ✓', copy: 'کۆپی بکە', listTitle: 'لیستی کڕین', clearBtn: 'سڕینەوە' },
+    ar: { order: 'قائمة الشراء', more: 'عرض التفاصيل', share: 'مشاركة القائمة', copied: 'تم النسخ ✓', copy: 'نسخ', listTitle: 'قائمة الشراء', clearBtn: 'مسح' }
   };
   function resultStrings() {
     var lang = 'en';
@@ -493,10 +545,16 @@
       if (order.length < 6) order.push(it); else more.push(it);
     });
     if (!order.length) {
+      // v169: dry-joint walls — heroFromResult consumed the ONLY order row (block/brick count) as the headline and hid it; bring order-kind rows back instead of promoting detail rows (wall volume / net area are breakdowns, not shopping items — supplier was told to order "2.40 m³")
+      var hiddenOrder = Array.prototype.slice.call(card.querySelectorAll('.result-item[data-kind="order"]')).filter(function (it) { return it.style.display === 'none'; });
+      hiddenOrder.forEach(function (it) { it.style.display = ''; it.removeAttribute('aria-hidden'); if (order.length < 6) order.push(it); });
+      if (order.length) order.sort(function (a, b) { return items.indexOf(a) - items.indexOf(b); });
+    }
+    if (!order.length) {
       // v153: no order-kind rows (mortar-free walls, notes-only results) still
       // needs a shopping list — promote the shortest visible non-cost rows so
       // Shopping List Copy/WhatsApp never silently no-op.
-      var visibleShort = items.filter(function (it) { return it.style.display !== 'none' && it.getAttribute('data-kind') !== 'cost' && it.getAttribute('data-kind') !== 'warn' && !isCostItem(it); }); // v159: never promote a warning into the order list
+      var visibleShort = items.filter(function (it) { return it.style.display !== 'none' && it.getAttribute('data-kind') !== 'cost' && it.getAttribute('data-kind') !== 'warn' && it.getAttribute('data-kind') !== 'detail' && !isCostItem(it); }); // v159: never promote a warning into the order list
       visibleShort.sort(function (a, b) { return a.textContent.trim().length - b.textContent.trim().length; });
       visibleShort.slice(0, 3).forEach(function (it) { order.push(it); });
       for (var vi = more.length - 1; vi >= 0; vi--) { if (order.indexOf(more[vi]) > -1) more.splice(vi, 1); }
@@ -548,8 +606,15 @@
     function buildOrderText() {
       var lines = [strings.listTitle];
       var hv = card.querySelector('.rh-value'), hl = card.querySelector('.rh-label');
-      if (hl && hv) lines.push(hl.textContent.trim() + ': ' + hv.textContent.trim());
-      order.forEach(function (it) { lines.push('- ' + it.textContent.replace(/\s+/g, ' ').trim()); });
+      var hs = card.querySelector('.rh-sub');
+      if (hl && hv) lines.push(hl.textContent.trim() + ': ' + hv.textContent.trim() + (hs && hs.textContent.trim() ? ' (' + hs.textContent.trim() + ')' : '')); /* v174: round-up note / tonnes travel with the headline */
+      order.forEach(function (it) { /* v172: "Label: value" — strong and value are adjacent siblings with no separator in the DOM */
+        var full = it.textContent.replace(/\s+/g, ' ').trim();
+        var st = it.querySelector('strong');
+        var lab = st ? st.textContent.replace(/\s+/g, ' ').trim() : '';
+        var val = (lab && full.indexOf(lab) === 0) ? full.slice(lab.length).trim() : '';
+        lines.push('- ' + (val ? lab + ': ' + val : full));
+      });
       var cost = card.querySelector('.rh-cost strong'), costLab = card.querySelector('.rh-cost span');
       if (cost) lines.push(((costLab && costLab.textContent.trim()) ? costLab.textContent.trim() + ': ' : '') + cost.textContent.trim()); // v165: keep the cost label, not just the amount
       // v119 (user-approved): the contact line (Instagram) goes at the bottom
@@ -587,7 +652,7 @@
       var barsNote = doc.createElement('p');
       barsNote.className = 'order-note';
       barsNote.setAttribute('data-lang', 'orderBarsNote');
-      barsNote.innerHTML = t('orderBarsNote', 'Yards sell steel as standard 12 m commercial bars — the counts above are bars to order.'); // v163: dead 12 m regex removed — no translation ever matched it
+      barsNote.innerHTML = t('orderBarsNote', 'Steel yards sell rebar as standard commercial bars — the counts above are bars to order.'); /* v166: fallback synced with the live dict (no hardcoded 12 m); v163: dead 12 m regex removed — no translation ever matched it */
       rows.appendChild(barsNote);
     }
 
@@ -626,8 +691,18 @@
         });
         details.appendChild(sub);
         details.appendChild(body);
+        Array.prototype.forEach.call(body.children, function (ln) { /* v172: isolate numbers in trail notes for RTL */
+          if (!/\d/.test(ln.textContent || '') || (ln.querySelector && ln.querySelector('table, details'))) return;
+          var ok = Array.prototype.every.call(ln.childNodes, function (n) { return n.nodeType === 3 || n.nodeName === 'STRONG' || n.nodeName === 'SPAN' || n.nodeName === 'BDI' || n.nodeName === 'BR'; });
+          if (!ok || Array.prototype.some.call(ln.childNodes, function (n) { return n.nodeName === 'BDI'; })) return;
+          var stL = ln.querySelector('strong');
+          var bdiL = doc.createElement('bdi'); bdiL.setAttribute('dir', 'ltr');
+          Array.prototype.slice.call(ln.childNodes).forEach(function (n) { if (n !== stL) bdiL.appendChild(n); });
+          if (bdiL.textContent.trim()) ln.appendChild(bdiL);
+        });
         if (trail.parentNode) trail.parentNode.removeChild(trail);
       }
+      isolateItemValues(details); /* v172: See-details numbers get bdi isolation too */
       grid.appendChild(details);
     }
 
@@ -652,7 +727,8 @@
     });
 
     card.classList.add('result-ready');
-    if (navigator.vibrate) navigator.vibrate(25);
+    if (window.__bgRefresh) card.classList.add('no-pop'); /* v175: settings/language rebuilds don't replay the pop */
+    if (navigator.vibrate && !window.__bgRefresh) navigator.vibrate(25); /* v175: no haptic on background refreshes */
     var heroFinal = card.querySelector('.result-hero');
   }
 
@@ -660,17 +736,14 @@
   /* Collapse the input wizard behind an "Edit inputs" bar once a result
      exists, so on a phone the result is the page, not the form + result.
      Reset/hiding the result restores the wizard (see watchResults). */
-  function collapseInputs(resultEl) { /* v163: single-screen tools — the calc handler owns the one smooth scroll; no input collapsing any more. */ }
-  function restoreInputs(resultEl) { var bar = resultEl.querySelector('.edit-inputs-bar'); if (bar) bar.remove(); }
+  function collapseInputs(resultEl) { /* v163: single-screen — the calc handler owns the one smooth scroll; no input collapsing any more. */ }
 
   function watchResults() {
     ['concrete', 'blocks', 'bricks', 'steel', 'earthwork'].forEach(function (type) {
       var target = doc.getElementById(type + '-result');
       if (!target) return;
       var run = function () {
-        if (target.classList.contains('hidden')) { restoreInputs(target); return; }
-        if (!target.querySelector('.result-card')) return;
-        try { heroFromResult(target, type); organizeResult(target); collapseInputs(target); } catch (e) { console.error('result organiser:', e); }
+        if (!target.classList.contains('hidden') && target.querySelector('.result-card')) try { heroFromResult(target, type); organizeResult(target); collapseInputs(target); } catch (e) { console.error('result organiser:', e); }
       };
       new MutationObserver(run).observe(target, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     });
@@ -682,9 +755,6 @@
     buildBottomNav();
     buildActionBar();
     var settingsChip = doc.getElementById('settings-chip'); // v159: header chip opens Project settings (highlighted while settings are open)
-    var concPricesLink = doc.getElementById('concrete-prices-link-btn'); // v162: quiet "set prices" path from the Concrete cost card
-    if (concPricesLink) concPricesLink.addEventListener('click', function () { if (window.openTool) window.openTool('settings'); });
-    if (concPricesLink) { var __crEl = doc.getElementById('concrete-result'); if (__crEl && window.MutationObserver) new MutationObserver(function () { if (window.__syncConcPricesLink) window.__syncConcPricesLink(); else concPricesLink.classList.toggle('hidden', !__crEl.classList.contains('hidden')); }).observe(__crEl, { attributes: true, attributeFilter: ['class'] }); } // v165: shortcut hides once a result exists
     if (settingsChip) settingsChip.addEventListener('click', function () { if (window.openTool) window.openTool('settings'); });
 
     ['concrete', 'blocks', 'bricks', 'steel', 'earthwork'].forEach(function (id) {
@@ -735,7 +805,7 @@
     });
 
     // v162: tapped preset chips keep a visible active state (and manual edits clear it).
-    ['#earthwork-truck-presets', '#earthwork-compaction-picks', '#earthwork-soil-picks'].forEach(function (sel) {
+    ['#earthwork-truck-presets', '#earthwork-compaction-picks'] /* v170: soil-picks hosts a <select>, not buttons — its chip listener was dead. */.forEach(function (sel) {
       var host = doc.querySelector(sel);
       if (!host) return;
       host.addEventListener('click', function (e) {
@@ -744,11 +814,21 @@
         host.querySelectorAll('button').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
       });
     });
-    [['earthwork-truck-capacity', '#earthwork-truck-presets'], ['earthwork-swell', '#earthwork-compaction-picks'], ['earthwork-swell', '#earthwork-soil-picks']].forEach(function (pair) {
+    [['earthwork-truck-capacity', '#earthwork-truck-presets'], ['earthwork-swell', '#earthwork-compaction-picks']].forEach(function (pair) {
       var inp = doc.getElementById(pair[0]);
       var host = doc.querySelector(pair[1]);
       if (inp && host) inp.addEventListener('input', function () { host.querySelectorAll('button.is-active').forEach(function (b) { b.classList.remove('is-active'); }); });
     });
+    // v168: chips also start lit when their field already holds the preset value (boot defaults, mode auto-fill and history restore set the field without a tap)
+    function syncPresetChips168() {
+      [['earthwork-truck-capacity', '#earthwork-truck-presets'], ['earthwork-swell', '#earthwork-compaction-picks']].forEach(function (pair) {
+        var inp = doc.getElementById(pair[0]); var host = doc.querySelector(pair[1]); if (!inp || !host) return;
+        host.querySelectorAll('button').forEach(function (b) { b.classList.toggle('is-active', b.dataset.v === String(inp.value)); });
+      });
+    }
+    syncPresetChips168();
+    doc.querySelectorAll('.reset-btn').forEach(function (b) { b.addEventListener('click', function () { setTimeout(syncPresetChips168, 0); }); }); /* v177: Reset restores preset values without firing input — re-sync the chips afterwards */
+    doc.querySelectorAll('input[name="earthwork-mode"]').forEach(function (r) { r.addEventListener('change', function () { setTimeout(syncPresetChips168, 0); }); }); // v168: mode switch auto-fills swell 20/15 — chips follow
 
     // v63 soil types: picking a soil fills the swell factor (excavation only).
     var soilSel = doc.getElementById('earthwork-soil-type');
@@ -769,17 +849,7 @@
       });
     }
     if (soilSel && swellEl && soilSel.value === '' && swellEl.value === '20') { soilSel.value = '20'; swellEl.dataset.presetFilled = '1'; Array.prototype.forEach.call(soilSel.options, function (o) { o.defaultSelected = (o.value === '20'); }); } // v154+v155: boot swell 20% shows as Common earth/gravel +20% (not Custom) AND becomes the default-selected option, so Reset's dirty-check does not false-prompt on an untouched form
-    var syncSoilPicks = function () {
-      var back = doc.querySelector('input[name="earthwork-mode"][value="backfill"]');
-      var picks = doc.getElementById('earthwork-soil-picks');
-      if (picks && back) picks.classList.toggle('hidden', back.checked);
-      var cpicks = doc.getElementById('earthwork-compaction-picks'); // v159: mirror of the soil picks for backfill
-      if (cpicks && back) cpicks.classList.toggle('hidden', !back.checked);
-    };
-    doc.querySelectorAll('input[name="earthwork-mode"]').forEach(function (r) {
-      r.addEventListener('change', syncSoilPicks);
-    });
-    syncSoilPicks();
+    /* v169: soil/compaction picks visibility is owned by app.src syncEarthworkModeUI — this duplicate copy removed */
 
     // v63 micro: typing replaces preset/default values (select on focus).
     doc.addEventListener('focusin', function (e) {
@@ -811,8 +881,8 @@
       var btn = doc.createElement('button');
       btn.type = 'button';
       btn.className = 'input-clear-btn';
-      btn.setAttribute('data-lang-aria', 'menuClose');
-      btn.setAttribute('aria-label', 'Clear');
+      btn.setAttribute('data-lang-aria', 'clearBtn'); // v166: announced as "Clear", not "Close"
+      btn.setAttribute('aria-label', resultStrings().clearBtn); // v169: localized from boot (was hardcoded 'Clear' until the first language pass)
       btn.innerHTML = '<svg class="lucide lucide-default" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg>';
       var syncClear = function () { btn.classList.toggle('hidden', !String(el.value || '').trim()); }; // v162 bug 4: the (x) only appears on a filled field
       el.addEventListener('input', syncClear);
@@ -856,7 +926,7 @@
       pre = pre || 'beam';
       var w = specNum(pre + '-width-dim'), d = specNum(pre + '-depth-dim');
       if (!w || !d) return ''; // v151: no fake example section before dimensions are typed
-      var cover = specNum(pre + '-cover'); if (!Number.isFinite(cover) || cover <= 0) cover = 25; // v165: explicit finite/default check for the SVG cover
+      var cover = specNum(pre + '-cover'); if (!Number.isFinite(cover) || cover < 0) return ''; // v168: no section preview until a real cover is typed — the calculator rejects a missing one, so the drawing must not invent 25mm
       var bars = Math.max(2, Math.round(specNum(pre + '-bars') || 2));
       var dia = specNum(pre + '-diameter') || 12;
       var stirrups = (doc.getElementById(pre + '-include-stirrups') || {}).checked;
@@ -1037,10 +1107,6 @@
       });
       syncNav(); // v163: wizard renders deleted
     }
-    doc.addEventListener('change', function (e) {
-      if (!(e.target && e.target.closest && e.target.closest('.lang-btn'))) return; // v161: picker is buttons now (app:lang below also refreshes)
-      setTimeout(refreshLang, 0);
-    });
     // The main app applies the saved language on DOMContentLoaded and emits
     // 'app:lang' — without this, nav/wizard labels stay in English on phones.
     doc.addEventListener('app:lang', function () { setTimeout(refreshLang, 0); });
